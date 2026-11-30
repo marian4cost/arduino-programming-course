@@ -53,8 +53,9 @@ function Wires({ lesson }) {
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    traces[lesson].forEach((points, i) => {
-      ctx.strokeStyle = traceColors[lesson][i];
+    const layout = lesson === 'condition' ? 'pwm' : lesson;
+    traces[layout].forEach((points, i) => {
+      ctx.strokeStyle = traceColors[layout][i];
       ctx.beginPath();
       points.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
       ctx.stroke();
@@ -70,6 +71,10 @@ function Led({ x, y, color, level, label }) {
 }
 
 export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running }) {
+  const hasPotentiometer = lesson === 'pwm' || lesson === 'condition';
+  const pins = lesson === 'condition'
+    ? [[109, 'D8'], ...pinPositions.pwm.slice(1)]
+    : pinPositions[lesson];
   const state = lesson === 'pwm' ? `LED amarelo em D9 com PWM ${pwm} de 255`
     : lesson === 'arrays' ? (running ? `LED ativo no pino D${activePin}` : `LED do passo no pino D${activePin}`)
     : `LED externo em D8 ${ledOn ? 'aceso' : 'apagado'}`;
@@ -81,9 +86,11 @@ export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, r
         <div className="board-logo">UNO<span>ARDUINO</span></div>
         <div className="chip" /><div className="board-cap" /><div className="board-cap second" />
       </div>
-      {pinPositions[lesson].map(([y, label]) => <span key={label} className="pin" style={{ '--y': y }} aria-hidden="true">{label}</span>)}
-      {lesson === 'pwm' && <>
-        <Led x={383} y={79} color="#ffd575" level={pwm / 255} label="LED AMARELO" />
+      {pins.map(([y, label]) => <span key={label} className="pin" style={{ '--y': y }} aria-hidden="true">{label}</span>)}
+      {hasPotentiometer && <>
+        {lesson === 'pwm'
+          ? <Led x={383} y={79} color="#ffd575" level={pwm / 255} label="LED AMARELO" />
+          : <Led x={383} y={79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}
         <div className="pot-part" aria-hidden="true">
           <div className="dial" style={{ '--angle': `${-135 + adc / 1023 * 270}deg` }}><i /></div>
           <span>POTENCIÔMETRO</span>

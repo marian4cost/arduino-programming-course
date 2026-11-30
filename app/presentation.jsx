@@ -5,11 +5,10 @@ import Diagram from './diagram';
 import Challenge from './challenge/challenge';
 import Experiment from './experiment';
 import SerialBench from './serial-bench';
-import SketchCode from './sketch-code';
 import { chapters, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', serial: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -22,19 +21,15 @@ function getSlideIndex() {
 }
 
 function Theory({ slide }) {
-  const { title, lead, details, code, file, caption, table, everyday } = slide;
+  const { title, lead, details, table, everyday } = slide;
   return <article className="theory-slide">
     <h1>{title}</h1>
     <p className="slide-lead">{lead}</p>
-    <div className="theory-columns">
+    <div className={table ? 'theory-columns' : 'theory-text'}>
       <div>
         <dl>{details.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
         <aside className="everyday"><strong>No dia a dia</strong><p>{everyday}</p></aside>
       </div>
-      {code && <figure className="theory-example">
-        <SketchCode file={file} source={code} />
-        <figcaption>{caption}</figcaption>
-      </figure>}
       {table && <div className="theory-table-wrap">
         <table className="theory-table" aria-label={title}>
           <thead><tr>{table.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
@@ -65,7 +60,7 @@ function Question({ slide, selected, onAnswer }) {
 }
 
 function Answer({ slide, selected }) {
-  const { prompt, options, correct } = slide.question;
+  const { prompt, options, correct, walkthrough } = slide.question;
   const isWrong = selected !== undefined && selected !== correct;
   const [correctLabel, correctReason] = options[correct];
   return <article className="assessment-slide answer-slide">
@@ -82,6 +77,10 @@ function Answer({ slide, selected }) {
         <p>{correctReason}</p>
       </section>
     </div>
+    {walkthrough && <section className="card answer-walkthrough">
+      <h2>{walkthrough.title}</h2>
+      <ol>{walkthrough.steps.map(step => <li key={step}>{step}</li>)}</ol>
+    </section>}
   </article>;
 }
 
@@ -217,7 +216,7 @@ export default function Presentation() {
       event.preventDefault();
       menu.current.open = false;
       goTo(target);
-    }}>{item.kind === 'theory' ? item.title : item.kind === 'practice' ? 'Bancada' : item.title}</a>;
+    }}>{item.title}</a>;
   }
 
   return <div className="presentation">
@@ -258,8 +257,7 @@ export default function Presentation() {
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
-            {panel.kind === 'serial' && <SerialBench timedExample />}
-            {panel.kind === 'repetition' && <SerialBench />}
+            {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} />}
             {panel.kind === 'practice' && <Experiment lesson={panel.lesson} />}
             {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}

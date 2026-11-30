@@ -1,16 +1,29 @@
-import { defaultPins, lessons, sketch } from './lessons';
+import { lessons } from './lessons';
 import { questions } from './questions';
-import { conditionSketch, repetitionSketch, reverseSketch, serialSketch, variablesSketch } from './teaching-sketches';
 
 const experiments = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
-const example = id => sketch(id, 500, defaultPins);
 
 const course = [
   {
     id: 'basics',
     title: 'Como a placa percebe e reage',
-    summary: 'Entradas, saídas e estados digitais antes do primeiro sketch. Revisão de variáveis.',
+    summary: 'Estrutura de um sketch, entradas, saídas e estados digitais.',
     slides: [
+      {
+        id: 'setup-loop',
+        title: 'Como o Arduino executa um sketch',
+        lead: 'Ao ligar ou reiniciar a placa, o Arduino chama setup() uma vez. Quando setup() termina, chama loop() de novo e de novo.',
+        details: [
+          ['O que significa void', 'void indica que a função não devolve um valor. Os parênteses vazios indicam que ela não recebe argumentos. As chaves delimitam as instruções da função.'],
+          ['O que entra em setup()', 'Configurações feitas uma vez por inicialização, como definir o modo de um pino ou iniciar a comunicação com o computador.'],
+          ['O que entra em loop()', 'Ações que precisam se repetir, como ler um botão, decidir se acende um LED e aguardar antes da próxima leitura. Se loop() estiver vazio, a placa continua chamando a função sem realizar ações novas.'],
+        ],
+        table: {
+          headers: ['Quando', 'O Arduino chama'],
+          rows: [['Ao ligar ou reiniciar', 'setup()'], ['Depois da configuração', 'loop()'], ['Quando loop() termina', 'loop() novamente']],
+        },
+        everyday: 'Para abrir uma loja, você prepara o caixa uma vez. Depois, repete o atendimento a cada cliente.',
+      },
       {
         id: 'entradas-saidas',
         title: 'Entradas e saídas',
@@ -39,19 +52,6 @@ const course = [
         },
         everyday: 'Uma placa de aberto ou fechado comunica dois estados. Você precisa saber qual estado está associado a cada posição da placa.',
       },
-      {
-        id: 'variaveis',
-        title: 'Variáveis, constantes e tipos',
-        lead: 'Uma variável guarda um valor que o programa pode atualizar. O tipo define que valor ela pode guardar. Use const para um valor que deve ficar fixo.',
-        details: [
-          ['Números', 'int guarda inteiros, como uma contagem. float guarda valores com parte decimal, como 0,5 segundo. No código, escrevemos 0.5f.'],
-          ['Estados e caracteres', 'bool guarda true ou false. char guarda um caractere, como a letra A entre aspas simples.'],
-        ],
-        code: variablesSketch,
-        file: 'variaveis.ino',
-        caption: 'O sketch inteiro roda em um Uno sem componentes extras. O próximo assunto mostra como ver os valores no Monitor Serial.',
-        everyday: 'Num painel de elevador, o andar pode ser um int, o tempo de espera um float, a porta aberta um bool e o bloco do prédio um char.',
-      },
     ],
   },
   {
@@ -62,17 +62,48 @@ const course = [
       {
         id: 'monitor-serial',
         title: 'Como usar o Monitor Serial',
-        lead: 'O Monitor Serial da Arduino IDE mostra os dados que a placa envia ao computador. Ele ajuda a observar valores enquanto o programa roda.',
+        lead: 'O Monitor Serial é a janela da Arduino IDE que mostra as mensagens enviadas pela placa pela conexão USB. Use-o para conferir leituras, contagens e decisões enquanto o sketch roda.',
         details: [
-          ['Conexão', 'Carregue o sketch, abra o Monitor Serial na Arduino IDE e configure 9600 baud, a mesma velocidade de Serial.begin(9600).'],
-          ['Linhas', 'Serial.print mantém o cursor na mesma linha. Serial.println encerra a linha depois de escrever o valor.'],
+          ['Como abrir', 'Conecte o Uno com um cabo USB de dados. Selecione a placa e a porta na Arduino IDE, carregue o sketch e abra o Monitor Serial.'],
+          ['Onde configurar', 'Coloque Serial.begin(9600) em setup(). Selecione 9600 baud também no Monitor Serial. Essa velocidade descreve a transmissão de dados. O intervalo entre mensagens depende do código em loop().'],
+          ['Se a saída estiver vazia ou ilegível', 'Confira se a porta é a da placa, se o sketch chegou a executar algum print e se as velocidades coincidem. No Uno clássico, abrir o monitor normalmente reinicia a placa e executa setup() novamente.'],
         ],
-        code: serialSketch,
-        file: 'monitor_serial.ino',
-        caption: 'A cada 500 ms, o Uno imprime Leitura: seguido do valor atual do contador.',
         everyday: 'É como o visor de uma máquina de lavar que informa a etapa atual. Você acompanha o que acontece sem abrir a máquina.',
       },
+      {
+        id: 'formatando-serial',
+        title: 'Como ler uma linha do Monitor Serial',
+        lead: 'No exemplo da bancada, o Arduino escreve um rótulo e um contador na mesma linha. A primeira mensagem é Leitura: 0.',
+        details: [
+          ['Serial.print', 'Escreve o texto Leitura: seguido de um espaço e mantém o cursor na mesma linha.'],
+          ['Serial.println', 'Acrescenta o valor atual do contador e encerra a linha. O próximo rótulo começa na linha abaixo.'],
+          ['Da primeira para a próxima linha', 'Depois de imprimir, o sketch soma 1 ao contador e espera 500 ms. Esse valor vem de delay(intervaloMs). Os 9600 baud continuam iguais.'],
+        ],
+        table: {
+          headers: ['Momento aproximado', 'Linha recebida'],
+          rows: [['0 ms', 'Leitura: 0'], ['500 ms', 'Leitura: 1'], ['1000 ms', 'Leitura: 2']],
+        },
+        everyday: 'Um painel de entregas pode registrar um número por linha. O rótulo ajuda a identificar o que cada número representa.',
+      },
       { id: 'serial-pratica', kind: 'serial', title: 'Leituras no Monitor Serial' },
+    ],
+  },
+  {
+    id: 'variables',
+    title: 'Variáveis, constantes e tipos',
+    summary: 'Como guardar e atualizar valores. Acompanhe o resultado no Monitor Serial.',
+    slides: [
+      {
+        id: 'variaveis',
+        title: 'Variáveis, constantes e tipos',
+        lead: 'Uma variável guarda um valor que o programa pode atualizar. O tipo define que valor ela pode guardar. Use const para um valor que deve ficar fixo.',
+        details: [
+          ['Números', 'int guarda inteiros, como uma contagem. float guarda valores com parte decimal, como 0,5 segundo. No código, escrevemos 0.5f.'],
+          ['Estados e caracteres', 'bool guarda true ou false. char guarda um caractere, como a letra A entre aspas simples.'],
+        ],
+        everyday: 'Num painel de elevador, o andar pode ser um int, o tempo de espera um float, a porta aberta um bool e o bloco do prédio um char.',
+      },
+      { id: 'variaveis-pratica', kind: 'variables', title: 'Exemplo de variáveis no Monitor Serial' },
     ],
   },
   {
@@ -82,15 +113,13 @@ const course = [
     slides: [
       {
         id: 'blink',
-        title: 'O primeiro sketch',
-        lead: 'O Arduino executa setup() uma vez após ligar ou reiniciar. Depois repete loop() enquanto estiver ligado.',
+        title: 'Como o primeiro LED pisca',
+        lead: 'Neste circuito, setup() configura D8 como saída. Em loop(), o LED externo alterna entre HIGH e LOW com a mesma espera nos dois estados.',
         details: [
           ['Configuração', 'pinMode prepara o pino indicado pela constante led como saída. A constante led identifica D8, ligado ao LED externo por um resistor em série.'],
           ['Estado e tempo', 'digitalWrite altera o nível da saída. delay mantém o estado pelo número de milissegundos informado antes de ir à próxima instrução.'],
+          ['Um ciclo completo', 'O exemplo começa com 500 ms aceso e 500 ms apagado. O padrão recomeça após 1000 ms, ou 1 segundo.'],
         ],
-        code: example('blink'),
-        file: experiments.blink.file,
-        caption: 'Cada ciclo dura 1 segundo, com 500 ms aceso e 500 ms apagado.',
         everyday: 'Um sinalizador piscante na estrada alterna luz e pausa para chamar atenção com um ritmo constante.',
       },
       { id: 'blink-pratica', kind: 'practice', title: 'Primeiro LED', lesson: experiments.blink },
@@ -120,15 +149,14 @@ const course = [
         title: 'Decisões com if, else if e else',
         lead: 'O if executa um bloco quando a condição é verdadeira. Cada else if testa outra condição se a anterior falhar. O else cobre o caso restante.',
         details: [
-          ['Ordem dos testes', 'Com leitura 200, o primeiro bloco executa. Com 500, o primeiro falha e o segundo executa. Com 800, ambos falham e o else executa.'],
+          ['Botão com dois estados', 'Na primeira bancada, o if testa se a leitura de D2 é LOW. A condição verdadeira acende o LED externo em D8. O else apaga o LED quando o botão está solto.'],
+          ['Potenciômetro com três faixas', 'Na segunda bancada, até 299 a leitura cai em Escuro e acende o LED. De 300 a 699, cai em Meia-luz. De 700 a 1023, cai em Claro. Nos dois últimos casos, o LED fica apagado e o Monitor Serial distingue as faixas.'],
           ['Operadores', 'Use < para comparar limites, == para testar igualdade e = para guardar um valor. No botão da bancada, digitalRead(botao) == LOW é o teste de pressionado.'],
         ],
-        code: conditionSketch,
-        file: 'condicoes.ino',
-        caption: 'Para testar os três casos, ligue um potenciômetro com o terminal central em A0 e as extremidades em 5 V e GND. Ligue D8 ao ânodo de um LED externo por um resistor de 220 a 330 Ω e o cátodo ao GND. O LED acende abaixo do limite de escuro.',
         everyday: 'Uma luminária automática pode acender no escuro, sinalizar meia-luz e ficar apagada de dia. O programa verifica as condições na ordem.',
       },
       { id: 'button-pratica', kind: 'practice', title: 'Botão digital', lesson: experiments.button },
+      { id: 'condicoes-pratica', kind: 'practice', title: 'Potenciômetro com três faixas', lesson: experiments.condition },
     ],
   },
   {
@@ -141,13 +169,24 @@ const course = [
         title: 'Leitura analógica e PWM',
         lead: 'O potenciômetro divide a tensão entre GND e 5 V. No Uno clássico, analogRead representa essa tensão com um inteiro de 0 a 1023.',
         details: [
-          ['Conversão', 'map converte o intervalo da leitura para 0 a 255. A constante potenciometro aponta para A0 e led identifica a saída PWM D9.'],
-          ['Brilho', 'analogWrite muda a fração do tempo em que D9 fica em HIGH. PWM próximo de 128 mantém HIGH por cerca de metade de cada período.'],
+          ['Entrada em A0', 'Com a referência padrão do Uno, a faixa de aproximadamente 0 a 5 V é representada por 1024 níveis. A leitura começa em 0 e vai até 1023. Com cerca de 2,5 V, espere uma leitura próxima de 512.'],
+          ['Conversão para a saída D9', 'map(leitura, 0, 1023, 0, 255) muda a escala de entrada para a faixa de PWM. Se a leitura for 512, o cálculo inteiro do exemplo resulta em 127. O Monitor Serial exibe a leitura original, enquanto o LED recebe o valor convertido.'],
         ],
-        code: example('pwm'),
-        file: experiments.pwm.file,
-        caption: 'O LED amarelo fica em D9 com resistor em série. O Monitor Serial mostra a leitura original de A0.',
         everyday: 'Um dimmer muda a intensidade percebida ao girar um controle. Aqui o giro vira uma leitura, e a leitura decide a duração dos pulsos.',
+      },
+      {
+        id: 'pwm-tempo-em-high',
+        title: 'Como o PWM muda o brilho',
+        lead: 'D9 alterna rapidamente entre LOW e HIGH. O ciclo de trabalho é a porcentagem de cada período em que D9 permanece em HIGH.',
+        details: [
+          ['Qual parte muda', 'Aumentar o valor enviado a analogWrite prolonga o trecho em HIGH no mesmo período. Os níveis continuam perto de 0 V e 5 V no Uno.'],
+          ['O que o LED mostra', 'Pulsos mais longos fazem o LED receber energia durante uma parcela maior do tempo. Ele parece mais brilhante.'],
+        ],
+        table: {
+          headers: ['Valor PWM', 'Tempo em HIGH', 'Comportamento'],
+          rows: [['0', '0%', 'Apagado'], ['64', '≈ 25%', 'Aceso cerca de ¼ do tempo'], ['128', '≈ 50%', 'Aceso cerca de metade do tempo'], ['192', '≈ 75%', 'Aceso cerca de ¾ do tempo'], ['255', '100%', 'Aceso continuamente']],
+        },
+        everyday: 'Uma lâmpada que pisca muito rápido parece mais intensa quando passa mais tempo acesa em cada pisca.',
       },
       { id: 'pwm-pratica', kind: 'practice', title: 'Potenciômetro e PWM', lesson: experiments.pwm },
     ],
@@ -165,9 +204,6 @@ const course = [
           ['Primeiro teste', 'int i = 0 inicia a contagem. i < limite decide se o corpo pode imprimir i.'],
           ['Próxima volta', 'Depois de imprimir, i++ soma 1. Com limite 3, o teste falha quando i chega a 3.'],
         ],
-        code: repetitionSketch('for'),
-        file: 'repeticao_for.ino',
-        caption: 'A saída é 0, 1 e 2. O laço está em setup para imprimir uma vez ao reiniciar.',
         everyday: 'Para etiquetar dez caixas numeradas, você pode começar pela primeira, verificar se ainda há caixas e avançar uma posição a cada etiqueta.',
       },
       {
@@ -178,9 +214,6 @@ const course = [
           ['Contador separado', 'Neste exemplo, i começa antes do while e é incrementado dentro do corpo. A saída é a mesma do for.'],
           ['Condição de parada', 'Se a condição começou verdadeira e i não mudar, i < limite continua verdadeiro e o laço não termina. Em outro programa, a condição pode depender de uma nova leitura de sensor.'],
         ],
-        code: repetitionSketch('while'),
-        file: 'repeticao_while.ino',
-        caption: 'Compare os dois sketches para localizar as mesmas três etapas, inicializar, testar e avançar.',
         everyday: 'Enquanto a roupa estiver molhada, deixe-a secando. Você repete a verificação até que a condição deixe de ser verdadeira.',
       },
       { id: 'repeticoes-pratica', kind: 'repetition', title: 'Passo a passo com for e while' },
@@ -194,14 +227,15 @@ const course = [
       {
         id: 'arrays',
         title: 'Índices, vetores e for',
-        lead: 'Um vetor guarda valores do mesmo tipo. O índice começa em zero. Neste exemplo, a posição 0 guarda o número do pino do LED vermelho.',
+        lead: 'Um vetor reúne valores do mesmo tipo sob um único nome. No projeto, leds guarda os três números de pino. Use os colchetes para escolher uma posição.',
         details: [
-          ['Índice e valor', 'Em {8, 9, 10}, leds[0] vale 8. O zero seleciona a posição. O oito é o pino armazenado nela.'],
-          ['Percurso', 'O for visita um pino por vez e chama piscarLed com o pino lido. O botão escolhe o intervalo de cada passo.'],
+          ['Índice e valor', 'Em leds[0], o 0 indica a primeira posição. O valor guardado nela é 8, que representa D8. Em leds[2], o valor guardado é 10.'],
+          ['Limites', 'Com três elementos, os índices válidos são 0, 1 e 2. leds[3] está fora do vetor e o resultado desse acesso é indefinido no C++.'],
         ],
-        code: example('arrays'),
-        file: experiments.arrays.file,
-        caption: 'Os nomes ledVermelho, ledAmarelo e ledVerde identificam os pinos antes de montar o vetor.',
+        table: {
+          headers: ['Índice', 'Expressão', 'Pino guardado'],
+          rows: [['0', 'leds[0]', 'D8 · vermelho'], ['1', 'leds[1]', 'D9 · amarelo'], ['2', 'leds[2]', 'D10 · verde']],
+        },
         everyday: 'Numa fila de atendimento, a posição na fila e o número da senha são coisas diferentes. A posição zero guarda o primeiro número.',
       },
       {
@@ -219,16 +253,27 @@ const course = [
         everyday: 'Se três caixas iguais enchem 6 litros e uma caixa ocupa 2 litros, divida o total pelo volume de uma caixa para saber quantas há.',
       },
       {
+        id: 'percorrer-vetor',
+        title: 'Como o for percorre o vetor',
+        lead: 'No exemplo, quantidade vale 3. O laço começa com i = 0, testa i < quantidade antes de cada volta e faz i++ ao terminar a volta.',
+        details: [
+          ['Em setup()', 'O primeiro laço configura como OUTPUT o pino encontrado em leds[i]. Cada volta configura um pino diferente.'],
+          ['Em loop()', 'O segundo laço passa leds[i] para piscarLed. O índice escolhe a posição e o valor dessa posição identifica o LED físico. Quando i chega a 3, o teste falha antes de ler leds[3].'],
+        ],
+        table: {
+          headers: ['i', 'i < 3?', 'Ação'],
+          rows: [['0', 'Sim', 'Visita leds[0] · D8'], ['1', 'Sim', 'Visita leds[1] · D9'], ['2', 'Sim', 'Visita leds[2] · D10'], ['3', 'Não', 'Para antes de acessar o vetor']],
+        },
+        everyday: 'É como percorrer uma lista de três pedidos. Você usa a posição para encontrar cada pedido e para ao terminar a lista.',
+      },
+      {
         id: 'inverter-vetor',
         title: 'Como o botão Inverter vetor funciona',
         lead: 'A bancada copia a ordem atual, inverte essa cópia e volta para o índice 0. Em {8, 9, 10}, ela passa a visitar {10, 9, 8}.',
         details: [
-          ['No navegador', '[...pins].reverse() cria uma cópia e troca a ordem. setStep(0) faz a próxima leitura começar pelo primeiro pino da nova ordem.'],
-          ['No Arduino', 'Para inverter um vetor modificável, troque cada posição i com quantidade − 1 − i. Guarde o valor antigo numa variável temporária e avance só até a metade. O elemento do meio fica no lugar.'],
+          ['Como trocar os valores', 'Troque a primeira posição pela última e avance para o centro. No Arduino, uma variável temporária guarda um dos valores para que ele não seja sobrescrito. O elemento do meio fica no lugar.'],
+          ['O que aparece no sketch da bancada', 'Inverter vetor muda a constante inverterOrdem para true. Quando o sketch começa, setup() chama inverterVetor() uma vez. O for continua contando de 0 a 2 e o índice 0 agora guarda D10.'],
         ],
-        code: reverseSketch,
-        file: 'inverter_vetor.ino',
-        caption: 'Neste sketch, a função inverterVetor executa uma vez em setup. Na bancada, cada clique faz uma nova inversão e atualiza o sketch exibido.',
         everyday: 'Inverter a ordem de atendimento de uma fila muda quem é chamado primeiro. As pessoas continuam sendo as mesmas, assim como os pinos físicos dos LEDs.',
       },
       { id: 'arrays-pratica', kind: 'practice', title: 'Sequência com vetores', lesson: experiments.arrays },
@@ -243,7 +288,7 @@ export const chapters = course.map(chapter => ({
   slides: [
     ...chapter.slides.map(slide => ({ kind: 'theory', ...slide, topic: chapter.title })),
     ...questions[chapter.id].flatMap((question, index) => {
-      const questionId = `${chapter.id}-pergunta-${index + 1}`;
+      const questionId = question.id ?? `${chapter.id}-pergunta-${index + 1}`;
       return [
         { id: questionId, kind: 'question', title: `Questão ${index + 1}`, topic: chapter.title, question, questionId },
         { id: `${questionId}-resposta`, kind: 'answer', title: `Resposta ${index + 1}`, topic: chapter.title, question, questionId },

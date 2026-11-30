@@ -27,12 +27,14 @@ void loop() {
   // A demonstração imprime uma vez a cada reinício.
 }`;
 
-export const serialSketch = `const unsigned long intervaloMs = 500;
+export const serialBaud = 9600;
+export const serialInterval = 500;
+export const serialSketch = `const unsigned long intervaloMs = ${serialInterval};
 unsigned long leitura = 0;
 
 void setup() {
   // Use a mesma velocidade no Monitor Serial.
-  Serial.begin(9600);
+  Serial.begin(${serialBaud});
 }
 
 void loop() {
@@ -68,43 +70,13 @@ void loop() {
 }`;
 }
 
-export const reverseSketch = `const int ledVermelho = 8;
-const int ledAmarelo = 9;
-const int ledVerde = 10;
-int leds[] = {ledVermelho, ledAmarelo, ledVerde};
-const size_t quantidade = sizeof(leds) / sizeof(leds[0]);
-const unsigned long tempoMs = 400;
-
-void inverterVetor() {
-  // Troca os extremos e avança em direção ao centro.
-  for (size_t i = 0; i < quantidade / 2; i++) {
-    size_t oposto = quantidade - 1 - i;
-    int temporario = leds[i];
-    leds[i] = leds[oposto];
-    leds[oposto] = temporario;
-  }
-}
-
-void setup() {
-  for (size_t i = 0; i < quantidade; i++) {
-    pinMode(leds[i], OUTPUT);
-  }
-  // Faz a troca uma vez, antes de percorrer a sequência.
-  inverterVetor();
-}
-
-void loop() {
-  for (size_t i = 0; i < quantidade; i++) {
-    digitalWrite(leds[i], HIGH);
-    delay(tempoMs);
-    digitalWrite(leds[i], LOW);
-  }
-}`;
+export const darkLimit = 300;
+export const midLightLimit = 700;
 
 export const conditionSketch = `const int pinoSensor = A0;
 const int pinoLed = 8;  // LED externo com resistor em série.
-const int limiteEscuro = 300;
-const int limiteMeiaLuz = 700;
+const int limiteEscuro = ${darkLimit};
+const int limiteMeiaLuz = ${midLightLimit};
 
 void setup() {
   pinMode(pinoLed, OUTPUT);

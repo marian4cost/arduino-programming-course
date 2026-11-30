@@ -1,4 +1,4 @@
-const question = (prompt, correct, options) => ({ prompt, correct, options });
+const question = (prompt, correct, options, details) => ({ prompt, correct, options, ...details });
 
 export const questions = {
   basics: [
@@ -7,11 +7,13 @@ export const questions = {
       ['Saída', 'A saída é o som produzido pela campainha. O botão fornece o sinal que o controlador lê.'],
       ['Entrada e saída ao mesmo tempo', 'Neste circuito o botão apenas sinaliza que alguém apertou. Outro componente produz o som.'],
     ]),
+  ],
+  variables: [
     question('Qual tipo guarda um estado como ligado ou desligado?', 2, [
       ['float', 'float guarda números com parte decimal, como 0,5 segundo. Aqui há apenas dois estados possíveis.'],
       ['char', 'char guarda um único caractere, como A. É comum usá-lo para uma letra de identificação.'],
       ['bool', 'bool representa dois valores, true e false. Podemos associá-los diretamente aos estados ligado e desligado.'],
-    ]),
+    ], { id: 'basics-pergunta-2' }),
   ],
   serial: [
     question('O sketch usa Serial.begin(9600). Como abrir o Monitor Serial?', 1, [
@@ -38,7 +40,7 @@ export const questions = {
       ['LOW', 'LOW só aparece neste circuito quando o botão leva o pino ao GND. Com o botão solto, o resistor interno o mantém em HIGH.'],
       ['Depende do LED', 'D2 mede o botão. O LED está em outro pino e reage depois que o programa lê D2.'],
     ]),
-    question('Qual operador compara dois valores no sketch?', 1, [
+    question('Qual operador testa se dois valores são iguais?', 1, [
       ['=', '= atribui um valor. Por exemplo, tempoMs = 400 guarda 400 em tempoMs.'],
       ['==', '== testa se dois valores são iguais e produz true ou false. O if usa esse resultado para escolher o bloco a executar.'],
       ['++', '++ incrementa uma variável em uma unidade. É útil para avançar o contador de um laço.'],
@@ -46,15 +48,29 @@ export const questions = {
   ],
   pwm: [
     question('Qual é a faixa de leituras de analogRead() no Uno clássico?', 1, [
-      ['0 a 255', 'Essa é a faixa de escrita do PWM de 8 bits usado no exemplo. O conversor analógico da entrada tem 10 bits.'],
-      ['0 a 1023', 'Os 10 bits permitem 2¹⁰ = 1024 valores. Como a contagem começa em zero, o último valor é 1023.'],
-      ['0 a 5', 'Essa é a faixa aproximada da tensão de entrada em volts com a referência padrão. analogRead() devolve um número inteiro sem unidade.'],
-    ]),
+      ['0 a 255', 'Essa é a faixa de escrita que analogWrite recebe em D9. O Arduino só usa essa escala depois de converter a leitura de A0 com map.'],
+      ['0 a 1023', 'analogRead mede uma tensão no pino A0 e a representa com um inteiro. O conversor tem 10 bits, o que dá 1024 valores numerados de 0 a 1023.'],
+      ['0 a 5', 'Essa é a faixa aproximada de tensão em volts com a referência padrão do Uno. O valor devolvido pelo código é uma contagem digital.'],
+    ], { walkthrough: {
+      title: 'Da tensão em A0 ao brilho em D9',
+      steps: [
+        'Com cerca de 2,5 V em A0, a leitura fica perto de 512 na escala de 0 a 1023.',
+        'map(512, 0, 1023, 0, 255) calcula 512 × 255 ÷ 1023 e descarta a parte decimal. O resultado é 127.',
+        'O Monitor Serial mostra 512. O LED em D9 recebe PWM 127 e fica em HIGH por cerca de metade do período.',
+      ],
+    } }),
     question('O que aumenta quando o valor de PWM vai de 64 a 192?', 1, [
-      ['A tensão de pico de D9', 'Os níveis de tensão continuam os mesmos. O programa muda a duração do estado HIGH em cada período.'],
-      ['O tempo relativo em HIGH', '64 de 255 equivale a cerca de 25% do período. 192 corresponde a cerca de 75%. O LED recebe pulsos mais longos e parece mais brilhante.'],
-      ['O valor da resistência', 'O resistor físico continua com o mesmo valor. O código muda quanto tempo o pino alimenta o LED a cada período.'],
-    ]),
+      ['A tensão de pico de D9', 'No Uno, o pico continua próximo de 5 V. Mesmo com brilho diferente, D9 alterna entre os mesmos níveis digitais.'],
+      ['O tempo relativo em HIGH', 'O valor de PWM define a fração do período em que D9 está em HIGH. Ao mudar de 64 para 192, os pulsos ocupam uma parte maior do mesmo período.'],
+      ['O valor da resistência', 'O resistor em série tem um valor físico fixo e limita a corrente quando o LED está aceso. A programação altera o tempo aceso em cada período.'],
+    ], { walkthrough: {
+      title: 'Comparando dois períodos',
+      steps: [
+        'Com PWM 64, 64 ÷ 255 ≈ 25%. Aproximadamente ¼ do período é HIGH e ¾ é LOW.',
+        'Com PWM 192, 192 ÷ 255 ≈ 75%. Aproximadamente ¾ do período é HIGH e ¼ é LOW.',
+        'O LED parece mais brilhante porque fica ligado por mais tempo em cada ciclo. Nos extremos, 0 fica continuamente em LOW e 255 continuamente em HIGH.',
+      ],
+    } }),
   ],
   loops: [
     question('O que for (int i = 0; i < 3; i++) imprime se o corpo imprime i?', 0, [
@@ -80,10 +96,18 @@ export const questions = {
       ['i < n', 'A condição aceita os índices de 0 a n − 1. Assim que i alcança n, ela é falsa e nenhum acesso fora do vetor acontece.'],
     ]),
     question('Para int leds[3] no Uno clássico, quanto vale sizeof(leds) / sizeof(leds[0])?', 2, [
-      ['6', '6 é o tamanho em bytes de todo o vetor. Ainda precisamos dividir esse total pelo tamanho em bytes de um elemento.'],
-      ['2', '2 é o tamanho em bytes de um int nesta placa, ou seja, o resultado de sizeof(leds[0]).'],
-      ['3', 'O vetor ocupa 6 bytes e cada int ocupa 2 bytes nesta placa. Dividir 6 por 2 dá o número de posições, independentemente dos valores guardados.'],
-    ]),
+      ['6', '6 bytes é o resultado da primeira metade da expressão, sizeof(leds). A questão pede o resultado da divisão, em elementos.'],
+      ['2', '2 bytes é o resultado da segunda metade, sizeof(leds[0]). Mede apenas um elemento do tipo int no Uno clássico.'],
+      ['3', 'A expressão mede o vetor inteiro e divide pelo tamanho de um elemento. Como ambos são medidos em bytes, a divisão dá a quantidade de elementos.'],
+    ], { walkthrough: {
+      title: 'Por que 6 ÷ 2 dá três posições',
+      steps: [
+        'sizeof(leds[0]) mede o primeiro elemento pelo seu tipo, int. No Uno clássico ele ocupa 2 bytes, seja seu valor 8, 9 ou 10.',
+        'sizeof(leds) mede o vetor completo. Com três int, são 3 × 2 bytes = 6 bytes.',
+        'Divida 6 bytes por 2 bytes por elemento. O resultado é 3 elementos. O for usa i < 3 e visita os índices 0, 1 e 2.',
+        'Faça essa conta onde leds é o vetor completo. Se uma função receber apenas um ponteiro, passe a quantidade como outro parâmetro.',
+      ],
+    } }),
     question('O que acontece ao inverter a sequência {8, 9, 10}?', 0, [
       ['O primeiro valor passa a ser 10', 'Os dois extremos trocam de posição e o 9 permanece no meio. O for continua começando em i = 0, que agora guarda o pino 10.'],
       ['O for passa a contar de 2 até 0', 'O botão reorganiza os valores do vetor. O for continua contando de 0 até 2.'],

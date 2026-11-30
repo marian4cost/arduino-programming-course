@@ -1,3 +1,5 @@
+import { conditionSketch } from './teaching-sketches';
+
 export const lessons = [
   {
     id: 'blink', icon: 'led', label: 'Primeiro LED', concept: 'Saída digital',
@@ -14,8 +16,17 @@ export const lessons = [
     description: 'Pressione o botão virtual e compare a leitura do pino D2 com o estado do LED externo.',
     file: 'botao.ino',
     everyday: 'O botão de um elevador informa um pedido. Uma lâmpada separada confirma que o pedido foi registrado.',
-    wiring: 'Ligue o botão entre D2 e GND, usando terminais de lados opostos do botão. O pull-up interno mantém D2 em HIGH quando o botão está solto.',
+    wiring: 'Ligue o botão entre D2 e GND, usando terminais de lados opostos do botão. O pull-up interno mantém D2 em HIGH quando o botão está solto. Ligue o LED externo a D8 com resistor em série e cátodo no GND.',
     challenge: 'Preveja o que acontece ao inverter LOW e HIGH na comparação. Explique por que pressionar o botão pode apagar o LED nessa versão.',
+  },
+  {
+    id: 'condition',
+    title: 'Potenciômetro com três faixas',
+    description: 'Gire o potenciômetro e compare a leitura, o ramo executado e a mensagem no Monitor Serial.',
+    file: 'condicoes.ino',
+    everyday: 'Como em uma luminária automática, a decisão do programa depende da faixa da leitura.',
+    wiring: 'Ligue as extremidades do potenciômetro a 5 V e GND, e o terminal central a A0. Ligue D8 ao ânodo do LED por um resistor de 220 a 330 Ω e o cátodo ao GND.',
+    challenge: 'Teste as leituras 299, 300, 699 e 700. Antes de mudar o valor, preveja qual condição será escolhida.',
   },
   {
     id: 'pwm', icon: 'knob', label: 'Potenciômetro e PWM', concept: 'Entrada analógica',
@@ -37,11 +48,11 @@ export const lessons = [
   },
 ];
 
-const ledNames = { 8: 'ledVermelho', 9: 'ledAmarelo', 10: 'ledVerde' };
 export const defaultPins = [8, 9, 10];
 export const pwmFromAdc = (adc) => Math.trunc(adc * 255 / 1023);
 
-export function sketch(id, milliseconds, pins, inverted = false) {
+export function sketch(id, { milliseconds, inverted, reversed }) {
+  if (id === 'condition') return conditionSketch;
   if (id === 'blink') return `const int led = 8;
 const int tempoMs = ${milliseconds};
 
@@ -103,12 +114,23 @@ void loop() {
   return `const int ledVermelho = 8;
 const int ledAmarelo = 9;
 const int ledVerde = 10;
-const int leds[] = {${pins.map(pin => ledNames[pin]).join(', ')}};
+int leds[] = {ledVermelho, ledAmarelo, ledVerde};
+const bool inverterOrdem = ${reversed};
 // Bytes do vetor divididos pelos bytes de um elemento.
 const size_t quantidade = sizeof(leds) / sizeof(leds[0]);
 const int botao = 2;
 const int tempoNormalMs = 400;
 const int tempoRapidoMs = 150;
+
+void inverterVetor() {
+  // Antes de percorrer o vetor, troca os extremos uma vez.
+  for (size_t i = 0; i < quantidade / 2; i++) {
+    size_t oposto = quantidade - 1 - i;
+    int temporario = leds[i];
+    leds[i] = leds[oposto];
+    leds[oposto] = temporario;
+  }
+}
 
 void piscarLed(int pino, int tempoMs) {
   digitalWrite(pino, HIGH);
@@ -118,6 +140,7 @@ void piscarLed(int pino, int tempoMs) {
 
 void setup() {
   pinMode(botao, INPUT_PULLUP);
+  if (inverterOrdem) inverterVetor();
   // Configura cada pino guardado no vetor.
   for (size_t i = 0; i < quantidade; i++) {
     pinMode(leds[i], OUTPUT);

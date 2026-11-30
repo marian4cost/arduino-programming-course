@@ -4,6 +4,7 @@ import { useId, useEffect, useEffectEvent, useState } from 'react';
 import Diagram from './diagram';
 import SketchCode from './sketch-code';
 import { defaultPins, pwmFromAdc, sketch } from './lessons';
+import { darkLimit, midLightLimit } from './teaching-sketches';
 
 const symbols = {
   circuit: '⌁', play: '▶', pause: 'Ⅱ',
@@ -17,8 +18,8 @@ export default function Experiment({ lesson }) {
   const panelId = useId();
   const [adc, setAdc] = useState(640);
   const [milliseconds, setMilliseconds] = useState(500);
-  const [pins, setPins] = useState(defaultPins);
-  const [priorPins, setPriorPins] = useState(null);
+  const [reversed, setReversed] = useState(false);
+  const [orderChanged, setOrderChanged] = useState(false);
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -28,6 +29,9 @@ export default function Experiment({ lesson }) {
   const isBlink = id === 'blink';
   const isButton = id === 'button';
   const isPwm = id === 'pwm';
+  const isCondition = id === 'condition';
+  const hasPotentiometer = isPwm || isCondition;
+  const pins = reversed ? [...defaultPins].reverse() : defaultPins;
   const isArray = id === 'arrays';
   const timed = isBlink || isArray;
 
@@ -40,7 +44,7 @@ export default function Experiment({ lesson }) {
     if (!timed || !running) return;
     const timer = window.setTimeout(() => advance(), isBlink ? milliseconds : period);
     return () => window.clearTimeout(timer);
-  }, [isBlink, milliseconds, period, pins, running, step, timed]);
+  }, [isBlink, milliseconds, period, reversed, running, step, timed]);
 
   function changeButton() {
     // Resetar o temporizador a cada troca mudaria o passo em andamento.
@@ -49,8 +53,8 @@ export default function Experiment({ lesson }) {
   }
 
   function reverseOrder() {
-    setPriorPins(pins);
-    setPins([...pins].reverse());
+    setOrderChanged(true);
+    setReversed(!reversed);
     setStep(0);
     if (running) setPeriod(pressed ? 150 : 400);
   }
@@ -62,8 +66,8 @@ export default function Experiment({ lesson }) {
     setAdc(640);
     setPressed(false);
     setInverted(false);
-    setPins(defaultPins);
-    setPriorPins(null);
+    setReversed(false);
+    setOrderChanged(false);
     setPeriod(400);
   }
 
@@ -71,9 +75,20 @@ export default function Experiment({ lesson }) {
   const duty = Math.round(pwm * 100 / 255);
   const selectedIndex = step % pins.length;
   const activePin = pins[selectedIndex];
-  const ledOn = (isBlink && step % 2 === 0) || (isButton && pressed !== inverted);
-  const activeLine = isPwm ? 'analogWrite(led, pwm)' : isArray ? 'piscarLed(leds[i], tempoMs)' : `digitalWrite(led, ${ledOn ? 'HIGH' : 'LOW'})`;
-  const liveLabel = isPwm ? `analogWrite(9, ${pwm})` : isArray ? `leds[${selectedIndex}] = ${activePin}` : `digitalWrite(led, ${ledOn ? 'HIGH' : 'LOW'})`;
+  const condition = adc < darkLimit ? 'Escuro' : adc < midLightLimit ? 'Meia-luz' : 'Claro';
+  const ledOn = (isBlink && step % 2 === 0) || (isButton && pressed !== inverted) || (isCondition && adc < darkLimit);
+  let activeLine = `digitalWrite(led, ${ledOn ? 'HIGH' : 'LOW'})`;
+  let liveLabel = activeLine;
+  if (isPwm) {
+    activeLine = 'analogWrite(led, pwm)';
+    liveLabel = `analogWrite(9, ${pwm})`;
+  } else if (isArray) {
+    activeLine = 'piscarLed(leds[i], tempoMs)';
+    liveLabel = `leds[${selectedIndex}] = ${activePin}`;
+  } else if (isCondition) {
+    activeLine = `Serial.println("${condition}")`;
+    liveLabel = `A0 = ${adc} · ${condition}`;
+  }
 
   return <>
     <div className="page-title">
@@ -84,11 +99,21 @@ export default function Experiment({ lesson }) {
         <div className="card-head"><h2 id={`${panelId}-circuit-heading`}><Icon type="circuit" /> Circuito interativo</h2><span className="board-name">Arduino Uno</span></div>
         <Diagram lesson={id} adc={adc} pwm={pwm} ledOn={ledOn} pressed={pressed} activePin={activePin} running={running} />
         <div className="controls">
-          {isPwm && <>
+          {hasPotentiometer && <>
             <div className="control-label"><label htmlFor={`${panelId}-pot`}>Potenciômetro</label><output htmlFor={`${panelId}-pot`}>{(adc / 1023 * 5).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} V</output></div>
             <input id={`${panelId}-pot`} type="range" min="0" max="1023" value={adc} onChange={event => setAdc(Number(event.target.value))} style={{ '--fill': `${adc / 1023 * 100}%` }} />
             <div className="range-labels"><span>0 V</span><span>5 V</span></div>
-            <dl className="measurements"><div><dt>Leitura A0</dt><dd>{adc}<span> / 1023</span></dd></div><div><dt>PWM D9</dt><dd>{pwm}<span> / 255</span></dd></div><div><dt>Tempo em HIGH</dt><dd>{duty}<span>%</span></dd></div></dl>
+            <dl className="measurements">
+              <div><dt>Leitura A0</dt><dd>{adc}<span> / 1023</span></dd></div>
+              {isPwm ? <>
+                <div><dt>PWM D9</dt><dd>{pwm}<span> / 255</span></dd></div>
+                <div><dt>Tempo em HIGH</dt><dd>{duty}<span>%</span></dd></div>
+              </> : <>
+                <div><dt>Ramo selecionado</dt><dd>{condition === 'Escuro' ? 'if' : condition === 'Meia-luz' ? 'else if' : 'else'}</dd></div>
+                <div><dt>Saída D8</dt><dd>{ledOn ? 'HIGH' : 'LOW'}</dd></div>
+              </>}
+            </dl>
+            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : condition}</output></p>
           </>}
           {isBlink && <>
             <div className="control-label"><label htmlFor={`${panelId}-interval`}>Intervalo do Blink</label><output htmlFor={`${panelId}-interval`}>{milliseconds} ms</output></div>
@@ -101,7 +126,7 @@ export default function Experiment({ lesson }) {
             {isArray && <button className="secondary" onClick={reverseOrder}>Inverter vetor</button>}
           </div>}
           {isButton && <dl className="measurements" aria-live="polite"><div><dt>Entrada D2</dt><dd>{pressed ? 'LOW' : 'HIGH'}</dd></div><div><dt>LED externo</dt><dd>{ledOn ? 'Aceso' : 'Apagado'}</dd></div></dl>}
-          {isArray && <><div className="array-values" aria-label="Vetor de pinos">{pins.map((pin, i) => <div className={i === selectedIndex ? 'selected' : ''} key={pin}><span>índice {i}</span><strong>D{pin}</strong></div>)}</div><p className="period">Passo atual de {period} ms</p>{priorPins && <p className="period" role="status">[{priorPins.join(', ')}] virou [{pins.join(', ')}]. A sequência voltou ao índice 0.</p>}</>}
+          {isArray && <><div className="array-values" aria-label="Vetor de pinos">{pins.map((pin, i) => <div className={i === selectedIndex ? 'selected' : ''} key={pin}><span>índice {i}</span><strong>D{pin}</strong></div>)}</div><p className="period">Passo atual de {period} ms</p>{orderChanged && <p className="period" role="status">Ordem atual: [{pins.join(', ')}]. O próximo ciclo começa no índice 0.</p>}</>}
           {timed && <div className="actions transport">
             <button className="primary" onClick={() => setRunning(!running)}><Icon type={running ? 'pause' : 'play'} />{running ? 'Pausar' : 'Executar'}</button>
             <button className="secondary" disabled={running} onClick={() => setStep(step + 1)}>Próximo passo</button>
@@ -109,7 +134,7 @@ export default function Experiment({ lesson }) {
           </div>}
         </div>
       </section>
-      <SketchCode file={lesson.file} source={sketch(id, milliseconds, pins, inverted)} activeLine={activeLine} liveLabel={liveLabel} />
+      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed })} activeLine={activeLine} liveLabel={liveLabel} />
     </div>
     <section className="card practice" aria-labelledby={`${panelId}-practice-title`}>
       <div><h2 id={`${panelId}-practice-title`}>Teste em aula</h2><p>{lesson.challenge}</p></div>
