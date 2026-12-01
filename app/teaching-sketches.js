@@ -1,102 +1,93 @@
-export const variablesSketch = `const int limite = 3;            // Inteiro que fica fixo.
-int contagem = 0;                 // Inteiro que pode mudar.
-float tempoSegundos = 0.5f;       // Número com parte decimal.
-bool ligado = false;              // true ou false.
-char modo = 'A';                  // Um caractere.
+export const variablesSketch = `const int limite = 3;  // Inteiro que fica fixo.
+int contagem = 0;  // Inteiro que começa em zero e pode mudar.
+float tempoSegundos = 0.5f;  // O sufixo f indica um literal do tipo float.
+bool ligado = false;  // Estado lógico que começa desligado.
+char modo = 'A';  // Aspas simples delimitam um caractere.
 
-void setup() {
-  Serial.begin(9600);
+void setup() {  // Executa esta demonstração uma vez por reinício.
+  Serial.begin(9600);  // Inicia a comunicação a 9600 baud.
+  contagem = contagem + 1;  // Soma 1 e guarda o resultado na mesma variável.
+  ligado = true;  // Troca o estado para ligado.
 
-  // Guarda novos valores nas mesmas variáveis.
-  contagem = contagem + 1;
-  ligado = true;
+  Serial.print("Modo: ");  // Escreve o rótulo e continua na mesma linha.
+  Serial.println(modo);  // Escreve A e encerra a linha.
+  Serial.print("Contagem: ");  // Escreve o rótulo da contagem.
+  Serial.println(contagem);  // Mostra o valor atualizado, 1.
+  Serial.print("Limite: ");  // Escreve o rótulo da constante.
+  Serial.println(limite);  // Mostra o valor fixo, 3.
+  Serial.print("Tempo em segundos: ");  // Indica a unidade do valor a seguir.
+  Serial.println(tempoSegundos);  // Mostra 0.50 com duas casas decimais.
+  Serial.print("Ligado (1 = true): ");  // Explica a representação do valor lógico.
+  Serial.println(ligado);  // Imprime 1 para true, ou 0 se fosse false.
+}  // Termina a demonstração feita durante a configuração.
 
-  Serial.print("Modo: ");
-  Serial.println(modo);
-  Serial.print("Contagem: ");
-  Serial.println(contagem);
-  Serial.print("Limite: ");
-  Serial.println(limite);
-  Serial.print("Tempo em segundos: ");
-  Serial.println(tempoSegundos);
-  Serial.print("Ligado (1 = true): ");
-  Serial.println(ligado);
-}
-
-void loop() {
-  // A demonstração imprime uma vez a cada reinício.
-}`;
+void loop() {  // O Arduino continua chamando esta função.
+}  // Como o corpo está vazio, nenhuma linha nova é impressa.`;
 
 export const serialBaud = 9600;
 export const serialInterval = 500;
-export const serialSketch = `const unsigned long intervaloMs = ${serialInterval};
-unsigned long leitura = 0;
+export const serialSketch = `const unsigned long intervaloMs = ${serialInterval};  // Duração da pausa em milissegundos.
+unsigned long leitura = 0;  // Contador inteiro sem sinal, começando em zero.
 
-void setup() {
-  // Use a mesma velocidade no Monitor Serial.
-  Serial.begin(${serialBaud});
-}
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  Serial.begin(${serialBaud});  // Inicia a comunicação. Use a mesma taxa no monitor.
+}  // A comunicação fica pronta para as mensagens de loop().
 
-void loop() {
-  // print mantém o cursor na linha. println encerra a linha.
-  Serial.print("Leitura: ");
-  Serial.println(leitura);
-  leitura++;
-  delay(intervaloMs);
-}`;
+void loop() {  // Envia uma linha a cada volta.
+  Serial.print("Leitura: ");  // Escreve o rótulo sem pular de linha.
+  Serial.println(leitura);  // Escreve o número e encerra a linha.
+  leitura++;  // Soma 1 para preparar a próxima mensagem.
+  delay(intervaloMs);  // Aguarda 500 ms antes da próxima linha.
+}  // O Arduino repete o envio com o contador atualizado.`;
 
 export function repetitionSketch(structure, limit = 3) {
   const repetition = structure === 'for'
-    ? `  // Inicializa i, testa o limite e incrementa a cada volta.
-  for (int i = 0; i < limite; i++) {
-    Serial.println(i);
-  }`
-    : `  int i = 0;
-  // Testa antes de cada volta.
-  while (i < limite) {
-    Serial.println(i);
-    i++;  // Atualização que permite chegar ao limite.
-  }`;
+    ? `  for (int i = 0; i < limite; i++) {  // Começa em 0, testa i e avança a cada volta.
+    Serial.println(i);  // Imprime o valor atual em uma linha própria.
+  }  // Volta ao i++ e testa se ainda há números a exibir.`
+    : `  int i = 0;  // Inicia o contador antes do while.
+  while (i < limite) {  // Testa a condição antes de executar cada volta.
+    Serial.println(i);  // Imprime o valor atual em uma linha própria.
+    i++;  // Avança para que o contador possa atingir o limite.
+  }  // Retorna ao teste com o contador atualizado.`;
 
-  return `const int limite = ${limit};
+  return `const int limite = ${limit};  // A contagem para antes deste número.
 
-void setup() {
-  Serial.begin(9600);
+void setup() {  // Faz a contagem uma vez por reinício.
+  Serial.begin(9600);  // Inicia o envio de números a 9600 baud.
 ${repetition}
-}
+}  // A contagem termina junto com a configuração.
 
-void loop() {
-  // A contagem acontece uma vez a cada reinício.
-}`;
+void loop() {  // O Arduino chama esta função continuamente.
+}  // O corpo vazio deixa a saída do Monitor Serial como está.`;
 }
 
 export const darkLimit = 300;
 export const midLightLimit = 700;
 
-export const conditionSketch = `const int pinoSensor = A0;
-const int pinoLed = 8;  // LED externo com resistor em série.
-const int limiteEscuro = ${darkLimit};
-const int limiteMeiaLuz = ${midLightLimit};
+export const conditionSketch = `const int pinoSensor = A0;  // A0 lê o terminal central do potenciômetro.
+const int pinoLed = 8;  // D8 controla o LED externo.
+const int limiteEscuro = ${darkLimit};  // Primeira leitura fora da faixa Escuro.
+const int limiteMeiaLuz = ${midLightLimit};  // Primeira leitura da faixa Claro.
 
-void setup() {
-  pinMode(pinoLed, OUTPUT);
-  Serial.begin(9600);
-}
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  pinMode(pinoLed, OUTPUT);  // Prepara o pino para acender ou apagar o LED.
+  Serial.begin(9600);  // Inicia o envio de mensagens para o monitor.
+}  // A configuração inicial termina aqui.
 
-void loop() {
-  int leitura = analogRead(pinoSensor);
+void loop() {  // Lê a entrada e escolhe uma faixa a cada volta.
+  int leitura = analogRead(pinoSensor);  // Converte a tensão em um valor de 0 a 1023.
 
-  // Só o primeiro bloco cuja condição for verdadeira executa.
-  if (leitura < limiteEscuro) {
-    Serial.println("Escuro");
-    digitalWrite(pinoLed, HIGH);
-  } else if (leitura < limiteMeiaLuz) {
-    Serial.println("Meia-luz");
-    digitalWrite(pinoLed, LOW);
-  } else {
-    Serial.println("Claro");
-    digitalWrite(pinoLed, LOW);
-  }
+  if (leitura < limiteEscuro) {  // Leituras de 0 a 299 entram neste bloco.
+    Serial.println("Escuro");  // Mostra a faixa escolhida no Monitor Serial.
+    digitalWrite(pinoLed, HIGH);  // Acende o LED na faixa escura.
+  } else if (leitura < limiteMeiaLuz) {  // O primeiro teste já excluiu os valores abaixo de 300.
+    Serial.println("Meia-luz");  // Informa a faixa de 300 a 699.
+    digitalWrite(pinoLed, LOW);  // Mantém o LED apagado nesta faixa.
+  } else {  // Leituras a partir de 700 caem aqui.
+    Serial.println("Claro");  // Informa que os dois testes falharam.
+    digitalWrite(pinoLed, LOW);  // Mantém o LED apagado na faixa clara.
+  }  // Termina a seleção de uma única faixa.
 
-  delay(200);
-}`;
+  delay(200);  // Aguarda 200 ms antes de fazer outra leitura.
+}  // A classificação se repete na próxima chamada de loop().`;

@@ -57,14 +57,14 @@ export function circuitProblem(placed, wires) {
   return '';
 }
 
-export const starter = `const int botao = 2;
-const int potenciometro = A0;
+export const starter = `const int botao = 2;  // D2 recebe o botão ligado ao GND.
+const int potenciometro = A0;  // A0 lê a tensão do terminal central.
 // Declare os pinos D9 e D10 em um vetor.
 
-void setup() {
+void setup() {  // Execute aqui as configurações iniciais, uma vez por reinício.
   // Configure os pinos e inicie a comunicação serial.
-}
+}  // A configuração inicial termina aqui.
 
-void loop() {
+void loop() {  // Execute aqui as ações que precisam se repetir.
   // Leia as entradas, percorra o vetor e atualize os LEDs.
-}`;
+}  // O Arduino volta ao início de loop().`;

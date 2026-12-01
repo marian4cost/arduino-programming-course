@@ -53,109 +53,95 @@ export const pwmFromAdc = (adc) => Math.trunc(adc * 255 / 1023);
 
 export function sketch(id, { milliseconds, inverted, reversed }) {
   if (id === 'condition') return conditionSketch;
-  if (id === 'blink') return `const int led = 8;
-const int tempoMs = ${milliseconds};
+  if (id === 'blink') return `const int led = 8;  // D8 controla o LED externo.
+const int tempoMs = ${milliseconds};  // Duração de cada estado em milissegundos.
 
-void setup() {
-  // Configura D8 para controlar o LED externo.
-  pinMode(led, OUTPUT);
-}
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  pinMode(led, OUTPUT);  // Configura D8 como saída digital.
+}  // A configuração inicial termina aqui.
 
-void loop() {
-  // HIGH acende o LED durante tempoMs.
-  digitalWrite(led, HIGH);
-  delay(tempoMs);
+void loop() {  // Repete o ciclo de pisca continuamente.
+  digitalWrite(led, HIGH);  // Coloca D8 em HIGH e acende o LED.
+  delay(tempoMs);  // Aguarda com o LED aceso.
+  digitalWrite(led, LOW);  // Coloca D8 em LOW e apaga o LED.
+  delay(tempoMs);  // Aguarda com o LED apagado.
+}  // Fim do ciclo. O Arduino chama loop() de novo.`;
 
-  // LOW apaga o LED pelo mesmo tempo.
-  digitalWrite(led, LOW);
-  delay(tempoMs);
-}`;
+  if (id === 'button') return `const int botao = 2;  // D2 recebe o botão ligado ao GND.
+const int led = 8;  // D8 controla o LED externo.
 
-  if (id === 'button') return `const int botao = 2;
-const int led = 8;
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  pinMode(botao, INPUT_PULLUP);  // O resistor interno mantém D2 em HIGH com o botão solto.
+  pinMode(led, OUTPUT);  // Configura o pino do LED como saída.
+}  // A configuração inicial termina aqui.
 
-void setup() {
-  // Com o botão solto, D2 lê HIGH.
-  pinMode(botao, INPUT_PULLUP);
-  pinMode(led, OUTPUT);
-}
+void loop() {  // Lê o botão a cada volta.
+  bool acender = digitalRead(botao) == ${inverted ? 'HIGH' : 'LOW'};  // ${inverted ? 'Compara com HIGH, a leitura do botão solto.' : 'Compara com LOW, a leitura do botão pressionado.'}
+  if (acender) {  // Entra neste bloco se a comparação der true.
+    digitalWrite(led, HIGH);  // Acende o LED externo.
+  } else {  // Entra aqui se a comparação der false.
+    digitalWrite(led, LOW);  // Apaga o LED externo.
+  }  // Termina a decisão entre acender e apagar.
+}  // O Arduino volta a consultar o botão na próxima execução.`;
 
-void loop() {
-  // Ao pressionar, D2 é ligado ao GND.
-  bool acender = digitalRead(botao) == ${inverted ? 'HIGH' : 'LOW'};
-  if (acender) {
-    digitalWrite(led, HIGH);
-  } else {
-    digitalWrite(led, LOW);
-  }
-}`;
+  if (id === 'pwm') return `const int potenciometro = A0;  // A0 lê a tensão do terminal central.
+const int led = 9;  // D9 tem PWM e controla o LED amarelo.
+const unsigned long taxaSerial = 9600;  // Velocidade a selecionar no Monitor Serial.
+const unsigned long intervaloMs = 50;  // Pausa em milissegundos entre leituras.
 
-  if (id === 'pwm') return `const int potenciometro = A0;
-const int led = 9;  // LED amarelo em um pino PWM do Uno.
-const unsigned long taxaSerial = 9600;
-const unsigned long intervaloMs = 50;
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  pinMode(led, OUTPUT);  // Prepara D9 para controlar o LED.
+  Serial.begin(taxaSerial);  // Inicia a comunicação a 9600 baud.
+}  // A configuração inicial termina aqui.
 
-void setup() {
-  pinMode(led, OUTPUT);
-  Serial.begin(taxaSerial);
-}
+void loop() {  // Repete a leitura e o ajuste de brilho.
+  int leitura = analogRead(potenciometro);  // No Uno, lê um valor de 0 a 1023.
+  int pwm = map(leitura, 0, 1023, 0, 255);  // Converte a leitura para a faixa de PWM.
+  analogWrite(led, pwm);  // Ajusta quanto tempo D9 passa em HIGH a cada ciclo.
+  Serial.println(leitura);  // Envia a leitura de A0 e encerra a linha.
+  delay(intervaloMs);  // Espera antes de ler o potenciômetro outra vez.
+}  // Reinicia a leitura na próxima chamada de loop().`;
 
-void loop() {
-  // Leitura analógica de 0 a 1023.
-  int leitura = analogRead(potenciometro);
-  // Converte a faixa da entrada para 0 a 255.
-  int pwm = map(leitura, 0, 1023, 0, 255);
-  // Ajusta a fração do tempo em HIGH.
-  analogWrite(led, pwm);
-  Serial.println(leitura);
-  delay(intervaloMs);
-}`;
+  return `const int ledVermelho = 8;  // D8 controla o LED vermelho.
+const int ledAmarelo = 9;  // D9 controla o LED amarelo.
+const int ledVerde = 10;  // D10 controla o LED verde.
+int leds[] = {ledVermelho, ledAmarelo, ledVerde};  // Guarda os pinos na ordem inicial.
+const bool inverterOrdem = ${reversed};  // Se true, inverte a ordem em setup().
+const size_t quantidade = sizeof(leds) / sizeof(leds[0]);  // Bytes do vetor ÷ bytes de um item.
+const int botao = 2;  // D2 recebe o botão que muda o ritmo.
+const int tempoNormalMs = 400;  // Duração do pulso com o botão solto.
+const int tempoRapidoMs = 150;  // Duração do pulso com o botão pressionado.
 
-  return `const int ledVermelho = 8;
-const int ledAmarelo = 9;
-const int ledVerde = 10;
-int leds[] = {ledVermelho, ledAmarelo, ledVerde};
-const bool inverterOrdem = ${reversed};
-// Bytes do vetor divididos pelos bytes de um elemento.
-const size_t quantidade = sizeof(leds) / sizeof(leds[0]);
-const int botao = 2;
-const int tempoNormalMs = 400;
-const int tempoRapidoMs = 150;
+void inverterVetor() {  // Troca os pinos para inverter a sequência.
+  for (size_t i = 0; i < quantidade / 2; i++) {  // Percorre só a primeira metade.
+    size_t oposto = quantidade - 1 - i;  // Localiza a posição espelhada.
+    int temporario = leds[i];  // Guarda o valor antes de sobrescrevê-lo.
+    leds[i] = leds[oposto];  // Traz o valor da posição oposta para i.
+    leds[oposto] = temporario;  // Move o valor guardado para a posição oposta.
+  }  // Termina a troca de um par.
+}  // A ordem dos pinos no vetor está invertida.
 
-void inverterVetor() {
-  // Antes de percorrer o vetor, troca os extremos uma vez.
-  for (size_t i = 0; i < quantidade / 2; i++) {
-    size_t oposto = quantidade - 1 - i;
-    int temporario = leds[i];
-    leds[i] = leds[oposto];
-    leds[oposto] = temporario;
-  }
-}
+void piscarLed(int pino, int tempoMs) {  // Recebe o pino e a duração do pulso.
+  digitalWrite(pino, HIGH);  // Acende o LED escolhido.
+  delay(tempoMs);  // Mantém esse LED aceso pelo tempo recebido.
+  digitalWrite(pino, LOW);  // Apaga o LED antes do próximo passo.
+}  // Devolve o controle para quem chamou a função.
 
-void piscarLed(int pino, int tempoMs) {
-  digitalWrite(pino, HIGH);
-  delay(tempoMs);
-  digitalWrite(pino, LOW);
-}
+void setup() {  // Executa uma vez ao ligar ou reiniciar.
+  pinMode(botao, INPUT_PULLUP);  // Botão solto lê HIGH; pressionado lê LOW.
+  if (inverterOrdem) inverterVetor();  // Inverte a sequência se a opção estiver ativa.
+  for (size_t i = 0; i < quantidade; i++) {  // Visita cada índice válido.
+    pinMode(leds[i], OUTPUT);  // Configura o pino guardado nessa posição.
+  }  // Todos os pinos são configurados ao sair do for.
+}  // A configuração inicial termina aqui.
 
-void setup() {
-  pinMode(botao, INPUT_PULLUP);
-  if (inverterOrdem) inverterVetor();
-  // Configura cada pino guardado no vetor.
-  for (size_t i = 0; i < quantidade; i++) {
-    pinMode(leds[i], OUTPUT);
-  }
-}
-
-void loop() {
-  // i percorre os índices de 0 até quantidade - 1.
-  for (size_t i = 0; i < quantidade; i++) {
-    // Lê o botão no início de cada passo.
-    int tempoMs = tempoNormalMs;
-    if (digitalRead(botao) == LOW) {
-      tempoMs = tempoRapidoMs;
-    }
-    piscarLed(leds[i], tempoMs);
-  }
-}`;
+void loop() {  // Percorre a sequência continuamente.
+  for (size_t i = 0; i < quantidade; i++) {  // Vai do índice 0 até quantidade - 1.
+    int tempoMs = tempoNormalMs;  // Usa 400 ms como padrão a cada volta.
+    if (digitalRead(botao) == LOW) {  // Testa se o botão está pressionado.
+      tempoMs = tempoRapidoMs;  // Reduz este pulso para 150 ms.
+    }  // O tempo deste LED já está definido.
+    piscarLed(leds[i], tempoMs);  // Pisca o LED do pino guardado em leds[i].
+  }  // O for avança o índice antes de testar se há mais posições.
+}  // Quando a sequência termina, loop() recomeça no índice 0.`;
 }
