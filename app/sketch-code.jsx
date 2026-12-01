@@ -2,6 +2,39 @@
 
 import { useId, useRef, useState } from 'react';
 
+const sketchTokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\/\/.*|\b(?:bool|char|const|else|false|float|for|if|int|long|return|size_t|true|unsigned|void|while)\b|\b\d+(?:\.\d+)?f?\b/g;
+
+function colorTokens(line) {
+  const parts = [];
+  let offset = 0;
+  for (const match of line.matchAll(sketchTokens)) {
+    const [token] = match;
+    const kind = token.startsWith('//') ? 'comment' : /^["'\d]/.test(token) ? 'literal' : 'keyword';
+    parts.push(line.slice(offset, match.index), <span key={match.index} className={`code-${kind}`}>{token}</span>);
+    offset = match.index + token.length;
+  }
+  return [...parts, line.slice(offset)];
+}
+
+function SketchLines({ source, firstLine = 1, activeLine, editor }) {
+  return <pre ref={editor} tabIndex="0" aria-label="Sketch Arduino comentado"><code>
+    {source.split('\n').map((line, index) => <span key={index} className={`code-line${activeLine && line.includes(activeLine) ? ' highlight' : ''}`}>
+      <span className="line-no" aria-hidden="true">{firstLine + index}</span><span className="code-text">{line ? colorTokens(line) : ' '}</span>{'\n'}
+    </span>)}
+  </code></pre>;
+}
+
+function EditorFile({ file }) {
+  return <div className="editor-file"><span className="symbol" aria-hidden="true">▧</span> <span>{file}</span><span className="language">C++</span></div>;
+}
+
+export function SketchPreview({ file, source, firstLine, caption }) {
+  return <figure className="card sketch-figure">
+    <div className="editor"><EditorFile file={file} /><SketchLines source={source} firstLine={firstLine} /></div>
+    <figcaption>{caption}</figcaption>
+  </figure>;
+}
+
 export default function SketchCode({ file, source, activeLine, liveLabel }) {
   const panelId = useId();
   const [copiedSource, setCopiedSource] = useState(null);
@@ -28,8 +61,8 @@ export default function SketchCode({ file, source, activeLine, liveLabel }) {
   return <section className="card code-card" aria-labelledby={`${panelId}-code-heading`}>
     <div className="card-head"><h2 id={`${panelId}-code-heading`}><span className="symbol" aria-hidden="true">‹/›</span> Código do Arduino</h2><div className="code-actions"><button className="small-button" onClick={copy}>{copyStatus}</button><button className="small-button" onClick={download} aria-label="Baixar sketch .ino">Baixar .ino</button></div></div>
     <div className="editor">
-      <div className="editor-file"><span className="symbol" aria-hidden="true">▧</span> <span>{file}</span><span className="language">C++</span></div>
-      <pre ref={editor} tabIndex="0" aria-label="Sketch Arduino comentado"><code>{source.split('\n').map((line, i) => <span key={i} className={`code-line ${line.trim().startsWith('//') ? 'comment' : ''} ${activeLine && line.includes(activeLine) ? 'highlight' : ''}`}><span className="line-no" aria-hidden="true">{i + 1}</span><span>{line || ' '}</span></span>)}</code></pre>
+      <EditorFile file={file} />
+      <SketchLines source={source} activeLine={activeLine} editor={editor} />
       {liveLabel && <button className="editor-status" onClick={() => editor.current.querySelector('.highlight')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })} aria-label={`Mostrar linha em destaque: ${liveLabel}`}><span className="status-dot" /><span>{liveLabel}</span></button>}
     </div>
   </section>;

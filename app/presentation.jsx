@@ -5,6 +5,7 @@ import Diagram from './diagram';
 import Challenge from './challenge/challenge';
 import Experiment from './experiment';
 import SerialBench from './serial-bench';
+import { SketchPreview } from './sketch-code';
 import { chapters, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
@@ -21,21 +22,29 @@ function getSlideIndex() {
 }
 
 function Theory({ slide }) {
-  const { title, lead, details, table, everyday } = slide;
+  const { title, lead, details, table, everyday, visual } = slide;
   return <article className="theory-slide">
     <h1>{title}</h1>
     <p className="slide-lead">{lead}</p>
-    <div className={table ? 'theory-columns' : 'theory-text'}>
+    <div className="theory-columns">
       <div>
         <dl>{details.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
         <aside className="everyday"><strong>No dia a dia</strong><p>{everyday}</p></aside>
       </div>
-      {table && <div className="theory-table-wrap">
-        <table className="theory-table" aria-label={title}>
-          <thead><tr>{table.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
-          <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>{cells.map(cell => <td key={cell}>{cell}</td>)}</tr>)}</tbody>
-        </table>
-      </div>}
+      <div className="theory-visuals">
+        {visual.file ? <SketchPreview {...visual} /> : <section className="card circuit-figure">
+          <div className="card-head"><h2>{visual.title}</h2><span className="board-name">Arduino Uno</span></div>
+          <Diagram lesson={visual.lesson} adc={visual.adc} pwm={visual.pwm} ledOn={visual.ledOn} />
+          <p>{visual.caption}</p>
+        </section>}
+        {table && <div className="theory-table-wrap">
+          <table className="theory-table">
+            <caption>{table.caption}</caption>
+            <thead><tr>{table.headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
+            <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
+          </table>
+        </div>}
+      </div>
     </div>
   </article>;
 }

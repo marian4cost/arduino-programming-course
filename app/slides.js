@@ -1,7 +1,20 @@
-import { lessons } from './lessons';
+import { lessons, sketch } from './lessons';
 import { questions } from './questions';
+import { conditionSketch, repetitionSketch, serialSketch, variablesSketch } from './teaching-sketches';
 
 const experiments = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
+
+function codeExcerpt(file, source, from, through, caption) {
+  const lines = source.split('\n');
+  const first = lines.findIndex(line => line.startsWith(from));
+  const last = lines.findIndex((line, index) => index >= first && line.startsWith(through));
+  if (first < 0 || last < 0) throw new Error(`Trecho de ${file} não encontrado: ${from} até ${through}`);
+  return { file, source: lines.slice(first, last + 1).join('\n'), firstLine: first + 1, caption };
+}
+
+const blinkSketch = sketch('blink', { milliseconds: 500 });
+const pwmSketch = sketch('pwm', {});
+const arraySketch = sketch('arrays', { reversed: false });
 
 const course = [
   {
@@ -18,9 +31,16 @@ const course = [
           ['O que entra em setup()', 'Configurações feitas uma vez por inicialização, como definir o modo de um pino ou iniciar a comunicação com o computador.'],
           ['O que entra em loop()', 'Ações que precisam se repetir, como ler um botão, decidir se acende um LED e aguardar antes da próxima leitura. Se loop() estiver vazio, a placa continua chamando a função sem realizar ações novas.'],
         ],
-        table: {
-          headers: ['Quando', 'O Arduino chama'],
-          rows: [['Ao ligar ou reiniciar', 'setup()'], ['Depois da configuração', 'loop()'], ['Quando loop() termina', 'loop() novamente']],
+        visual: {
+          file: 'estrutura.ino',
+          source: `void setup() {  // A placa chama esta função uma vez.
+  // Escreva aqui as configurações iniciais.
+}  // A configuração terminou.
+
+void loop() {  // A placa chama esta função em sequência.
+  // Escreva aqui as instruções que devem se repetir.
+}  // A placa volta ao início de loop().`,
+          caption: 'Estrutura de um sketch. As linhas que começam com // são comentários para quem lê o código.',
         },
         everyday: 'Para abrir uma loja, você prepara o caixa uma vez. Depois, repete o atendimento a cada cliente.',
       },
@@ -32,9 +52,10 @@ const course = [
           ['Entrada', 'Um botão informa se alguém o apertou. Um sensor pode informar um valor, como a intensidade da luz.'],
           ['Saída', 'O programa pode acender um LED, ligar um buzzer ou enviar uma mensagem ao computador.'],
         ],
-        table: {
-          headers: ['Entrada', 'Regra', 'Saída'],
-          rows: [['Botão apertado', 'Se apertar, tocar', 'Campainha toca']],
+        visual: {
+          lesson: 'button',
+          title: 'Do botão ao LED',
+          caption: 'O botão envia informação pela entrada D2. A placa aplica a regra e comanda o LED externo pela saída D8.',
         },
         everyday: 'Uma campainha recebe o toque no botão e responde com som. Quem aperta o botão fornece a informação.',
       },
@@ -47,8 +68,15 @@ const course = [
           ['Na saída', 'O código escolhe o nível do pino. Com um LED externo ligado entre D8 e GND por um resistor, HIGH acende e LOW apaga. A ligação do circuito define o que cada nível faz.'],
         ],
         table: {
+          caption: 'Estados da saída D8',
           headers: ['Nível', 'Saída digital no Uno', 'LED externo em D8'],
           rows: [['HIGH', 'Perto de 5 V', 'Aceso'], ['LOW', 'Perto de 0 V', 'Apagado']],
+        },
+        visual: {
+          lesson: 'blink',
+          title: 'LED externo em D8',
+          ledOn: true,
+          caption: 'Com D8 em HIGH, a corrente passa pelo resistor e pelo LED até o GND. O resistor limita a corrente.',
         },
         everyday: 'Uma placa de aberto ou fechado comunica dois estados. Você precisa saber qual estado está associado a cada posição da placa.',
       },
@@ -68,6 +96,7 @@ const course = [
           ['Onde configurar', 'Coloque Serial.begin(9600) em setup(). Selecione 9600 baud também no Monitor Serial. Essa velocidade descreve a transmissão de dados. O intervalo entre mensagens depende do código em loop().'],
           ['Se a saída estiver vazia ou ilegível', 'Confira se a porta é a da placa, se o sketch chegou a executar algum print e se as velocidades coincidem. No Uno clássico, abrir o monitor normalmente reinicia a placa e executa setup() novamente.'],
         ],
+        visual: codeExcerpt('monitor_serial.ino', serialSketch, 'void setup()', '}', 'O sketch abre a comunicação em setup(). Selecione a mesma velocidade no Monitor Serial da IDE.'),
         everyday: 'É como o visor de uma máquina de lavar que informa a etapa atual. Você acompanha o que acontece sem abrir a máquina.',
       },
       {
@@ -80,9 +109,11 @@ const course = [
           ['Da primeira para a próxima linha', 'Depois de imprimir, o sketch soma 1 ao contador e espera 500 ms. Esse valor vem de delay(intervaloMs). Os 9600 baud continuam iguais.'],
         ],
         table: {
+          caption: 'Primeiras linhas recebidas',
           headers: ['Momento aproximado', 'Linha recebida'],
           rows: [['0 ms', 'Leitura: 0'], ['500 ms', 'Leitura: 1'], ['1000 ms', 'Leitura: 2']],
         },
+        visual: codeExcerpt('monitor_serial.ino', serialSketch, 'void loop()', '}', 'As duas chamadas à Serial escrevem uma única linha. O contador muda depois da impressão.'),
         everyday: 'Um painel de entregas pode registrar um número por linha. O rótulo ajuda a identificar o que cada número representa.',
       },
       { id: 'serial-pratica', kind: 'serial', title: 'Leituras no Monitor Serial' },
@@ -101,6 +132,7 @@ const course = [
           ['Números', 'int guarda inteiros, como uma contagem. float guarda valores com parte decimal, como 0,5 segundo. No código, escrevemos 0.5f.'],
           ['Estados e caracteres', 'bool guarda true ou false. char guarda um caractere, como a letra A entre aspas simples.'],
         ],
+        visual: codeExcerpt('variaveis.ino', variablesSketch, 'const int limite', 'char modo', 'Cada declaração informa o tipo, o nome e o valor inicial. Somente limite foi declarado como const.'),
         everyday: 'Num painel de elevador, o andar pode ser um int, o tempo de espera um float, a porta aberta um bool e o bloco do prédio um char.',
       },
       { id: 'variaveis-pratica', kind: 'variables', title: 'Exemplo de variáveis no Monitor Serial' },
@@ -120,6 +152,7 @@ const course = [
           ['Estado e tempo', 'digitalWrite altera o nível da saída. delay mantém o estado pelo número de milissegundos informado antes de ir à próxima instrução.'],
           ['Um ciclo completo', 'O exemplo começa com 500 ms aceso e 500 ms apagado. O padrão recomeça após 1000 ms, ou 1 segundo.'],
         ],
+        visual: codeExcerpt(experiments.blink.file, blinkSketch, 'void loop()', '}', 'A rodada de loop() tem duas esperas iguais. A primeira mantém o LED aceso e a segunda o mantém apagado.'),
         everyday: 'Um sinalizador piscante na estrada alterna luz e pausa para chamar atenção com um ritmo constante.',
       },
       { id: 'blink-pratica', kind: 'practice', title: 'Primeiro LED', lesson: experiments.blink },
@@ -139,8 +172,14 @@ const course = [
           ['INPUT_PULLUP', 'O resistor interno mantém o pino em HIGH com o botão aberto. Ao apertar um botão ligado entre D2 e GND, o pino vai a LOW. Usamos esse modo para dispensar o resistor externo nesse circuito.'],
         ],
         table: {
+          caption: 'Leitura no pino D2',
           headers: ['Montagem do botão entre D2 e GND', 'Solto', 'Pressionado'],
           rows: [['INPUT sem resistor externo', 'Indefinido', 'LOW'], ['INPUT_PULLUP', 'HIGH', 'LOW']],
+        },
+        visual: {
+          lesson: 'button',
+          title: 'Botão ligado entre D2 e GND',
+          caption: 'O botão está solto. Com INPUT_PULLUP, o resistor interno mantém D2 em HIGH até o botão fechar o caminho para GND.',
         },
         everyday: 'Pense numa mola que devolve um interruptor à posição de repouso. O resistor define a posição padrão. O botão pressionado muda esse estado.',
       },
@@ -153,6 +192,7 @@ const course = [
           ['Potenciômetro com três faixas', 'Na segunda bancada, até 299 a leitura cai em Escuro e acende o LED. De 300 a 699, cai em Meia-luz. De 700 a 1023, cai em Claro. Nos dois últimos casos, o LED fica apagado e o Monitor Serial distingue as faixas.'],
           ['Operadores', 'Use < para comparar limites, == para testar igualdade e = para guardar um valor. No botão da bancada, digitalRead(botao) == LOW é o teste de pressionado.'],
         ],
+        visual: codeExcerpt(experiments.condition.file, conditionSketch, '  if (leitura < limiteEscuro)', '  delay(200);', 'Os três ramos são avaliados na ordem. Só um deles escreve no Monitor Serial e muda a saída D8.'),
         everyday: 'Uma luminária automática pode acender no escuro, sinalizar meia-luz e ficar apagada de dia. O programa verifica as condições na ordem.',
       },
       { id: 'button-pratica', kind: 'practice', title: 'Botão digital', lesson: experiments.button },
@@ -172,6 +212,13 @@ const course = [
           ['Entrada em A0', 'Com a referência padrão do Uno, a faixa de aproximadamente 0 a 5 V é representada por 1024 níveis. A leitura começa em 0 e vai até 1023. Com cerca de 2,5 V, espere uma leitura próxima de 512.'],
           ['Conversão para a saída D9', 'map(leitura, 0, 1023, 0, 255) muda a escala de entrada para a faixa de PWM. Se a leitura for 512, o cálculo inteiro do exemplo resulta em 127. O Monitor Serial exibe a leitura original, enquanto o LED recebe o valor convertido.'],
         ],
+        visual: {
+          lesson: 'pwm',
+          title: 'Potenciômetro em A0 e LED em D9',
+          adc: 512,
+          pwm: 127,
+          caption: 'As pontas do potenciômetro vão a 5 V e GND. O cursor vai ao A0. A saída PWM D9 controla o LED amarelo.',
+        },
         everyday: 'Um dimmer muda a intensidade percebida ao girar um controle. Aqui o giro vira uma leitura, e a leitura decide a duração dos pulsos.',
       },
       {
@@ -183,9 +230,11 @@ const course = [
           ['O que o LED mostra', 'Pulsos mais longos fazem o LED receber energia durante uma parcela maior do tempo. Ele parece mais brilhante.'],
         ],
         table: {
+          caption: 'Ciclo de trabalho por valor PWM',
           headers: ['Valor PWM', 'Tempo em HIGH', 'Comportamento'],
           rows: [['0', '0%', 'Apagado'], ['64', '≈ 25%', 'Aceso cerca de ¼ do tempo'], ['128', '≈ 50%', 'Aceso cerca de metade do tempo'], ['192', '≈ 75%', 'Aceso cerca de ¾ do tempo'], ['255', '100%', 'Aceso continuamente']],
         },
+        visual: codeExcerpt(experiments.pwm.file, pwmSketch, '  int leitura = analogRead', '  analogWrite(led, pwm);', 'O sketch lê A0, converte a escala e atualiza o PWM de D9.'),
         everyday: 'Uma lâmpada que pisca muito rápido parece mais intensa quando passa mais tempo acesa em cada pisca.',
       },
       { id: 'pwm-pratica', kind: 'practice', title: 'Potenciômetro e PWM', lesson: experiments.pwm },
@@ -204,6 +253,7 @@ const course = [
           ['Primeiro teste', 'int i = 0 inicia a contagem. i < limite decide se o corpo pode imprimir i.'],
           ['Próxima volta', 'Depois de imprimir, i++ soma 1. Com limite 3, o teste falha quando i chega a 3.'],
         ],
+        visual: codeExcerpt('repeticao_for.ino', repetitionSketch('for'), '  for (int i', '  }', 'O cabeçalho do for reúne a inicialização, o teste e o incremento. A impressão ocorre apenas se o teste passar.'),
         everyday: 'Para etiquetar dez caixas numeradas, você pode começar pela primeira, verificar se ainda há caixas e avançar uma posição a cada etiqueta.',
       },
       {
@@ -214,6 +264,7 @@ const course = [
           ['Contador separado', 'Neste exemplo, i começa antes do while e é incrementado dentro do corpo. A saída é a mesma do for.'],
           ['Condição de parada', 'Se a condição começou verdadeira e i não mudar, i < limite continua verdadeiro e o laço não termina. Em outro programa, a condição pode depender de uma nova leitura de sensor.'],
         ],
+        visual: codeExcerpt('repeticao_while.ino', repetitionSketch('while'), '  int i = 0;', '  }', 'O teste vem no cabeçalho do while. A linha i++ dentro do bloco permite chegar à condição de parada.'),
         everyday: 'Enquanto a roupa estiver molhada, deixe-a secando. Você repete a verificação até que a condição deixe de ser verdadeira.',
       },
       { id: 'repeticoes-pratica', kind: 'repetition', title: 'Passo a passo com for e while' },
@@ -233,9 +284,11 @@ const course = [
           ['Limites', 'Com três elementos, os índices válidos são 0, 1 e 2. leds[3] está fora do vetor e o resultado desse acesso é indefinido no C++.'],
         ],
         table: {
+          caption: 'Posições do vetor leds',
           headers: ['Índice', 'Expressão', 'Pino guardado'],
           rows: [['0', 'leds[0]', 'D8 · vermelho'], ['1', 'leds[1]', 'D9 · amarelo'], ['2', 'leds[2]', 'D10 · verde']],
         },
+        visual: codeExcerpt(experiments.arrays.file, arraySketch, 'const int ledVermelho', 'int leds[]', 'Os números definidos nas constantes entram no vetor pela ordem vermelho, amarelo e verde.'),
         everyday: 'Numa fila de atendimento, a posição na fila e o número da senha são coisas diferentes. A posição zero guarda o primeiro número.',
       },
       {
@@ -247,9 +300,11 @@ const course = [
           ['Onde calcular', 'Calcule onde leds ainda é o vetor completo. Em um parâmetro como int leds[], a função recebe um ponteiro. Passe junto a quantidade calculada fora dela.'],
         ],
         table: {
+          caption: 'Bytes e elementos no Uno clássico',
           headers: ['Expressão em um vetor int leds[3]', 'Resultado no Uno clássico', 'Significado'],
           rows: [['sizeof(leds)', '6 bytes', 'Tamanho do vetor'], ['sizeof(leds[0])', '2 bytes', 'Tamanho de um int'], ['sizeof(leds) / sizeof(leds[0])', '3', 'Quantidade de elementos']],
         },
+        visual: codeExcerpt(experiments.arrays.file, arraySketch, 'const size_t quantidade', 'const size_t quantidade', 'A divisão calcula a quantidade sem precisar escrever 3. Se a lista de LEDs aumentar, a expressão acompanha a mudança.'),
         everyday: 'Se três caixas iguais enchem 6 litros e uma caixa ocupa 2 litros, divida o total pelo volume de uma caixa para saber quantas há.',
       },
       {
@@ -261,9 +316,11 @@ const course = [
           ['Em loop()', 'O segundo laço passa leds[i] para piscarLed. O índice escolhe a posição e o valor dessa posição identifica o LED físico. Quando i chega a 3, o teste falha antes de ler leds[3].'],
         ],
         table: {
+          caption: 'Passo a passo do for com três LEDs',
           headers: ['i', 'i < 3?', 'Ação'],
           rows: [['0', 'Sim', 'Visita leds[0] · D8'], ['1', 'Sim', 'Visita leds[1] · D9'], ['2', 'Sim', 'Visita leds[2] · D10'], ['3', 'Não', 'Para antes de acessar o vetor']],
         },
+        visual: codeExcerpt(experiments.arrays.file, arraySketch, '  for (size_t i = 0; i < quantidade;', '  }', 'Este for aparece em setup(). Em cada volta, leds[i] fornece um pino para pinMode.'),
         everyday: 'É como percorrer uma lista de três pedidos. Você usa a posição para encontrar cada pedido e para ao terminar a lista.',
       },
       {
@@ -274,6 +331,7 @@ const course = [
           ['Como trocar os valores', 'Troque a primeira posição pela última e avance para o centro. No Arduino, uma variável temporária guarda um dos valores para que ele não seja sobrescrito. O elemento do meio fica no lugar.'],
           ['O que aparece no sketch da bancada', 'Inverter vetor muda a constante inverterOrdem para true. Quando o sketch começa, setup() chama inverterVetor() uma vez. O for continua contando de 0 a 2 e o índice 0 agora guarda D10.'],
         ],
+        visual: codeExcerpt(experiments.arrays.file, arraySketch, 'void inverterVetor()', '}', 'Cada troca usa o índice i e a posição oposta. O laço para no meio para evitar que a segunda metade desfaça as trocas.'),
         everyday: 'Inverter a ordem de atendimento de uma fila muda quem é chamado primeiro. As pessoas continuam sendo as mesmas, assim como os pinos físicos dos LEDs.',
       },
       { id: 'arrays-pratica', kind: 'practice', title: 'Sequência com vetores', lesson: experiments.arrays },
