@@ -59,8 +59,12 @@ h1 { font-size: clamp(2rem, 3.2vw, 3.1rem); margin: 8px 0 7px; letter-spacing: -
 .part-name { bottom: 105%; left: 55%; }
 .pot-part { display: grid; place-items: center; position: absolute; left: 63.5%; top: 59%; width: 19%; height: 29%; border: .24cqw solid #56708b; border-radius: 1.6cqw; background: #192b44; }
 .pot-part > span, .switch-part > span { top: 105%; left: 50%; transform: translateX(-50%); }
+.pot-terminal { position: absolute; display: flex; align-items: center; gap: .48cqw; left: 63.5%; top: calc(var(--terminal-y) / 3.2 * 1%); transform: translate(-.36cqw, -50%); pointer-events: none; color: #dcecff; font: 750 1.55cqw ui-monospace, monospace; }
+.pot-terminal::before { content: ""; width: .72cqw; height: .72cqw; border-radius: 50%; background: #dcf6ff; }
 .dial { display: grid; place-items: start center; width: 10cqw; height: 10cqw; border: .4cqw solid #a3a8ff; border-radius: 50%; background: radial-gradient(circle at 33% 28%,#66789b,#263952 72%); transform: rotate(var(--angle)); transition: transform .12s; }
 .dial i { margin-top: .9cqw; width: .65cqw; height: 2.1cqw; border-radius: 1cqw; background: #d0caff; }
+.dial-interactive { cursor: grab; touch-action: none; user-select: none; }
+.dial-interactive:active { cursor: grabbing; transition: none; }
 .switch-part { position: absolute; left: 70%; top: 59%; width: 18%; height: 21%; display: grid; place-items: center; border-radius: 1.3cqw; background: #263850; border: .3cqw solid #6a86a5; }
 .switch-part i { width: 6.5cqw; height: 6.5cqw; border-radius: 50%; background: linear-gradient(#adabff,#635dc9); box-shadow: 0 .85cqw #27256a; transition: transform .12s, box-shadow .12s; }
 .switch-part.held i { transform: translateY(.6cqw); box-shadow: 0 .2cqw #27256a; }

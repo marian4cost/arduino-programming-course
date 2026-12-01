@@ -22,7 +22,7 @@ export const lessons = [
   {
     id: 'condition',
     title: 'Potenciômetro com três faixas',
-    description: 'Gire o potenciômetro e compare a leitura, o ramo executado e a mensagem no Monitor Serial.',
+    description: 'Gire o potenciômetro no circuito ou ajuste a escala. Compare a leitura, o ramo executado e a mensagem no Monitor Serial.',
     file: 'condicoes.ino',
     everyday: 'Como em uma luminária automática, a decisão do programa depende da faixa da leitura.',
     wiring: 'Ligue as extremidades do potenciômetro a 5 V e GND, e o terminal central a A0. Ligue D8 ao ânodo do LED por um resistor de 220 a 330 Ω e o cátodo ao GND.',

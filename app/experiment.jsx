@@ -97,12 +97,14 @@ export default function Experiment({ lesson }) {
     <div className="workbench">
       <section className="card circuit-card" aria-labelledby={`${panelId}-circuit-heading`}>
         <div className="card-head"><h2 id={`${panelId}-circuit-heading`}><Icon type="circuit" /> Circuito interativo</h2><span className="board-name">Arduino Uno</span></div>
-        <Diagram lesson={id} adc={adc} pwm={pwm} ledOn={ledOn} pressed={pressed} activePin={activePin} running={running} />
+        <Diagram lesson={id} adc={adc} pwm={pwm} ledOn={ledOn} pressed={pressed} activePin={activePin} running={running}
+          onAdcChange={hasPotentiometer ? setAdc : undefined} />
         <div className="controls">
           {hasPotentiometer && <>
             <div className="control-label"><label htmlFor={`${panelId}-pot`}>Potenciômetro</label><output htmlFor={`${panelId}-pot`}>{(adc / 1023 * 5).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} V</output></div>
             <input id={`${panelId}-pot`} type="range" min="0" max="1023" value={adc} onChange={event => setAdc(Number(event.target.value))} style={{ '--fill': `${adc / 1023 * 100}%` }} />
             <div className="range-labels"><span>0 V</span><span>5 V</span></div>
+            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : condition}</output></p>
             <dl className="measurements">
               <div><dt>Leitura A0</dt><dd>{adc}<span> / 1023</span></dd></div>
               {isPwm ? <>
@@ -113,7 +115,6 @@ export default function Experiment({ lesson }) {
                 <div><dt>Saída D8</dt><dd>{ledOn ? 'HIGH' : 'LOW'}</dd></div>
               </>}
             </dl>
-            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : condition}</output></p>
           </>}
           {isBlink && <>
             <div className="control-label"><label htmlFor={`${panelId}-interval`}>Intervalo do Blink</label><output htmlFor={`${panelId}-interval`}>{milliseconds} ms</output></div>

@@ -2,13 +2,20 @@
 
 import { useEffect, useRef } from 'react';
 
+const potTerminals = [
+  { label: 'GND', position: [381, 234] },
+  { label: 'A0', position: [381, 252] },
+  { label: '5 V', position: [381, 270] },
+];
+const [potGround, potWiper, potPower] = potTerminals.map(terminal => terminal.position);
+
 const traces = {
   pwm: [
-    [[270, 141], [316, 141], [316, 234], [381, 234]],
-    [[270, 185], [292, 185], [292, 252], [381, 252]],
-    [[270, 203], [280, 203], [280, 270], [381, 270]],
+    [[270, 141], [316, 141], [316, potWiper[1]], potWiper],
+    [[270, 185], [292, 185], [292, potPower[1]], potPower],
+    [[270, 203], [280, 203], [280, potGround[1]], potGround],
     [[270, 109], [336, 109], [336, 79], [383, 79]],
-    [[433, 79], [535, 79], [535, 270], [381, 270]],
+    [[433, 79], [535, 79], [535, 304], [280, 304], [280, potGround[1]]],
   ],
   button: [
     [[270, 102], [336, 102], [336, 79], [383, 79]],
@@ -70,7 +77,57 @@ function Led({ x, y, color, level, label }) {
   </div>;
 }
 
-export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running }) {
+const dialLimit = 135;
+const dialSweep = dialLimit * 2;
+const clampAngle = (angle) => Math.max(-dialLimit, Math.min(dialLimit, angle));
+
+function pointerAngle(event) {
+  const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+  const x = event.clientX - (left + width / 2);
+  const y = top + height / 2 - event.clientY;
+  return Math.atan2(x, y) * 180 / Math.PI;
+}
+
+function Potentiometer({ adc, onAdcChange }) {
+  const drag = useRef(null);
+  const angle = adc / 1023 * dialSweep - dialLimit;
+
+  function setAngle(next) {
+    onAdcChange(Math.round((next + dialLimit) * 1023 / dialSweep));
+  }
+
+  function startTurn(event) {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const pointer = pointerAngle(event);
+    const next = clampAngle(pointer);
+    drag.current = { pointer, angle: next };
+    setAngle(next);
+  }
+
+  function turn(event) {
+    if (!drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    const pointer = pointerAngle(event);
+    // A diferença atravessa ±180° sem saltar do máximo para o mínimo.
+    const delta = (pointer - drag.current.pointer + 540) % 360 - 180;
+    const next = clampAngle(drag.current.angle + delta);
+    drag.current = { pointer, angle: next };
+    setAngle(next);
+  }
+
+  return <>
+    <div className="pot-part" aria-hidden="true">
+      <div className={`dial${onAdcChange ? ' dial-interactive' : ''}`} style={{ '--angle': `${angle}deg` }}
+        title={onAdcChange ? 'Gire para ajustar a leitura de A0' : undefined}
+        onPointerDown={onAdcChange && startTurn} onPointerMove={onAdcChange && turn}
+        onLostPointerCapture={() => { drag.current = null; }}><i /></div>
+      <span>POTENCIÔMETRO</span>
+    </div>
+    {potTerminals.map(({ label, position }) => <span key={label} className="pot-terminal" style={{ '--terminal-y': position[1] }} aria-hidden="true">{label}</span>)}
+  </>;
+}
+
+export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running, onAdcChange }) {
   const hasPotentiometer = lesson === 'pwm' || lesson === 'condition';
   const pins = lesson === 'condition'
     ? [[109, 'D8'], ...pinPositions.pwm.slice(1)]
@@ -91,10 +148,7 @@ export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, r
         {lesson === 'pwm'
           ? <Led x={383} y={79} color="#ffd575" level={pwm / 255} label="LED AMARELO" />
           : <Led x={383} y={79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}
-        <div className="pot-part" aria-hidden="true">
-          <div className="dial" style={{ '--angle': `${-135 + adc / 1023 * 270}deg` }}><i /></div>
-          <span>POTENCIÔMETRO</span>
-        </div>
+        <Potentiometer adc={adc} onAdcChange={onAdcChange} />
       </>}
       {(lesson === 'blink' || lesson === 'button') && <Led x={383} y={lesson === 'blink' ? 127 : 79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}
       {lesson === 'button' && <div className={`switch-part ${pressed ? 'held' : ''}`} aria-hidden="true"><i /><span>BOTÃO D2</span></div>}
