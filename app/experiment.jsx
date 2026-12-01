@@ -76,7 +76,7 @@ export default function Experiment({ lesson }) {
   const selectedIndex = step % pins.length;
   const activePin = pins[selectedIndex];
   const condition = adc < darkLimit ? 'Escuro' : adc < midLightLimit ? 'Meia-luz' : 'Claro';
-  const ledOn = (isBlink && step % 2 === 0) || (isButton && pressed !== inverted) || (isCondition && adc < darkLimit);
+  const ledOn = (isBlink && step % 2 === 0) || (isButton && pressed !== inverted) || (isCondition && condition === 'Claro');
   let activeLine = `digitalWrite(led, ${ledOn ? 'HIGH' : 'LOW'})`;
   let liveLabel = activeLine;
   if (isPwm) {
@@ -104,7 +104,7 @@ export default function Experiment({ lesson }) {
             <div className="control-label"><label htmlFor={`${panelId}-pot`}>Potenciômetro</label><output htmlFor={`${panelId}-pot`}>{(adc / 1023 * 5).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} V</output></div>
             <input id={`${panelId}-pot`} type="range" min="0" max="1023" value={adc} onChange={event => setAdc(Number(event.target.value))} style={{ '--fill': `${adc / 1023 * 100}%` }} />
             <div className="range-labels"><span>0 V</span><span>5 V</span></div>
-            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : condition}</output></p>
+            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : `A0: ${adc} | ${condition}`}</output></p>
             <dl className="measurements">
               <div><dt>Leitura A0</dt><dd>{adc}<span> / 1023</span></dd></div>
               {isPwm ? <>

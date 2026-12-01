@@ -22,11 +22,11 @@ export const lessons = [
   {
     id: 'condition',
     title: 'Potenciômetro com três faixas',
-    description: 'Gire o potenciômetro no circuito ou ajuste a escala. Compare a leitura, o ramo executado e a mensagem no Monitor Serial.',
+    description: 'Gire o potenciômetro ou ajuste a escala. O Monitor Serial mostra a leitura, e o LED acende quando ela chega à faixa Claro.',
     file: 'condicoes.ino',
-    everyday: 'Como em uma luminária automática, a decisão do programa depende da faixa da leitura.',
+    everyday: 'Um indicador de iluminação suficiente acende quando a claridade chega ao nível desejado.',
     wiring: 'Ligue as extremidades do potenciômetro a 5 V e GND, e o terminal central a A0. Ligue D8 ao ânodo do LED por um resistor de 220 a 330 Ω e o cátodo ao GND.',
-    challenge: 'Teste as leituras 299, 300, 699 e 700. Antes de mudar o valor, preveja qual condição será escolhida.',
+    challenge: 'Teste as leituras 299, 300, 699 e 700. Preveja a faixa exibida no Monitor Serial e verifique em qual delas o LED acende.',
   },
   {
     id: 'pwm', icon: 'knob', label: 'Potenciômetro e PWM', concept: 'Entrada analógica',

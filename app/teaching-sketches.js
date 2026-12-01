@@ -77,16 +77,19 @@ void setup() {  // Executa uma vez ao ligar ou reiniciar.
 
 void loop() {  // Lê a entrada e escolhe uma faixa a cada volta.
   int leitura = analogRead(pinoSensor);  // Converte a tensão em um valor de 0 a 1023.
+  Serial.print("A0: ");  // Escreve o nome da entrada na linha atual.
+  Serial.print(leitura);  // Mostra a leitura do potenciômetro.
+  Serial.print(" | ");  // Separa o valor da faixa que será impressa a seguir.
 
   if (leitura < limiteEscuro) {  // Leituras de 0 a 299 entram neste bloco.
-    Serial.println("Escuro");  // Mostra a faixa escolhida no Monitor Serial.
-    digitalWrite(pinoLed, HIGH);  // Acende o LED na faixa escura.
+    Serial.println("Escuro");  // Escreve a faixa e encerra a linha.
+    digitalWrite(pinoLed, LOW);  // Mantém o LED apagado na faixa escura.
   } else if (leitura < limiteMeiaLuz) {  // O primeiro teste já excluiu os valores abaixo de 300.
     Serial.println("Meia-luz");  // Informa a faixa de 300 a 699.
     digitalWrite(pinoLed, LOW);  // Mantém o LED apagado nesta faixa.
   } else {  // Leituras a partir de 700 caem aqui.
-    Serial.println("Claro");  // Informa que os dois testes falharam.
-    digitalWrite(pinoLed, LOW);  // Mantém o LED apagado na faixa clara.
+    Serial.println("Claro");  // Completa a linha quando a leitura chega à faixa clara.
+    digitalWrite(pinoLed, HIGH);  // Acende o LED para sinalizar a faixa clara.
   }  // Termina a seleção de uma única faixa.
 
   delay(200);  // Aguarda 200 ms antes de fazer outra leitura.
