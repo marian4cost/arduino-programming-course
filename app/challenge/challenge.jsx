@@ -3,55 +3,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { circuitProblem, parts, starter, terminalLabel } from './circuit';
 import { startSketch } from './sketch';
+import CircuitBoard from './circuit-board';
 
-const wiresColors = ['#a2abff', '#ebbb76', '#7ad4ae', '#e990a9', '#88c9ef', '#d9a9fb'];
 const emptyBoard = { uno: parts.uno.position };
 const initial = { source: starter, placed: emptyBoard, wires: [] };
 const storageKey = 'arduino-lab-desafio-v1';
-
-function WireCanvas({ area, placed, wires }) {
-  const canvas = useRef(null);
-  useEffect(() => {
-    const draw = () => {
-      const surface = area.current;
-      const layer = canvas.current;
-      if (!surface || !layer) return;
-      const bounds = surface.getBoundingClientRect();
-      const width = surface.clientWidth;
-      const height = surface.clientHeight;
-      const ratio = window.devicePixelRatio || 1;
-      const scaleX = bounds.width / width;
-      const scaleY = bounds.height / height;
-      layer.width = Math.round(width * ratio);
-      layer.height = Math.round(height * ratio);
-      const painter = layer.getContext('2d');
-      painter.scale(ratio, ratio);
-      painter.lineWidth = 3;
-      const endpoints = new Map(Array.from(surface.querySelectorAll('[data-terminal]'), terminal => {
-        const box = terminal.getBoundingClientRect();
-        return [terminal.dataset.terminal, [
-          (box.left + box.width / 2 - bounds.left) / scaleX,
-          (box.top + box.height / 2 - bounds.top) / scaleY,
-        ]];
-      }));
-      wires.forEach(([first, second], index) => {
-        const [x1, y1] = endpoints.get(first);
-        const [x2, y2] = endpoints.get(second);
-        const center = (x1 + x2) / 2;
-        painter.strokeStyle = wiresColors[index % wiresColors.length];
-        painter.beginPath();
-        painter.moveTo(x1, y1);
-        painter.bezierCurveTo(center, y1, center, y2, x2, y2);
-        painter.stroke();
-      });
-    };
-    draw();
-    const size = new ResizeObserver(draw);
-    size.observe(area.current);
-    return () => size.disconnect();
-  }, [area, placed, wires]);
-  return <canvas className="challenge-wires" ref={canvas} aria-hidden="true" />;
-}
 
 export default function Challenge({ active }) {
   const uid = useId();
@@ -208,27 +164,9 @@ export default function Challenge({ active }) {
         )}
         <button className="text-button" onClick={() => { setSelected(null); edit({ placed: emptyBoard, wires: [] }); }}>Limpar montagem</button>
       </div>
-      <div className="challenge-scroll">
-        <div className="challenge-board" ref={area} onDragOver={event => { if (event.dataTransfer.types.includes('application/arduino-part')) event.preventDefault(); }} onDrop={dropPart}>
-          <WireCanvas area={area} placed={placed} wires={wires} />
-          {Object.entries(placed).map(([id, [left, top]]) => {
-            const part = parts[id];
-            const intensity = id === 'yellow' ? outputs[9] : id === 'green' ? outputs[10] : 0;
-            return <section className={`challenge-part part-${id}`} key={id} style={{ left: left + '%', top: top + '%' }}>
-              <div className="part-handle" draggable onDragStart={event => dragPart(event, id)}>
-                {(id === 'yellow' || id === 'green') && <i className="challenge-lamp" aria-hidden="true" style={{ '--strength': (intensity || 0) / 255 }} />}
-                {part.name}
-              </div>
-              <div className="challenge-terminals">
-                {part.terminals.map(([pin, label]) => {
-                  const terminal = id + '.' + pin;
-                  return <button key={pin} data-terminal={terminal} aria-label={terminalLabel(terminal)} aria-pressed={selected === terminal} onClick={() => wire(terminal)}>{label}</button>;
-                })}
-              </div>
-            </section>;
-          })}
-        </div>
-      </div>
+      <CircuitBoard area={area} placed={placed} wires={wires} outputs={outputs} selected={selected}
+        onWire={wire} onDragPart={dragPart} onDrop={dropPart}
+        onDragOver={event => { if (event.dataTransfer.types.includes('application/arduino-part')) event.preventDefault(); }} />
       <p className="challenge-help">{selected ? 'Primeiro terminal: ' + terminalLabel(selected) + '. Escolha o outro.' : 'Selecione um terminal para começar um fio.'}</p>
       {wires.length > 0 && <details className="challenge-wire-list"><summary>Fios conectados ({wires.length})</summary>
         <ul>{wires.map(([a, b], index) => <li key={a + b}><span>{terminalLabel(a)} ↔ {terminalLabel(b)}</span><button className="text-button" onClick={() => edit({ wires: wires.filter((_, i) => i !== index) })}>Remover fio {index + 1}</button></li>)}</ul>

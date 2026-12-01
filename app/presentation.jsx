@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import Diagram from './diagram';
 import Challenge from './challenge/challenge';
+import ChallengeSolution from './challenge/solution-slide';
 import Experiment from './experiment';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
@@ -10,6 +11,7 @@ import { chapters, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
+const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -103,7 +105,7 @@ function Summary({ onSelect }) {
           <strong>{chapter.title}</strong><span>{chapter.summary}</span>
         </button>
       </li>)}
-      <li><button onClick={() => onSelect(slides.findIndex(slide => slide.kind === 'challenge'))}>
+      <li><button onClick={() => onSelect(challengeIndex)}>
         <strong>Desafio final</strong><span>Monte e programe um painel de sinalização na bancada livre.</span>
       </button></li>
     </ol>
@@ -241,7 +243,7 @@ export default function Presentation() {
               <h2>{chapter.title}</h2>
               {chapter.slides.map(item => slideLink(item, slides.indexOf(item)))}
             </section>)}
-            {slides.slice(-3).map((item, offset) => slideLink(item, lastIndex - 2 + offset))}
+            {slides.slice(challengeIndex).map((item, offset) => slideLink(item, challengeIndex + offset))}
           </nav>
         </details>
         <button className="presentation-mode" onClick={toggleFullscreen} aria-pressed={fullscreen}>⛶ <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span></button>
@@ -271,6 +273,7 @@ export default function Presentation() {
             {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}
             {panel.kind === 'challenge' && <Challenge active={!leaving} />}
+            {panel.kind === 'challenge-solution' && <ChallengeSolution />}
             {panel.kind === 'materials' && <Materials />}
             {panel.kind === 'closing' && <Closing />}
           </div>;
@@ -285,7 +288,7 @@ export default function Presentation() {
       <nav aria-label="Navegação da apresentação">
         <button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>Anterior</button>
         {index < lastIndex
-          ? <button className="primary" onClick={() => goTo(index + 1)}>{slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
+          ? <button className="primary" onClick={() => goTo(index + 1)}>{slide.kind === 'challenge' ? 'Ver solução' : slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
           : <button className="primary" onClick={() => { setAnswers({}); goTo(0); }}>Voltar ao início</button>}
       </nav>
     </footer>

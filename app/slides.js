@@ -360,6 +360,7 @@ export const slides = [
   { id: 'sumario', kind: 'summary', title: 'Sumário da aula' },
   ...chapters.flatMap(chapter => chapter.slides),
   { id: 'desafio-final', kind: 'challenge', title: 'Desafio final' },
+  { id: 'desafio-final-solucao', kind: 'challenge-solution', title: 'Solução do desafio final' },
   { id: 'materiais', kind: 'materials', title: 'Materiais da aula' },
   { id: 'encerramento', kind: 'closing', title: 'Obrigada pela atenção' },
 ];

@@ -297,7 +297,7 @@ legend { margin-bottom: 8px; font-weight: 700; }
 .challenge-part.part-uno { background: #114553; border-color: #58c2d3; }
 .part-handle { display: flex; align-items: center; gap: 7px; padding: 7px 8px; font-size: .86rem; font-weight: 750; cursor: grab; }
 .challenge-terminals { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 6px 6px; }
-.challenge-terminals button { border: 1px solid #7e9bc1; border-radius: 5px; padding: 4px 5px; color: #f1f6ff; background: #102037; font: 700 .72rem ui-monospace, monospace; }
+.challenge-terminals :is(button, span) { border: 1px solid #7e9bc1; border-radius: 5px; padding: 4px 5px; color: #f1f6ff; background: #102037; font: 700 .72rem ui-monospace, monospace; }
 .challenge-terminals button:hover, .challenge-terminals button[aria-pressed="true"] { color: #171937; background: #c0b7ff; border-color: #e9e3ff; }
 .challenge-terminals button:focus-visible { outline-offset: 1px; }
 .challenge-lamp { width: 15px; height: 17px; border-radius: 8px 8px 3px 3px; background: color-mix(in srgb, var(--challenge-color) calc(20% + var(--strength) * 80%), #16223a); border: 1px solid var(--challenge-color); box-shadow: 0 0 16px color-mix(in srgb, var(--challenge-color) calc(var(--strength) * 100%), transparent); }
@@ -311,6 +311,17 @@ legend { margin-bottom: 8px; font-weight: 700; }
 .challenge-test { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
 .challenge-serial { min-height: 80px; max-height: 180px; padding: 9px; margin: 10px 0 0; overflow: auto; border-radius: 6px; color: #a4f3cd; background: var(--code); font: .88rem/1.5 ui-monospace, monospace; }
 @media (max-width: 670px) { .challenge-test { grid-template-columns: 1fr; } }
+
+.solution-layout { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: clamp(12px, 2vw, 21px); }
+.solution-circuit .challenge-scroll { margin-inline: 14px; }
+.solution-circuit .challenge-board { min-width: 540px; min-height: 334px; }
+.solution-circuit .part-handle { cursor: default; }
+.solution-wiring { margin: 0; padding: 12px 16px 15px 34px; color: var(--muted); line-height: 1.5; }
+.solution-wiring li + li { margin-top: 5px; }
+.solution-wiring strong, .solution-walkthrough strong { color: var(--ink); }
+.solution-layout .editor { height: auto; min-height: 0; }
+.solution-layout .editor pre { max-height: clamp(300px, 56dvh, 520px); font-size: clamp(.8rem, 1.1vw, .98rem); }
+@media (max-width: 1060px) { .solution-layout { grid-template-columns: minmax(0, 1fr); } }
 
 .answer-walkthrough { margin-top: 16px; padding: clamp(15px, 2.5vw, 24px); }
 .answer-walkthrough h2 { margin: 0; font-size: clamp(1.1rem, 2vw, 1.5rem); }
