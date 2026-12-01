@@ -108,19 +108,6 @@ export const questions = {
         'Serial.println mostra a leitura original, 512. analogWrite recebe 127 e deixa D9 em HIGH por cerca de metade de cada período.',
       ],
     } }),
-    question('O que aumenta quando o valor de PWM vai de 64 a 192?', 1, [
-      ['A tensão de pico de D9', 'No Uno, o pico continua próximo de 5 V. Mesmo com brilho diferente, D9 alterna entre os mesmos níveis digitais.'],
-      ['O tempo relativo em HIGH', 'O valor de PWM define a fração do período em que D9 está em HIGH. Ao mudar de 64 para 192, os pulsos ocupam uma parte maior do mesmo período.'],
-      ['O valor da resistência', 'O resistor em série tem um valor físico fixo e limita a corrente quando o LED está aceso. A programação altera o tempo aceso em cada período.'],
-    ], { walkthrough: {
-      title: 'Comparando dois períodos',
-      steps: [
-        'Divida o valor PWM por 255 e multiplique por 100 para estimar a porcentagem do período em HIGH. Para 64, o resultado é cerca de 25%. Para 192, cerca de 75%.',
-        'Compare dois ciclos de mesma duração. Com 64, o LED fica ligado por cerca de ¼ do ciclo. Com 192, fica ligado por cerca de ¾.',
-        'O sinal continua alternando entre cerca de 0 V e 5 V. O LED parece mais brilhante porque a corrente circula por mais tempo a cada ciclo.',
-        'Os extremos são casos contínuos. PWM 0 mantém D9 em LOW. PWM 255 mantém D9 em HIGH.',
-      ],
-    } }),
   ],
   loops: [
     question('O que for (int i = 0; i < 3; i++) imprime se o corpo imprime i?', 0, [
@@ -173,24 +160,11 @@ export const questions = {
         'Se n guardar a quantidade de elementos, a mesma condição funciona quando você acrescenta um LED ao vetor.',
       ],
     } }),
-    question('Para int leds[3] no Uno clássico, quanto vale sizeof(leds) / sizeof(leds[0])?', 2, [
-      ['6', '6 bytes é o resultado da primeira metade da expressão, sizeof(leds). A questão pede o resultado da divisão, em elementos.'],
-      ['2', '2 bytes é o resultado da segunda metade, sizeof(leds[0]). Mede apenas um elemento do tipo int no Uno clássico.'],
-      ['3', 'A expressão mede o vetor inteiro e divide pelo tamanho de um elemento. Como ambos são medidos em bytes, a divisão dá a quantidade de elementos.'],
-    ], { walkthrough: {
-      title: 'Por que 6 ÷ 2 dá três posições',
-      steps: [
-        'sizeof(leds[0]) mede o primeiro elemento pelo seu tipo, int. No Uno clássico ele ocupa 2 bytes, seja seu valor 8, 9 ou 10.',
-        'sizeof(leds) mede o vetor completo. Com três int, são 3 × 2 bytes = 6 bytes.',
-        'Divida 6 bytes por 2 bytes por elemento. O resultado é 3 elementos. Se você acrescentar um quarto int, a mesma expressão calcula 8 ÷ 2 = 4.',
-        'Guarde o resultado em quantidade para usar i < quantidade no for. Calcule enquanto leds for o vetor completo. Se a função receber um ponteiro, passe a quantidade separadamente.',
-      ],
-    } }),
     question('O que acontece ao inverter a sequência {8, 9, 10}?', 0, [
       ['O primeiro valor passa a ser 10', 'Os valores 8 e 10 trocam de posição. O índice 0 passa a guardar 10, e o 9 permanece no meio.'],
       ['O for passa a contar de 2 até 0', 'O percurso dos índices continua 0, 1 e 2. O primeiro pino muda porque o valor guardado em leds[0] mudou.'],
       ['Os fios dos três LEDs precisam mudar', 'Os pinos físicos continuam os mesmos. A troca é na ordem em que o código visita os pinos.'],
-    ], { walkthrough: {
+    ], { id: 'arrays-pergunta-4', walkthrough: {
       title: 'Faça a troca sem perder o primeiro valor',
       steps: [
         'Guarde o valor de leds[0], que é 8, numa variável temporária antes de sobrescrevê-lo.',

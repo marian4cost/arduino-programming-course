@@ -12,6 +12,7 @@ import { chapters, slides } from './slides';
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
 const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
+const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -287,6 +288,7 @@ export default function Presentation() {
       </div>
       <nav aria-label="Navegação da apresentação">
         <button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>Anterior</button>
+        {index + 1 === challengeIndex && <button className="secondary" onClick={() => goTo(closingIndex)}>Pular para o encerramento</button>}
         {index < lastIndex
           ? <button className="primary" onClick={() => goTo(index + 1)}>{slide.kind === 'challenge' ? 'Ver solução' : slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
           : <button className="primary" onClick={() => { setAnswers({}); goTo(0); }}>Voltar ao início</button>}
