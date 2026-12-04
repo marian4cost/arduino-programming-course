@@ -1,5 +1,5 @@
-import Presentation from './presentation';
+import CourseHome from './course-home';
 
 export default function Home() {
-  return <Presentation />;
+  return <CourseHome />;
 }

@@ -380,6 +380,38 @@ legend { margin-bottom: 8px; font-weight: 700; }
 .module-intro ul { font-size: 1.06rem; }
 .depth-path > p:first-child { padding: 9px 11px; background: #e8ecfd; border-radius: 7px; font-weight: 650; }
 .depth-path meter { width: 100%; }
+.catalog-back { display: inline-block; padding: 8px 10px; color: var(--accent); border-radius: 7px; background: var(--accent-light); font-weight: 700; text-decoration: none; }
+.course-home { min-height: 100dvh; max-width: 1280px; padding: 0 clamp(20px, 5vw, 72px) 28px; margin: auto; }
+.catalog-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 15px; padding-block: 25px; border-bottom: 1px solid var(--line); }
+.catalog-header > span { color: var(--muted); font-size: .9rem; }
+.catalog-intro { padding-block: clamp(30px, 5vw, 70px); }
+.catalog-intro h1 { margin: 14px 0 18px; font-size: clamp(2.8rem, 6.5vw, 5.9rem); line-height: 1; max-width: 16ch; }
+.catalog-intro > p:last-child { max-width: 57ch; color: var(--muted); line-height: 1.6; font-size: 1.15rem; }
+.catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.catalog-course { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 10px 28px #2334550a; }
+.catalog-art { min-height: 160px; display: flex; align-items: center; justify-content: center; gap: 32px; color: #c3fbff; background: radial-gradient(#9cdfeb35 1px, transparent 1px) 0 0 / 18px 18px, #153345; }
+.catalog-art strong { font-size: 3.4rem; letter-spacing: -.05em; border: 1px solid #6dafc0; border-radius: 12px; padding: 10px 20px; }
+.catalog-art span { font: .95rem ui-monospace, monospace; }
+.electronics-course .catalog-art { color: #e9dcff; background: radial-gradient(#a88ee73c 1px, transparent 1px) 0 0 / 18px 18px, #2b2447; }
+.electronics-course .catalog-art strong { border-color: #9383c1; }
+.catalog-copy { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding: clamp(20px, 3vw, 32px); }
+.catalog-copy h2 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.12; margin: 12px 0; letter-spacing: -.03em; }
+.catalog-copy > p:not(.module-label), .catalog-copy ul { color: var(--muted); line-height: 1.5; }
+.catalog-copy ul { margin-top: 0; padding-left: 1.2em; }
+.catalog-start { margin-top: auto; display: block; padding: 12px 14px; border-radius: 8px; color: #fff; background: var(--accent); font-weight: 700; text-decoration: none; }
+.catalog-start:hover { background: #34308f; }
+.catalog-footer { padding: 28px 0 0; color: var(--muted); font-size: .9rem; }
+.course-circuit-art { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.course-circuit-art span { display: grid; place-items: center; border: 1px solid #a69ae4; border-radius: 12px; width: 80px; height: 90px; font-size: 2.6rem; }
+.course-circuit-art i { width: 30px; border-top: 2px solid #c7bcff; }
+.project-settings select { padding: 8px; font: inherit; margin: 5px 0 14px; width: 100%; }
+.project-settings label { font-weight: 700; }
+.project-result { padding: 12px; background: var(--accent-light); border-radius: 8px; }
+@media (max-width: 740px) {
+  .catalog-grid { grid-template-columns: 1fr; }
+  .catalog-intro h1 { font-size: 3.1rem; }
+  .catalog-back { font-size: .85rem; }
+}
 .deck-menu nav .module-menu { margin: 5px 0; }
 .deck-menu nav .module-menu > summary { font-size: .88rem; font-weight: 750; }
 .deck-menu nav .module-menu[open] > summary { background: var(--accent-light); }

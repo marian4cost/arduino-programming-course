@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Arduino Lab | Laboratório de Arduino',
-  description: 'Experimentos interativos com Arduino Uno e sketches comentados para usar em aula.',
+  title: 'Lab de minicursos | Mariana da Costa Lisboa',
+  description: 'Minicursos de programação para Arduino e eletrônica com aulas, exercícios e bancadas interativas.',
 };
 
 export default function RootLayout({ children }) {
