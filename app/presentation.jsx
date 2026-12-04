@@ -6,12 +6,13 @@ import Challenge from './challenge/challenge';
 import ChallengeSolution from './challenge/solution-slide';
 import Experiment from './experiment';
 import BreadboardBench from './breadboard-bench';
+import BoardComparison from './board-comparison';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
 import { chapters, classMinutes, classTiming, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
 const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
 const guidedPracticeIndex = slides.findIndex(slide => slide.id === 'vetores-pratica-guiada');
 const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
@@ -271,6 +272,7 @@ export default function Presentation() {
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
+            {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} />}
             {panel.kind === 'practice' && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
             {panel.kind === 'breadboard' && <BreadboardBench />}

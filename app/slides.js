@@ -21,8 +21,9 @@ const course = [
   {
     id: 'basics',
     title: 'Como a placa percebe e reage',
-    summary: 'Estrutura de um sketch, entradas, saídas e estados digitais.',
+    summary: 'Comparação de placas (3 min), estrutura de um sketch, entradas, saídas e estados digitais.',
     slides: [
+      { id: 'comparacao-de-placas', kind: 'board-comparison', title: 'Microcontrolador ou microcomputador?' },
       {
         id: 'setup-loop',
         title: 'Como o Arduino executa um sketch',
