@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { evaluateMultimeterChallenge, multimeterChallenges } from './multimeter-challenges';
 import {
   initialMultimeterState,
   measureMultimeter,
   multimeterModes,
   multimeterTerminals,
   resistanceRanges,
+  voltageRanges,
 } from './multimeter-model';
 import './multimeter-bench.css';
 
@@ -29,6 +31,9 @@ const resultLabels = {
 function Multimeter({ state, result, update }) {
   const mode = multimeterModes.find(option => option.id === state.mode);
   const continuity = state.mode === 'continuity' && (result.status === 'measured' || result.status === 'open');
+  const voltage = state.mode === 'voltage';
+  const rangeKey = voltage ? 'voltageRange' : 'range';
+  const ranges = voltage ? voltageRanges : resistanceRanges;
 
   function toggleCable(probe) {
     const key = probe + 'Plugged';
@@ -57,12 +62,12 @@ function Multimeter({ state, result, update }) {
           </button>)}
         </div>
       </div>
-      {state.mode === 'resistance' && <label className="multimeter-range">
-        Faixa de resistência
-        <select value={state.range} onChange={event => update({ range: Number(event.target.value) })}>
-          {resistanceRanges.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      {state.mode !== 'continuity' ? <label className="multimeter-range">
+        {voltage ? 'Faixa de tensão' : 'Faixa de resistência'}
+        <select value={state[rangeKey]} onChange={event => update({ [rangeKey]: Number(event.target.value) })}>
+          {ranges.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
-      </label>}
+      </label> : <p className="multimeter-range-note">Continuidade usa um limiar fixo de 30 Ω, sem faixa ajustável.</p>}
       <div className="multimeter-jacks" role="group" aria-label="Cabos conectados aos bornes">
         <button type="button" aria-pressed={state.blackPlugged} onClick={() => toggleCable('black')}>
           <i aria-hidden="true" /><span><b>COM</b><small>Cabo preto</small></span>
@@ -146,15 +151,71 @@ function MultimeterCircuit({ state, activeProbe, selectProbe, update }) {
   </section>;
 }
 
+function ChallengePicker({ challenge, onChange }) {
+  const promptId = useId();
+
+  return <div className="multimeter-challenge-picker">
+    <label className="multimeter-range">
+      Atividade
+      <select value={challenge?.id ?? ''} aria-describedby={challenge ? promptId : undefined}
+        onChange={event => onChange(event.target.value)}>
+        <option value="">Exploração livre</option>
+        <optgroup label="Desafios guiados">
+          {multimeterChallenges.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        </optgroup>
+      </select>
+    </label>
+    {challenge && <p id={promptId}>{challenge.prompt}</p>}
+  </div>;
+}
+
+function ChallengeCorrection({ correction, attempt }) {
+  return <div className="multimeter-correction">
+    <div className="multimeter-correction-status" role="status" aria-atomic="true" data-passed={correction?.passed}>
+      {correction && <strong>Tentativa {attempt} · {correction.passed ? 'Desafio concluído' : 'Ajuste os critérios marcados para tentar novamente'}</strong>}
+    </div>
+    {correction && <ul aria-label="Correção por critério">
+      {correction.criteria.map(({ id, label, passed, selected, expected, feedback }) => <li key={id} data-passed={passed}>
+        <strong>{label}</strong><span>{passed ? 'Correto' : 'Ajustar'}</span>
+        <dl>
+          <dt>Na bancada</dt><dd>{selected}</dd>
+          <dt>Esperado</dt><dd>{expected}</dd>
+        </dl>
+        <p>{feedback}</p>
+      </li>)}
+    </ul>}
+  </div>;
+}
+
 export default function MultimeterBench() {
   const [state, setState] = useState(initialMultimeterState);
   const [activeProbe, selectProbe] = useState('red');
+  const [challengeId, setChallengeId] = useState('');
+  const [correction, setCorrection] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const challenge = multimeterChallenges.find(({ id }) => id === challengeId);
   const result = measureMultimeter(state);
-  const update = changes => setState(previous => ({ ...previous, ...changes }));
+
+  function update(changes) {
+    setState(previous => ({ ...previous, ...changes }));
+    setCorrection(null);
+  }
+
+  function selectChallenge(id) {
+    setChallengeId(id);
+    setCorrection(null);
+    setAttempt(0);
+  }
+
+  function checkChallenge() {
+    setCorrection(evaluateMultimeterChallenge(challengeId, state));
+    setAttempt(previous => previous + 1);
+  }
 
   function reset() {
     setState(initialMultimeterState);
     selectProbe('red');
+    setCorrection(null);
   }
 
   return <article className="multimeter-bench">
@@ -162,6 +223,7 @@ export default function MultimeterBench() {
       <h1>Como usar o multímetro</h1>
       <p>Meça tensão contínua, descubra o valor de um resistor e teste se um fio conduz.</p>
     </div>
+    <ChallengePicker challenge={challenge} onChange={selectChallenge} />
     <div className="multimeter-grid">
       <Multimeter state={state} result={result} update={update} />
       <MultimeterCircuit state={state} activeProbe={activeProbe} selectProbe={selectProbe} update={update} />
@@ -171,13 +233,16 @@ export default function MultimeterBench() {
         <strong>{resultLabels[result.status]}{result.display !== '—' && ` · ${result.display} ${result.unit}`}</strong>
         <p>{result.message}</p>
       </div>
-      <button type="button" className="secondary" onClick={reset}>Reiniciar bancada</button>
+      <div className="multimeter-actions">
+        {challenge && <button type="button" className="primary" onClick={checkChallenge}>Conferir desafio</button>}
+        <button type="button" className="secondary" onClick={reset}>Reiniciar bancada</button>
+      </div>
     </div>
-    <aside className="multimeter-exercises" aria-label="Experimentos sugeridos">
+    {challenge ? <ChallengeCorrection correction={correction} attempt={attempt} /> : <aside className="multimeter-exercises" aria-label="Experimentos sugeridos">
       <p><strong>Tensão de uma pilha.</strong> Com a fonte conectada, ponha a vermelha em A e a preta em B. Depois troque as pontas.</p>
       <p><strong>Valor de um resistor.</strong> Desconecte a fonte, isole o resistor e meça em Ω entre C e D. Compare as faixas de 200 Ω e 2 kΩ.</p>
       <p><strong>Teste de um cabo.</strong> Em Continuidade, desconecte a fonte e teste B e E. Depois isole o resistor e compare com B e D.</p>
-    </aside>
+    </aside>}
     <p className="multimeter-note">Modelo ideal de baixa tensão. O bipe é indicado no visor e o limiar de continuidade varia entre aparelhos.</p>
   </article>;
 }

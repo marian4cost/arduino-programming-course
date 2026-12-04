@@ -144,6 +144,13 @@
   font: inherit;
 }
 
+.multimeter-range-note {
+  margin: 0;
+  color: #41377b;
+  font-size: .81rem;
+  line-height: 1.4;
+}
+
 .multimeter-jacks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -330,6 +337,77 @@
 .multimeter-feedback p { margin: 2px 0 0; }
 .multimeter-feedback[data-status="blocked"] { border-left-color: #9b5310; background: #fbf1e1; }
 .multimeter-feedback[data-status="blocked"] strong { color: #783f0c; }
+
+.multimeter-challenge-picker,
+.multimeter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.multimeter-challenge-picker {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 1px solid #d4ccf1;
+  border-radius: 8px;
+  background: #f7f5ff;
+}
+
+.multimeter-challenge-picker p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: .89rem;
+  line-height: 1.4;
+}
+
+.multimeter-correction-status:not(:empty) {
+  margin-top: 12px;
+  color: #783f0c;
+  font-size: .9rem;
+}
+
+.multimeter-correction [data-passed="true"] { color: #146257; }
+
+.multimeter-correction ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.multimeter-correction li {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #9b5310;
+  border-radius: 8px;
+  color: #783f0c;
+  background: #fff;
+  font-size: .83rem;
+  line-height: 1.4;
+}
+
+.multimeter-correction li[data-passed="true"] { border-left-color: var(--meter-teal); }
+.multimeter-correction li span { font-weight: 700; }
+.multimeter-correction li :is(dl, p) { flex-basis: 100%; margin: 0; color: var(--ink); }
+
+.multimeter-correction li dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 3px 0 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.multimeter-correction li dt { font-weight: 700; }
+.multimeter-correction li dd { margin: 0; }
 
 .multimeter-exercises {
   display: grid;

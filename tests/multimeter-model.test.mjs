@@ -10,6 +10,14 @@ test('tensão segue a polaridade e identifica o mesmo nó', () => {
   assert.equal(measure({ red: 'B', black: 'E' }).value, 0);
 });
 
+test('faixas de tensão determinam resolução e indicam OL nas duas polaridades', () => {
+  assert.equal(measure({ red: 'A', black: 'B', voltageRange: 2 }).status, 'out-of-range');
+  assert.equal(measure({ red: 'B', black: 'A', voltageRange: 2 }).display, 'OL');
+  assert.equal(measure({ red: 'B', black: 'E', voltageRange: 2 }).display, '0,000');
+  assert.equal(measure({ red: 'A', black: 'B', voltageRange: 20 }).display, '5,00');
+  assert.equal(measure({ red: 'B', black: 'A', voltageRange: 200 }).display, '−5,0');
+});
+
 test('medir resistência exige fonte desconectada e peça isolada', () => {
   const setup = { mode: 'resistance', red: 'C', black: 'D', range: 2000 };
   assert.equal(measure(setup).status, 'blocked');

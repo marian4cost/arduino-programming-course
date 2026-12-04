@@ -13,6 +13,12 @@ export const resistanceRanges = [
   { value: 2000, label: '2 kΩ', maximum: 1999, decimals: 0 },
 ];
 
+export const voltageRanges = [
+  { value: 2, label: '2 V', maximum: 1.999, decimals: 3 },
+  { value: 20, label: '20 V', maximum: 19.99, decimals: 2 },
+  { value: 200, label: '200 V', maximum: 199.9, decimals: 1 },
+];
+
 export const multimeterTerminals = {
   A: 'Trilho +',
   B: 'Retorno',
@@ -24,6 +30,7 @@ export const multimeterTerminals = {
 export const initialMultimeterState = {
   mode: 'voltage',
   range: 200,
+  voltageRange: 20,
   sourceConnected: true,
   resistorIsolated: false,
   blackPlugged: true,
@@ -44,7 +51,7 @@ function reading(status, message, display = '—', value = null, unit = '', beep
   return { status, message, display, value, unit, beep };
 }
 
-function nodeOf(terminal, resistorIsolated) {
+export function nodeOf(terminal, resistorIsolated) {
   if (terminal === 'E') return 'B';
   if (resistorIsolated) return terminal;
   if (terminal === 'C') return 'A';
@@ -53,7 +60,7 @@ function nodeOf(terminal, resistorIsolated) {
 }
 
 export function measureMultimeter(state) {
-  const { mode, range, sourceConnected, resistorIsolated, blackPlugged, redPlugged, black, red } = state;
+  const { mode, range, voltageRange = initialMultimeterState.voltageRange, sourceConnected, resistorIsolated, blackPlugged, redPlugged, black, red } = state;
 
   if (mode !== 'voltage' && sourceConnected) {
     return reading('blocked', 'Desconecte a fonte antes de medir resistência ou testar continuidade. O multímetro usa a própria bateria nesses modos.');
@@ -81,11 +88,15 @@ export function measureMultimeter(state) {
     const value = sourceConnected
       ? (Number(redNode === 'A') - Number(blackNode === 'A')) * sourceVoltage
       : 0;
+    const selectedRange = voltageRanges.find(option => option.value === voltageRange);
+    if (Math.abs(value) > selectedRange.maximum) {
+      return reading('out-of-range', 'OL indica que a tensão excede a faixa selecionada. Escolha uma faixa maior e repita a leitura.', 'OL');
+    }
     let message = 'As pontas estão no mesmo nó elétrico. A diferença de potencial é zero.';
     if (value > 0) message = 'A ponta vermelha está no potencial mais alto. Para medir em paralelo, encoste uma ponta em cada lado da fonte ou da carga.';
     if (value < 0) message = 'A ponta vermelha está no potencial mais baixo. Ao inverter as pontas, o sinal da tensão muda.';
     if (value === 0 && !sameNode) message = 'A fonte não alimenta o trecho entre estas pontas. Neste circuito ideal, a leitura é zero.';
-    return reading('measured', message, format(value, 2), value, 'V');
+    return reading('measured', message, format(value, selectedRange.decimals), value, 'V');
   }
 
   const throughResistor = !resistorIsolated || (blackOnResistor && redOnResistor);
