@@ -1,7 +1,6 @@
 import { lessons, sketch } from './lessons';
 import { questions } from './questions';
 import { conditionSketch, repetitionSketch, serialSketch, variablesSketch } from './teaching-sketches';
-import { stageMinutes } from './challenge/stages';
 
 const experiments = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
 
@@ -378,7 +377,7 @@ void loop() {  // A placa chama esta função em sequência.
   },
 ];
 
-const chapters = course.map(chapter => ({
+export const legacyChapters = course.map(chapter => ({
   id: chapter.id,
   title: chapter.title,
   summary: chapter.summary,
@@ -393,9 +392,7 @@ const chapters = course.map(chapter => ({
     }),
   ],
 }));
-const byChapter = Object.fromEntries(chapters.map(chapter => [chapter.id, chapter]));
-const fromChapter = (chapter, id) => byChapter[chapter].slides.find(slide => slide.id === id);
-const guidedVectors = {
+export const guidedVectors = {
     id: 'vetores-pratica-guiada',
     kind: 'practice',
     title: 'Prática de vetores · escolha a ordem',
@@ -409,70 +406,3 @@ const guidedVectors = {
       challenge: 'Monte uma sequência que comece pelo D10 e termine pelo D9. Anote a previsão, use Próximo passo e acompanhe o índice, o pino e o LED. Compare com o vetor no código.',
     },
 };
-
-const moduleContents = [
-  {
-    id: 'modulo-programacao',
-    title: 'Fundamentos de programação',
-    lead: 'Preveja o que o código fará e acompanhe as mudanças de valores antes de montar um circuito.',
-    topics: ['Variáveis e tipos de dados', 'Decisões com if, else if e else', 'Repetições com for e while', 'Vetores, índices e tamanho'],
-    minutes: 60,
-    chapters: [
-      byChapter.variables,
-      { title: 'Condicionais sem circuito', slides: [{ id: 'decisoes-programacao', kind: 'logic', title: 'Decisões com if, else if e else' }] },
-      byChapter.loops,
-      { ...byChapter.arrays, slides: byChapter.arrays.slides.filter(slide => !['arrays-pratica', 'calibracao-media-movel'].includes(slide.id)) },
-    ],
-  },
-  {
-    id: 'modulo-arduino',
-    title: 'Arduino e eletrônica básica',
-    lead: 'Leve a lógica para a placa. Use entradas, saídas e o Monitor Serial para testar cada circuito.',
-    topics: ['Placas, pinos e estrutura do sketch', 'Protoboard, resistor e primeiro LED', 'Botão, potenciômetro e PWM', 'Temporização, debounce e sequência de LEDs'],
-    minutes: 105,
-    chapters: [
-      byChapter.basics, byChapter.serial,
-      { title: 'Protoboard e primeiro LED', slides: [fromChapter('electronics', 'protoboard-pratica'), ...byChapter.blink.slides] },
-      byChapter.analog, byChapter.button, byChapter.pwm, byChapter.timing,
-      { title: 'Vetores na bancada', slides: [fromChapter('arrays', 'arrays-pratica'), guidedVectors] },
-    ],
-  },
-  {
-    id: 'modulo-eletronica',
-    title: 'Eletrônica e componentes',
-    lead: 'Entenda como os componentes mudam a tensão, a corrente e o comportamento do circuito antes de tratar os dados no código.',
-    topics: ['Série, paralelo e função dos componentes', 'Divisor de tensão e sensores resistivos', 'Capacitor e resposta de um circuito RC', 'Transistor, diodo de proteção e filtragem das leituras'],
-    minutes: 50,
-    chapters: [
-      { title: 'Circuitos e componentes', slides: ['eletronica-fundamentos', 'componentes-eletronicos'].map(id => fromChapter('electronics', id)) },
-      { title: 'Análise de circuitos', slides: [
-        { id: 'divisor-de-tensao', kind: 'electronics-depth', title: 'Divisor de tensão e sensores', example: 'divider' },
-        { id: 'circuito-rc', kind: 'electronics-depth', title: 'Capacitor e circuito RC', example: 'rc' },
-        { id: 'driver-de-motor', kind: 'electronics-depth', title: 'Transistor e diodo no acionamento de motor', example: 'motor' },
-      ] },
-      { title: 'Tratamento de leituras', slides: [fromChapter('arrays', 'calibracao-media-movel')] },
-    ],
-  },
-];
-
-export const modules = moduleContents.map(module => ({
-  ...module,
-  intro: { id: module.id, kind: 'module', title: module.title, lead: module.lead, topics: module.topics },
-}));
-
-const classTiming = { pause: 10, challenge: stageMinutes, review: 20 };
-export const classMinutes = modules.reduce((total, module) => total + module.minutes, 0) + Object.values(classTiming).reduce((total, minutes) => total + minutes, 0);
-
-export const finalSlides = [
-  { id: 'desafio-final', kind: 'challenge', title: 'Desafio final' },
-  { id: 'desafio-final-solucao', kind: 'challenge-solution', title: 'Solução do desafio final' },
-  { id: 'materiais', kind: 'materials', title: 'Materiais da aula' },
-  { id: 'encerramento', kind: 'closing', title: 'Obrigada pela atenção' },
-];
-
-export const slides = [
-  { id: 'inicio', kind: 'cover', title: 'Programação para Arduino' },
-  { id: 'sumario', kind: 'summary', title: 'Sumário da aula' },
-  ...modules.flatMap(module => [module.intro, ...module.chapters.flatMap(chapter => chapter.slides)]),
-  ...finalSlides,
-];

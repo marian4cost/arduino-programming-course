@@ -12,24 +12,20 @@ import ElectronicsBasics from './electronics-basics';
 import ElectronicsComponents from './electronics-components';
 import CalibrationBench from './calibration-bench';
 import { ElectronicsDepth, LogicLab } from './module-labs';
+import ElectronicsProject from './electronics-project';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
-import { classMinutes, finalSlides, modules, slides } from './slides';
+import { courseCatalog } from './course-catalog';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
-const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
-const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
-const moduleBySlide = Object.fromEntries(modules.flatMap(module =>
-  [module.intro, ...module.chapters.flatMap(chapter => chapter.slides)].map(slide => [slide.id, module])
-));
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
   return () => window.removeEventListener('hashchange', update);
 }
 
-function getSlideIndex() {
+function getSlideIndex(slides) {
   const index = slides.findIndex(slide => slide.id === window.location.hash.slice(1));
   return Math.max(0, index);
 }
@@ -45,11 +41,11 @@ function Theory({ slide }) {
         <aside className="everyday"><strong>No dia a dia</strong><p>{everyday}</p></aside>
       </div>
       <div className="theory-visuals">
-        {visual.file ? <SketchPreview {...visual} /> : <section className="card circuit-figure">
+        {visual && (visual.file ? <SketchPreview {...visual} /> : <section className="card circuit-figure">
           <div className="card-head"><h2>{visual.title}</h2><span className="board-name">Arduino Uno</span></div>
           <Diagram lesson={visual.lesson} adc={visual.adc} pwm={visual.pwm} ledOn={visual.ledOn} />
           <p>{visual.caption}</p>
-        </section>}
+        </section>)}
         {table && <div className="theory-table-wrap">
           <table className="theory-table">
             <caption>{table.caption}</caption>
@@ -106,10 +102,12 @@ function Answer({ slide, selected }) {
   </article>;
 }
 
-function Summary({ onSelect }) {
+function Summary({ onSelect, course }) {
+  const { modules, slides, classMinutes, challengeLabel } = course;
+  const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge' || slide.kind === 'electronics-project');
   return <article className="summary-slide">
     <h1>Sumário por módulos</h1>
-    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, com pausa depois de Arduino e eletrônica básica, desafio final e revisão.</p>
+    <p className="slide-lead">Minicurso de {classMinutes / 60} horas, com práticas, pausa e projeto final.</p>
     <ol className="module-grid">
       {modules.map((module, index) => <li key={module.id} className="card module-card">
         <p className="module-label">Módulo {index + 1}</p>
@@ -119,13 +117,13 @@ function Summary({ onSelect }) {
       </li>)}
     </ol>
     <section className="card module-capstone">
-      <div><h2>Desafio final</h2><p>Teste o LED e as entradas antes de integrar vetores e PWM.</p></div>
+      <div><h2>Desafio final</h2><p>{challengeLabel}</p></div>
       <button className="secondary" onClick={() => onSelect(challengeIndex)}>Abrir desafio</button>
     </section>
   </article>;
 }
 
-function ModuleIntro({ module, onStart }) {
+function ModuleIntro({ module, modules, onStart }) {
   return <article className="module-intro">
     <p className="module-label">Módulo {modules.indexOf(module) + 1} de {modules.length}</p>
     <h1>{module.title}</h1>
@@ -135,24 +133,24 @@ function ModuleIntro({ module, onStart }) {
   </article>;
 }
 
-function Closing() {
+function Closing({ course }) {
   return <article className="closing-slide">
-    <p>Minicurso com Arduino Uno</p>
+    <p>{course.title}</p>
     <h1>Obrigada pela atenção!</h1>
     <p className="presenter-name">Mariana da Costa Lisboa</p>
-    <p>Para encerrar, que tarefa do dia a dia você automatizaria com uma entrada e uma saída?</p>
+    <p>Para encerrar, como você usaria os conhecimentos deste minicurso em um projeto seu?</p>
   </article>;
 }
 
-function Cover({ onStart }) {
+function Cover({ onStart, course }) {
   return <article className="cover-slide">
     <div>
-      <p className="cover-label">Minicurso com Arduino Uno</p>
-      <h1>Programação<br />para Arduino</h1>
+      <p className="cover-label">{course.subtitle}</p>
+      <h1>{course.title}</h1>
       <p className="presenter-name">Mariana da Costa Lisboa</p>
       <button className="cover-start" onClick={onStart}>Começar apresentação</button>
     </div>
-    <Diagram lesson="arrays" activePin={9} pressed={false} running={false} />
+    {course.id === 'arduino' ? <Diagram lesson="arrays" activePin={9} pressed={false} running={false} /> : <div className="course-circuit-art" aria-hidden="true"><span>V</span><i /><span>Ω</span><i /><span>A</span></div>}
   </article>;
 }
 
@@ -161,9 +159,9 @@ function Materials() {
     <h1>Materiais da aula</h1>
     <p className="slide-lead">Plano, slides e sketches para acompanhar as práticas com Arduino Uno.</p>
     <div className="card resources">
-      <a href="./materiais/plano_de_ensino_arduino.docx" download>Plano de ensino e atividades <span>DOCX</span></a>
-      <a href="./materiais/programacao_para_arduino.pptx" download>Slides de programação para Arduino <span>PPTX</span></a>
-      <a href="./materiais/sketches_minicurso_arduino.zip" download>Sketches do minicurso <span>ZIP</span></a>
+      <a href="/materiais/plano_de_ensino_arduino.docx" download>Plano de ensino e atividades <span>DOCX</span></a>
+      <a href="/materiais/programacao_para_arduino.pptx" download>Slides de programação para Arduino <span>PPTX</span></a>
+      <a href="/materiais/sketches_minicurso_arduino.zip" download>Sketches do minicurso <span>ZIP</span></a>
       <a href="https://www.youtube.com/playlist?list=PLMAnnvw9y2UD3oDPTSq37kykjlOsob0pP">Playlist base do EngEasier <span>YOUTUBE</span></a>
       <a href="https://docs.arduino.cc/learn/microcontrollers/digital-pins/">Arduino · Entradas e saídas digitais <span>DOCS</span></a>
       <a href="https://docs.arduino.cc/language-reference/en/functions/communication/serial/">Arduino · Comunicação serial <span>DOCS</span></a>
@@ -172,8 +170,15 @@ function Materials() {
   </article>;
 }
 
-export default function Presentation() {
-  const index = useSyncExternalStore(subscribeToHash, getSlideIndex, () => 0);
+export default function Presentation({ courseId = 'arduino' }) {
+  const course = courseCatalog[courseId];
+  const { slides, modules, finalSlides } = course;
+  const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge' || slide.kind === 'electronics-project');
+  const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
+  const moduleBySlide = Object.fromEntries(modules.flatMap(module =>
+    [module.intro, ...module.chapters.flatMap(chapter => chapter.slides)].map(slide => [slide.id, module])
+  ));
+  const index = useSyncExternalStore(subscribeToHash, () => getSlideIndex(slides), () => 0);
   const slide = slides[index];
   const [answers, setAnswers] = useState({});
   const [fullscreen, setFullscreen] = useState(false);
@@ -256,8 +261,9 @@ export default function Presentation() {
   return <div className="presentation">
     <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); stage.current.focus(); }}>Ir para o slide</a>
     <header className="deck-toolbar">
-      <a className="brand" href="#inicio"><span className="brand-icon" aria-hidden="true">▦</span><span>Arduino<span className="brand-accent">Lab</span></span></a>
+      <a className="brand" href="#inicio"><span className="brand-icon" aria-hidden="true">▦</span><span>Lab de minicursos</span></a>
       <div className="toolbar-actions">
+        <a className="catalog-back" href="/">Minicursos</a>
         <details className="deck-menu" ref={menu}>
           <summary>Roteiro</summary>
           <nav aria-label="Roteiro dos slides">
@@ -293,9 +299,9 @@ export default function Presentation() {
             onAnimationEnd={leaving ? undefined : finishTurn}
           >
             {module && panel.kind !== 'module' && <p className="slide-context"><span>{module.title}</span>{panel.topic && <span>{panel.topic}</span>}<span>{kindLabels[panel.kind]}</span></p>}
-            {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} />}
-            {panel.kind === 'summary' && <Summary onSelect={goTo} />}
-            {panel.kind === 'module' && <ModuleIntro module={module} onStart={() => goTo(panelIndex + 1)} />}
+            {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} course={course} />}
+            {panel.kind === 'summary' && <Summary onSelect={goTo} course={course} />}
+            {panel.kind === 'module' && <ModuleIntro module={module} modules={modules} onStart={() => goTo(panelIndex + 1)} />}
             {panel.kind === 'logic' && <LogicLab />}
             {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
@@ -312,7 +318,8 @@ export default function Presentation() {
             {panel.kind === 'challenge' && <Challenge active={!leaving} />}
             {panel.kind === 'challenge-solution' && <ChallengeSolution />}
             {panel.kind === 'materials' && <Materials />}
-            {panel.kind === 'closing' && <Closing />}
+            {panel.kind === 'electronics-project' && <ElectronicsProject />}
+            {panel.kind === 'closing' && <Closing course={course} />}
           </div>;
         })}
       </div>
