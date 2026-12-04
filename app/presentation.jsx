@@ -14,6 +14,7 @@ import CalibrationBench from './calibration-bench';
 import { ElectronicsDepth, LogicLab } from './module-labs';
 import ElectronicsProject from './electronics-project';
 import ElectronicsArduinoBench from './electronics-arduino-bench';
+import ActivityGuide from './activity-guide';
 import MultimeterBench from './multimeter-bench';
 import { ResistorBench, CapacitorBench } from './passive-components-bench';
 import SerialBench from './serial-bench';
@@ -309,6 +310,7 @@ export default function Presentation({ courseId = 'arduino' }) {
             onAnimationEnd={leaving ? undefined : finishTurn}
           >
             {module && panel.kind !== 'module' && <p className="slide-context"><span>{module.title}</span>{panel.topic && <span>{panel.topic}</span>}<span>{kindLabels[panel.kind]}</span></p>}
+            <ActivityGuide slide={panel} />
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} course={course} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} course={course} />}
             {panel.kind === 'module' && <ModuleIntro module={module} modules={modules} onStart={() => goTo(panelIndex + 1)} />}

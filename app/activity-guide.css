@@ -1,0 +1,14 @@
+.activity-guide { margin: 0 0 20px; border: 1px solid #cbdedc; border-radius: 12px; background: #f5fbfa; }
+.activity-guide > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 20px; padding: 13px 17px; color: #244e4c; cursor: pointer; list-style: none; }
+.activity-guide > summary::-webkit-details-marker { display: none; }
+.activity-guide > summary strong { display: inline-flex; align-items: center; gap: 10px; font-size: .95rem; }
+.activity-guide > summary strong::before { content: '+'; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #dbeee9; font: 750 1.1rem ui-monospace, monospace; }
+.activity-guide[open] > summary strong::before { content: '−'; }
+.activity-guide > summary > span { color: #52697b; font-size: .93rem; line-height: 1.4; }
+.activity-guide-body { border-top: 1px solid #dbe9e6; padding: 16px 17px; }
+.activity-guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; margin: 0; padding: 0; list-style: none; }
+.activity-guide li { display: flex; align-items: start; gap: 10px; color: #293e50; line-height: 1.5; font-size: 1rem; }
+.activity-guide li > span { display: grid; place-items: center; width: 25px; height: 25px; flex: 0 0 25px; border-radius: 50%; background: #dcece8; font-size: .88rem; font-weight: 750; }
+.activity-guide li p { margin: 0; }
+.activity-guide-observe { margin: 15px 0 0; padding-top: 12px; border-top: 1px solid #dbe9e6; color: #496373; font-size: .95rem; line-height: 1.5; }
+@media (max-width: 760px) { .activity-guide ol { grid-template-columns: 1fr; gap: 13px; } }
