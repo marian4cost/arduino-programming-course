@@ -109,7 +109,7 @@ function Summary({ onSelect }) {
         </button>
       </li>)}
       <li><button onClick={() => onSelect(challengeIndex)}>
-        <strong>Desafio final · {classTiming.challenge} min</strong><span>Monte e programe um painel de sinalização na bancada livre.</span>
+        <strong>Desafio final · {classTiming.challenge} min</strong><span>Teste um LED, leia as entradas no Monitor Serial e integre vetores e PWM.</span>
       </button></li>
     </ol>
   </article>;

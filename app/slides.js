@@ -1,6 +1,7 @@
 import { lessons, sketch } from './lessons';
 import { questions } from './questions';
 import { conditionSketch, repetitionSketch, serialSketch, variablesSketch } from './teaching-sketches';
+import { stageMinutes } from './challenge/stages';
 
 const experiments = Object.fromEntries(lessons.map(lesson => [lesson.id, lesson]));
 
@@ -366,7 +367,7 @@ void loop() {  // A placa chama esta função em sequência.
 ];
 
 const chapterMinutes = { basics: 15, serial: 12, variables: 8, electronics: 10, blink: 15, analog: 35, button: 35, pwm: 40, loops: 15, arrays: 30 };
-export const classTiming = { pause: 10, challenge: 55, review: 20 };
+export const classTiming = { pause: 10, challenge: stageMinutes, review: 20 };
 export const classMinutes = [...Object.values(chapterMinutes), ...Object.values(classTiming)].reduce((total, minutes) => total + minutes, 0);
 
 export const chapters = course.map(chapter => ({

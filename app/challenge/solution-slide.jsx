@@ -12,7 +12,7 @@ export default function ChallengeSolution() {
   return <article className="challenge solution-slide">
     <div className="page-title">
       <h1>Solução do desafio final</h1>
-      <p>Com o botão pressionado, os LEDs amarelo e verde se alternam. O potenciômetro ajusta o brilho.</p>
+      <p>Confira a integração da terceira etapa. O ramo de D9 e as entradas D2 e A0 das duas primeiras etapas agora trabalham com o LED verde em D10.</p>
     </div>
     <div className="solution-layout">
       <section className="card solution-circuit" aria-labelledby={panelId + '-wiring'}>
