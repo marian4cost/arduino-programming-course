@@ -13,12 +13,14 @@ import ElectronicsComponents from './electronics-components';
 import CalibrationBench from './calibration-bench';
 import { ElectronicsDepth, LogicLab } from './module-labs';
 import ElectronicsProject from './electronics-project';
+import MultimeterBench from './multimeter-bench';
+import { ResistorBench, CapacitorBench } from './passive-components-bench';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -31,8 +33,8 @@ function getSlideIndex(slides) {
 }
 
 function Theory({ slide }) {
-  const { title, lead, details, table, everyday, visual } = slide;
-  return <article className="theory-slide">
+  const { title, lead, details, table, everyday, visual, calculation, sources } = slide;
+  return <article className={`theory-slide ${slide.id.startsWith('e-') ? 'electronics-theory' : ''}`}>
     <h1>{title}</h1>
     <p className="slide-lead">{lead}</p>
     <div className="theory-columns">
@@ -41,6 +43,12 @@ function Theory({ slide }) {
         <aside className="everyday"><strong>No dia a dia</strong><p>{everyday}</p></aside>
       </div>
       <div className="theory-visuals">
+        {calculation && <section className="calculation-board" aria-label="Cálculo passo a passo">
+          <p className="module-label">Da fórmula ao resultado</p>
+          <h2>{calculation.equation}</h2>
+          <ol>{calculation.steps.map(step => <li key={step}>{step}</li>)}</ol>
+          <p className="calculation-result">{calculation.result}</p>
+        </section>}
         {visual && (visual.file ? <SketchPreview {...visual} /> : <section className="card circuit-figure">
           <div className="card-head"><h2>{visual.title}</h2><span className="board-name">Arduino Uno</span></div>
           <Diagram lesson={visual.lesson} adc={visual.adc} pwm={visual.pwm} ledOn={visual.ledOn} />
@@ -55,6 +63,7 @@ function Theory({ slide }) {
         </div>}
       </div>
     </div>
+    {sources && <p className="electronics-sources">Referência: {sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}</a>)}</p>}
   </article>;
 }
 
@@ -312,6 +321,9 @@ export default function Presentation({ courseId = 'arduino' }) {
             {panel.kind === 'timing' && <TimingBench active={!leaving} />}
             {panel.kind === 'electronics' && <ElectronicsBasics />}
             {panel.kind === 'components' && <ElectronicsComponents />}
+            {panel.kind === 'multimeter' && <MultimeterBench />}
+            {panel.kind === 'resistor' && <ResistorBench />}
+            {panel.kind === 'capacitor' && <CapacitorBench />}
             {panel.kind === 'calibration' && <CalibrationBench active={!leaving} />}
             {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}

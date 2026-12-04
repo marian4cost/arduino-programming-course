@@ -65,32 +65,7 @@ export const electronicsQuestions = electronicsQuestionList();
 const electronicsModules = electronicsCourseContent.map((module, index) => ({
   ...module,
   chapters: [
-    { title: module.title, slides: module.slides.map(slide => ({ ...slide, kind: 'theory', topic: module.title })) },
-    ...(index === 0 ? [{ title: 'Explore a montagem', slides: [
-      getSlide('electronics', 'eletronica-fundamentos'),
-    ] }] : []),
-    ...(index === 1 ? [{ title: 'Explore os componentes', slides: [
-      getSlide('electronics', 'componentes-eletronicos'), getSlide('electronics', 'protoboard-pratica'),
-    ] }] : []),
-    ...(index === 2 ? [{ title: 'Observe a resposta do circuito', slides: [
-      { id: 'divisor-de-tensao', kind: 'electronics-depth', title: 'Divisor de tensão e sensores', example: 'divider' },
-      { id: 'circuito-rc', kind: 'electronics-depth', title: 'Capacitor e circuito RC', example: 'rc' },
-    ] }] : []),
-    ...(index === 3 ? [{ title: 'Sinais reais e programa', slides: [
-      { id: 'driver-de-motor', kind: 'electronics-depth', title: 'Transistor e diodo no acionamento de motor', example: 'motor' },
-      {
-        id: 'e-instrumentacao', kind: 'theory', title: 'Observe o circuito ao longo do tempo',
-        lead: 'Use o Arduino como instrumento didático para acompanhar contatos mecânicos e sinais que variam.',
-        details: [
-          ['Tempo sem bloquear', 'millis() informa o tempo desde a inicialização. Ao comparar o tempo atual com o anterior, o programa pode piscar um LED e continuar lendo um botão.'],
-          ['Debounce', 'Um contato mecânico pode alternar várias vezes durante um único toque. Aguarde um intervalo de estabilidade para confirmar a mudança do botão.'],
-          ['Calibração e média móvel', 'Meça os extremos reais do sensor para definir a escala útil. Guarde as últimas amostras num vetor e calcule a média para reduzir oscilações, aceitando uma resposta mais lenta.'],
-        ],
-        table: { caption: 'O que observar nas próximas práticas', headers: ['Experimento', 'Comparação'], rows: [['Botão e LED', 'Contato bruto × estado confirmado'], ['Sensor analógico', 'Leitura bruta × leitura filtrada']] },
-        everyday: 'Uma balança digital pode suavizar pequenas oscilações para tornar a indicação mais estável.',
-      },
-      getSlide('timing', 'millis-debounce'), getSlide('arrays', 'calibracao-media-movel'),
-    ] }] : []),
+    { title: module.title, slides: module.slides.map(slide => ({ ...slide, kind: slide.kind ?? 'theory' })) },
     { title: 'Confira a compreensão', slides: [
       { id: `e-questao-${index + 1}`, kind: 'question', title: 'Questão do módulo', questionId: `e-questao-${index + 1}`, question: electronicsQuestions[index] },
       { id: `e-questao-${index + 1}-resposta`, kind: 'answer', title: 'Resposta comentada', questionId: `e-questao-${index + 1}`, question: electronicsQuestions[index] },
