@@ -143,9 +143,10 @@ void loop() {  // A placa chama esta função em sequência.
   {
     id: 'electronics',
     title: 'Eletrônica básica',
-    summary: 'Compare circuitos em série e em paralelo, explore a protoboard e teste o resistor em série com o LED.',
+    summary: 'Compare série e paralelo, conheça os componentes e teste a montagem na protoboard.',
     slides: [
       { id: 'eletronica-fundamentos', kind: 'electronics', title: 'Eletrônica além do Arduino' },
+      { id: 'componentes-eletronicos', kind: 'components', title: 'Componentes dos primeiros projetos' },
       { id: 'protoboard-pratica', kind: 'breadboard', title: 'Prática de eletrônica básica' },
     ],
   },

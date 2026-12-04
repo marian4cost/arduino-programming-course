@@ -194,6 +194,12 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .electronics-lamp[data-on="true"] i { background: #ffd78b; box-shadow: 0 0 10px #ffd78bbb; }
 .electronics-lamp small { display: block; }
 @media (max-width: 780px) { .electronics-layout { grid-template-columns: 1fr; } }
+.components-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.components-grid dl { margin: 0; padding: 0 15px 14px; }
+.components-grid dl div { padding: 8px 0; }
+.components-grid dl div + div { border-top: 1px solid var(--line); }
+.components-grid dt { font-weight: 750; }
+.components-grid dd { margin: 3px 0 0; color: var(--muted); line-height: 1.45; }
 .proto-fields { display: grid; gap: 4px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 14px; }
 .proto-fields select { min-width: 0; padding: 5px; font: inherit; }
 .proto-led { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
