@@ -1,0 +1,209 @@
+.passive-bench__layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.6vw, 32px);
+  padding: clamp(12px, 2vw, 22px);
+  align-items: start;
+}
+
+.passive-bench__column {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  container: passive-column / inline-size;
+}
+
+.passive-bench__field {
+  display: grid;
+  gap: 6px;
+  font-weight: 750;
+}
+
+.passive-bench__field select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #b8c4d8;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.passive-bench__field select:focus-visible {
+  outline: 3px solid #7068f6;
+  outline-offset: 2px;
+}
+
+.passive-bench__figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 35%, #294360 0%, #101d32 78%);
+  color: #e3edff;
+}
+
+.passive-bench__figure svg {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  background-image: radial-gradient(#9db9de25 1px, transparent 1px);
+  background-size: 17px 17px;
+  font: 700 16px ui-monospace, monospace;
+}
+
+.passive-bench__figure--capacitor svg {
+  max-width: 510px;
+}
+
+.passive-bench__figure figcaption {
+  padding: 9px 12px;
+  border-top: 1px solid #41536d;
+  background: #141f36;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.passive-bench__bands {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.passive-bench__bands > div {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f7f8fc;
+}
+
+.passive-bench__bands dt {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: .76rem;
+}
+
+.passive-bench__bands i {
+  width: 7px;
+  height: 13px;
+  flex: none;
+  border: 1px solid #0003;
+  border-radius: 2px;
+  background: var(--band);
+}
+
+.passive-bench__bands dd {
+  display: grid;
+  gap: 2px;
+  margin: 3px 0 0;
+  font-size: .9rem;
+}
+
+.passive-bench__calculation {
+  display: grid;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.passive-bench__calculation span {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.passive-bench__meter {
+  display: grid;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #14243b;
+  color: #e1edff;
+}
+
+.passive-bench__meter strong {
+  color: #b8f5dd;
+  font: 750 clamp(1.65rem, 3.5vw, 2.35rem) ui-monospace, monospace;
+}
+
+.passive-bench__meter :is(span, small) {
+  font-size: .85rem;
+}
+
+.passive-bench__table tbody [data-selected="true"] {
+  background: #edeaff;
+  color: #312b85;
+  font-weight: 750;
+}
+
+.passive-bench .actions {
+  margin: 0;
+}
+
+.passive-bench__result {
+  min-height: 96px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f4f6fb;
+}
+
+.passive-bench__result[data-risk="true"] {
+  border-color: #e4b78f;
+  background: #fff3e7;
+  color: #75321e;
+}
+
+.passive-bench__result p, .passive-bench__note {
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+
+.passive-bench__note {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.passive-bench__capacitor .passive-bench__vent {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.passive-bench__capacitor .passive-bench__plume {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.passive-bench__capacitor[data-damage="true"] .passive-bench__vent {
+  transform: translate(8px, -21px) rotate(-24deg);
+  animation: passive-vent-open .72s ease-out;
+}
+
+.passive-bench__capacitor[data-damage="true"] .passive-bench__plume {
+  opacity: .75;
+  animation: passive-vent-plume .85s ease-out;
+}
+
+@keyframes passive-vent-open {
+  0%, 22% { transform: none; }
+}
+
+@keyframes passive-vent-plume {
+  0%, 28% { opacity: 0; transform: scale(.35); }
+  72% { opacity: 1; }
+}
+
+@media (max-width: 740px) {
+  .passive-bench__layout { grid-template-columns: 1fr; }
+}
+
+@container passive-column (max-width: 385px) {
+  .passive-bench__bands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passive-bench__capacitor[data-damage="true"] :is(.passive-bench__vent, .passive-bench__plume) { animation: none; }
+}
