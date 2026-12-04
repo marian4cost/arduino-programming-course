@@ -161,8 +161,8 @@ const capacitorScenarios = [
 function CapacitorDrawing({ scenario, powered }) {
   const id = useId();
   const fill = `${id}-can`;
-  const high = powered ? '#ffab8c' : '#b6c3d6';
-  const low = powered ? '#9ad8ed' : '#b6c3d6';
+  const high = powered ? '#bd5135' : '#52697b';
+  const low = powered ? '#247c99' : '#52697b';
   const left = scenario.reversed ? low : high;
   const right = scenario.reversed ? high : low;
 
@@ -183,8 +183,8 @@ function CapacitorDrawing({ scenario, powered }) {
     <g textAnchor="middle">
       <text x="88" y="232" fill={left}>{scenario.reversed ? '0 V' : `+${scenario.voltage} V`}</text>
       <text x="372" y="232" fill={right}>{scenario.reversed ? `+${scenario.voltage} V` : '0 V'}</text>
-      <text x="205" y="229" fill="#fff">+</text>
-      <text x="255" y="229" fill="#fff">−</text>
+      <text className="capacitor-terminal-sign" x="205" y="229" fill="#fff">+</text>
+      <text className="capacitor-terminal-sign" x="255" y="229" fill="#fff">−</text>
     </g>
     <path d="M170 77 H290 V168 C290 188 170 188 170 168 Z" fill={`url(#${fill})`} stroke="#7993b1" strokeWidth="2" />
     <path d="M255 77 H278 V174 Q267 178 255 178 Z" fill="#c4d3e7" />

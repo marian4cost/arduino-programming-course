@@ -1,0 +1,18 @@
+/* Mesma moldura e hierarquia para esquemas, componentes e medições. */
+.course-eletronica { --diagram-surface: #f2f8fa; --diagram-ink: #25455a; }
+.course-eletronica .card { border-radius: 16px; border-color: #d5e2e8; }
+.course-eletronica .card-head { background: #eaf4f5; border-radius: 15px 15px 0 0; }
+.course-eletronica .card-head h2 { color: #25455a; font-size: 1rem; }
+.course-eletronica .board-name { color: #356064; background: #dceeea; font-size: .875rem; }
+.course-eletronica .electronics-schematic { background: var(--diagram-surface); }
+.course-eletronica .passive-bench__figure { background: var(--diagram-surface); color: var(--diagram-ink); border: 1px solid #d5e2e8; border-radius: 12px; }
+.course-eletronica .passive-bench__figure svg { background-image: none; }
+.course-eletronica .passive-bench__figure figcaption { color: #52697b; background: #fff; border-color: #d5e2e8; font-size: .9rem; padding: 13px 16px; }
+.course-eletronica .passive-bench__figure--resistor svg text { fill: #52697b; }
+.course-eletronica .passive-bench__capacitor .capacitor-terminal-sign { fill: #25455a; }
+.course-eletronica .passive-bench__bands dt { font-size: .875rem; }
+.course-eletronica .multimeter-contact-label { font-size: .875rem; }
+.course-eletronica .calibration-chart { border: 1px solid #d5e2e8; border-radius: 12px; background: #fff; overflow: hidden; }
+.course-eletronica .electronics-caption { color: #52697b; font-size: .95rem; }
+.course-eletronica .passive-bench__layout { gap: 24px; }
+.course-eletronica :is(.electronics-schematic, .passive-bench__figure, .multimeter-board) { max-width: 100%; }
