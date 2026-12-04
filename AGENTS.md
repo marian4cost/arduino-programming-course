@@ -4,7 +4,9 @@
 
 - Em qualquer projeto, distribua trabalho independente entre subagentes. O agente principal coordena a integração, acompanha o progresso e valida o resultado.
 - Defina para cada subagente objetivo, arquivos permitidos e retorno curto. Envie apenas o contexto necessário e evite trabalho duplicado. Subagentes não devem delegar.
-- Use GPT-6.2 Sol com esforço médio como ponto de partida quando disponível. Use esforço baixo para inventários e verificações simples, e aumente esforço ou orçamento em decisões complexas e diagnósticos difíceis.
+- Ajuste automaticamente a delegação a cada tarefa, escolhendo modelo, esforço, quantidade de subagentes e tamanho do contexto proporcionais à complexidade, ao risco e à incerteza.
+- Para tarefas simples, use o modelo mais econômico adequado entre os disponíveis, esforço baixo e contexto enxuto. Para tarefas intermediárias, use GPT-6.2 Sol com esforço médio como referência quando disponível. Para tarefas complexas, aumente o esforço e use um modelo mais capaz quando necessário.
+- Reavalie esses recursos durante a execução: aumente-os diante de dificuldades reais, reduza-os nas etapas simples e evite agentes ociosos ou trabalho duplicado. Monitore consumo e progresso pelas métricas disponíveis, sem inventar números ou prometer economia exata.
 - Revise a distribuição e o consumo ao longo da tarefa. Reatribua ou interrompa trabalhos redundantes e não alegue métricas de consumo que a ferramenta não expõe.
 - Use os subagentes nativos vinculados ao painel do chat para delegar trabalho independente.
 - Agrupe verificações independentes. Mantenha buscas, contexto e respostas enxutos e preserve as verificações necessárias.
