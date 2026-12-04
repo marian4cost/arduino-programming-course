@@ -11,15 +11,18 @@ import TimingBench from './timing-bench';
 import ElectronicsBasics from './electronics-basics';
 import ElectronicsComponents from './electronics-components';
 import CalibrationBench from './calibration-bench';
+import { ElectronicsDepth, LogicLab } from './module-labs';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
-import { chapters, classMinutes, slides } from './slides';
+import { classMinutes, finalSlides, modules, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
 const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
-const guidedPracticeIndex = slides.findIndex(slide => slide.id === 'vetores-pratica-guiada');
 const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
+const moduleBySlide = Object.fromEntries(modules.flatMap(module =>
+  [module.intro, ...module.chapters.flatMap(chapter => chapter.slides)].map(slide => [slide.id, module])
+));
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -105,18 +108,30 @@ function Answer({ slide, selected }) {
 
 function Summary({ onSelect }) {
   return <article className="summary-slide">
-    <h1>Sumário da aula</h1>
-    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, incluindo pausa após PWM, desafio final e revisão.</p>
-    <ol className="summary-list">
-      {chapters.map(chapter => <li key={chapter.id}>
-        <button onClick={() => onSelect(slides.indexOf(chapter.slides[0]))}>
-          <strong>{chapter.title}</strong><span>{chapter.summary}</span>
-        </button>
+    <h1>Sumário por módulos</h1>
+    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, com pausa depois de Arduino e eletrônica básica, desafio final e revisão.</p>
+    <ol className="module-grid">
+      {modules.map((module, index) => <li key={module.id} className="card module-card">
+        <p className="module-label">Módulo {index + 1}</p>
+        <h2>{module.title}</h2>
+        <ul>{module.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
+        <button className="secondary" onClick={() => onSelect(slides.indexOf(module.intro))}>Abrir módulo {index + 1}</button>
       </li>)}
-      <li><button onClick={() => onSelect(challengeIndex)}>
-        <strong>Desafio final</strong><span>Teste um LED, leia as entradas no Monitor Serial e integre vetores e PWM.</span>
-      </button></li>
     </ol>
+    <section className="card module-capstone">
+      <div><h2>Desafio final</h2><p>Teste o LED e as entradas antes de integrar vetores e PWM.</p></div>
+      <button className="secondary" onClick={() => onSelect(challengeIndex)}>Abrir desafio</button>
+    </section>
+  </article>;
+}
+
+function ModuleIntro({ module, onStart }) {
+  return <article className="module-intro">
+    <p className="module-label">Módulo {modules.indexOf(module) + 1} de {modules.length}</p>
+    <h1>{module.title}</h1>
+    <p className="slide-lead">{module.lead}</p>
+    <ul>{module.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
+    <button className="cover-start" onClick={onStart}>Começar módulo</button>
   </article>;
 }
 
@@ -247,11 +262,15 @@ export default function Presentation() {
           <summary>Roteiro</summary>
           <nav aria-label="Roteiro dos slides">
             {slides.slice(0, 2).map((item, target) => slideLink(item, target))}
-            {chapters.map(chapter => <section key={chapter.id}>
-              <h2>{chapter.title}</h2>
-              {chapter.slides.map(item => slideLink(item, slides.indexOf(item)))}
-            </section>)}
-            {slides.slice(guidedPracticeIndex).map((item, offset) => slideLink(item, guidedPracticeIndex + offset))}
+            {modules.map((module, position) => <details className="module-menu" key={module.id} open={moduleBySlide[slide.id] === module}>
+              <summary>Módulo {position + 1} · {module.title}</summary>
+              {slideLink(module.intro, slides.indexOf(module.intro))}
+              {module.chapters.map(chapter => <section key={chapter.title}>
+                <h2>{chapter.title}</h2>
+                {chapter.slides.map(item => slideLink(item, slides.indexOf(item)))}
+              </section>)}
+            </details>)}
+            {finalSlides.map(item => slideLink(item, slides.indexOf(item)))}
           </nav>
         </details>
         <button className="presentation-mode" onClick={toggleFullscreen} aria-pressed={fullscreen}>⛶ <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span></button>
@@ -262,6 +281,7 @@ export default function Presentation() {
       <div className="slide-viewport" data-direction={direction}>
         {(turn.from === null ? [index] : [turn.from, index]).map(panelIndex => {
           const panel = slides[panelIndex];
+          const module = moduleBySlide[panel.id];
           const leaving = panelIndex !== index;
           const selected = answers[panel.questionId];
           return <div
@@ -272,9 +292,12 @@ export default function Presentation() {
             aria-hidden={leaving || undefined}
             onAnimationEnd={leaving ? undefined : finishTurn}
           >
-            {panel.topic && <p className="slide-context"><span>{panel.topic}</span><span>{kindLabels[panel.kind]}</span></p>}
+            {module && panel.kind !== 'module' && <p className="slide-context"><span>{module.title}</span>{panel.topic && <span>{panel.topic}</span>}<span>{kindLabels[panel.kind]}</span></p>}
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} />}
+            {panel.kind === 'module' && <ModuleIntro module={module} onStart={() => goTo(panelIndex + 1)} />}
+            {panel.kind === 'logic' && <LogicLab />}
+            {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} />}
