@@ -23,15 +23,22 @@ export function LogicLab() {
           <p>Compare 3 com 4 e 7 com 8. Por que o programa muda de ramo exatamente no limite?</p>
         </div>
       </section>
-      <SketchPreview file="condicao.cpp" source={`int largura = ${value};  // Largura da caixa em centímetros.
-int faixa = 0;  // Guarda a categoria escolhida.
-if (largura < 4) {  // Primeiro teste.
-  faixa = 1;  // Pequena.
-} else if (largura < 8) {  // Só testa se o primeiro falhar.
-  faixa = 2;  // Média.
-} else {  // Os dois testes falharam.
-  faixa = 3;  // Grande.
-}  // Apenas um ramo altera faixa.`} caption="No módulo de Arduino, a leitura de A0 ocupará o lugar da largura." />
+      <SketchPreview file="condicao.ino" source={`const int largura = ${value};  // Largura da caixa em centímetros.
+void setup() {  // Executa uma vez ao ligar a placa.
+  Serial.begin(9600);  // Abre a comunicação com o computador.
+  int faixa = 0;  // Guarda a categoria escolhida.
+  if (largura < 4) {  // Primeiro teste.
+    faixa = 1;  // Pequena.
+  } else if (largura < 8) {  // Só testa se o primeiro falhar.
+    faixa = 2;  // Média.
+  } else {  // Os dois testes falharam.
+    faixa = 3;  // Grande.
+  }  // Apenas um ramo altera faixa.
+  Serial.println(faixa);  // Mostra 1, 2 ou 3 no Monitor Serial.
+}  // Termina a configuração e a classificação inicial.
+void loop() {  // A placa repete esta função.
+  // A classificação deste exemplo ocorre apenas uma vez em setup().
+}  // Termina uma repetição sem novas ações.`} caption="Sketch completo. Depois, a leitura de A0 ocupará o lugar da largura na prática de condicionais." />
     </div>
   </article>;
 }
