@@ -115,6 +115,30 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .wave-plot[data-level="high"] i:last-child { display: none; }
 .wave-times { grid-column: 2; display: flex; justify-content: space-between; padding-top: 3px; }
 .pwm-wave button[aria-pressed="true"] { background: var(--accent-light); border-color: var(--accent); }
+.proto-controls { padding-top: 0; color: var(--muted); line-height: 1.5; }
+.proto-controls > :first-child { margin-top: 0; }
+.proto-controls > :last-child { margin-bottom: 0; }
+.proto-controls ol { padding-left: 1.2rem; }
+.proto-controls li + li { margin-top: 6px; }
+.proto-controls strong { color: var(--ink); }
+.proto-board { display: grid; gap: 10px; padding: 12px; border: 1px solid #ccd5e3; border-radius: 12px; background: #f2f5f9; }
+.proto-grid, .proto-row { display: grid; grid-template-columns: min-content minmax(0, 1fr) minmax(0, 1fr); gap: 5px 12px; align-items: center; }
+.proto-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.proto-columns, .proto-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); text-align: center; }
+.proto-strip, .proto-rail { border: 1px solid #c2ccdc; border-radius: 6px; background: #fff; color: var(--ink); }
+.proto-strip { padding: 4px 1px; }
+.proto-hole { display: grid; min-height: 29px; place-items: center; align-content: start; gap: 4px; }
+.proto-hole i { width: 8px; height: 8px; border-radius: 2px; background: #455772; }
+.proto-hole b { font-size: clamp(.52rem, 1.18vw, .73rem); white-space: nowrap; }
+.proto-rail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 8px; padding: 6px 8px; text-align: left; }
+.proto-positive { border-left: 4px solid #cc465c; }
+.proto-ground { border-left: 4px solid #4268b2; }
+.proto-board button[aria-pressed="true"] { background: var(--accent-light); outline: 2px solid var(--accent); }
+.proto-fields { display: grid; gap: 4px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 14px; }
+.proto-fields select { min-width: 0; padding: 5px; font: inherit; }
+.proto-led { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.proto-led::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1px solid #8b2835; background: color-mix(in srgb, #ff4558 calc(var(--level) * 100%), #663440); }
+.proto-feedback { font-weight: 600; }
 .period { margin: 7px 0 0; }
 .code-card { display: flex; flex-direction: column; }
 .code-actions { display: flex; flex-wrap: wrap; gap: 5px; }

@@ -139,6 +139,12 @@ void loop() {  // A placa chama esta função em sequência.
     ],
   },
   {
+    id: 'electronics',
+    title: 'Eletrônica básica',
+    summary: 'Teste as conexões da protoboard, o GND comum e o resistor em série.',
+    slides: [{ id: 'protoboard-pratica', kind: 'breadboard', title: 'Prática de eletrônica básica' }],
+  },
+  {
     id: 'blink',
     title: 'Primeiro LED',
     summary: 'Estrutura de um sketch, saída digital e tempo de pisca.',
@@ -359,7 +365,7 @@ void loop() {  // A placa chama esta função em sequência.
   },
 ];
 
-const chapterMinutes = { basics: 25, serial: 12, variables: 8, blink: 15, analog: 35, button: 35, pwm: 40, loops: 15, arrays: 30 };
+const chapterMinutes = { basics: 15, serial: 12, variables: 8, electronics: 10, blink: 15, analog: 35, button: 35, pwm: 40, loops: 15, arrays: 30 };
 export const classTiming = { pause: 10, challenge: 55, review: 20 };
 export const classMinutes = [...Object.values(chapterMinutes), ...Object.values(classTiming)].reduce((total, minutes) => total + minutes, 0);
 
@@ -370,7 +376,7 @@ export const chapters = course.map(chapter => ({
   minutes: chapterMinutes[chapter.id],
   slides: [
     ...chapter.slides.map(slide => ({ kind: 'theory', ...slide, topic: chapter.title })),
-    ...questions[chapter.id].flatMap((question, index) => {
+    ...(questions[chapter.id] ?? []).flatMap((question, index) => {
       const questionId = question.id ?? `${chapter.id}-pergunta-${index + 1}`;
       return [
         { id: questionId, kind: 'question', title: `Questão ${index + 1}`, topic: chapter.title, question, questionId },
