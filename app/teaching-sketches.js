@@ -75,10 +75,10 @@ void loop() {  // A placa repete este bloco.
   delay(intervaloMs);  // Aguarda antes de colher a próxima amostra.
 }  // A próxima volta lê novamente o potenciômetro.`;
 
-export const darkLimit = 300;
-export const midLightLimit = 700;
+export const defaultConditionLimits = [300, 700];
 
-export const conditionSketch = `const int pinoSensor = A0;  // A0 lê o terminal central do potenciômetro.
+export function makeConditionSketch([darkLimit, midLightLimit] = defaultConditionLimits) {
+  return `const int pinoSensor = A0;  // A0 lê o terminal central do potenciômetro.
 const int pinoLed = 8;  // D8 controla o LED externo.
 const int limiteEscuro = ${darkLimit};  // Primeira leitura fora da faixa Escuro.
 const int limiteMeiaLuz = ${midLightLimit};  // Primeira leitura da faixa Claro.
@@ -94,16 +94,19 @@ void loop() {  // Lê a entrada e escolhe uma faixa a cada volta.
   Serial.print(leitura);  // Mostra a leitura do potenciômetro.
   Serial.print(" | ");  // Separa o valor da faixa que será impressa a seguir.
 
-  if (leitura < limiteEscuro) {  // Leituras de 0 a 299 entram neste bloco.
+  if (leitura < limiteEscuro) {  // Leituras de 0 a ${darkLimit - 1} entram neste bloco.
     Serial.println("Escuro");  // Escreve a faixa e encerra a linha.
     digitalWrite(pinoLed, LOW);  // Mantém o LED apagado na faixa escura.
-  } else if (leitura < limiteMeiaLuz) {  // O primeiro teste já excluiu os valores abaixo de 300.
-    Serial.println("Meia-luz");  // Informa a faixa de 300 a 699.
+  } else if (leitura < limiteMeiaLuz) {  // O primeiro teste já excluiu os valores abaixo de ${darkLimit}.
+    Serial.println("Meia-luz");  // Informa a faixa de ${darkLimit} a ${midLightLimit - 1}.
     digitalWrite(pinoLed, LOW);  // Mantém o LED apagado nesta faixa.
-  } else {  // Leituras a partir de 700 caem aqui.
+  } else {  // Leituras a partir de ${midLightLimit} caem aqui.
     Serial.println("Claro");  // Completa a linha quando a leitura chega à faixa clara.
     digitalWrite(pinoLed, HIGH);  // Acende o LED para sinalizar a faixa clara.
   }  // Termina a seleção de uma única faixa.
 
   delay(200);  // Aguarda 200 ms antes de fazer outra leitura.
 }  // A classificação se repete na próxima chamada de loop().`;
+}
+
+export const conditionSketch = makeConditionSketch();

@@ -215,7 +215,7 @@ void loop() {  // A placa chama esta função em sequência.
         lead: 'O if executa um bloco quando a condição é verdadeira. Cada else if testa outra condição se a anterior falhar. O else cobre o caso restante.',
         details: [
           ['Botão com dois estados', 'Na primeira bancada, o if testa se a leitura de D2 é LOW. A condição verdadeira acende o LED externo em D8. O else apaga o LED quando o botão está solto.'],
-          ['Potenciômetro com três faixas', 'De 0 a 299, a leitura cai em Escuro. De 300 a 699, em Meia-luz. De 700 a 1023, em Claro. O LED acende somente na faixa Claro. O Monitor Serial mostra a leitura e a faixa na mesma linha.'],
+          ['Potenciômetro com três faixas', 'Com os limites padrão, de 0 a 299 é Escuro, de 300 a 699 é Meia-luz e de 700 a 1023 é Claro. Ao atingir um limite, a comparação com < fica falsa. Na bancada, mude os limites e veja qual ramo passa a executar.'],
           ['Operadores', 'Use < para comparar limites, == para testar igualdade e = para guardar um valor. No botão da bancada, digitalRead(botao) == LOW é o teste de pressionado.'],
         ],
         visual: codeExcerpt(experiments.condition.file, conditionSketch, '  if (leitura < limiteEscuro)', '  delay(200);', 'O ramo escolhido completa a mensagem do Monitor Serial e define a saída D8. Só a faixa Claro coloca D8 em HIGH.'),

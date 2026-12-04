@@ -2,10 +2,11 @@
 
 import { useId, useEffect, useEffectEvent, useState } from 'react';
 import Diagram from './diagram';
+import ConditionControls from './condition-controls';
 import PwmWave from './pwm-wave';
 import SketchCode from './sketch-code';
 import { defaultPins, pwmFromAdc, sketch } from './lessons';
-import { darkLimit, midLightLimit } from './teaching-sketches';
+import { defaultConditionLimits } from './teaching-sketches';
 
 const symbols = {
   circuit: '⌁', play: '▶', pause: 'Ⅱ',
@@ -18,6 +19,7 @@ function Icon({ type }) {
 export default function Experiment({ lesson, editOrder = false }) {
   const panelId = useId();
   const [adc, setAdc] = useState(640);
+  const [conditionLimits, setConditionLimits] = useState(defaultConditionLimits);
   const [milliseconds, setMilliseconds] = useState(500);
   const [reversed, setReversed] = useState(false);
   const [pinOrder, setPinOrder] = useState(defaultPins);
@@ -88,7 +90,9 @@ export default function Experiment({ lesson, editOrder = false }) {
   const duty = Math.round(pwm * 100 / 255);
   const selectedIndex = step % pins.length;
   const activePin = pins[selectedIndex];
-  const condition = adc < darkLimit ? 'Escuro' : adc < midLightLimit ? 'Meia-luz' : 'Claro';
+  const [darkLimit, midLightLimit] = conditionLimits;
+  const branch = adc < darkLimit ? 'if' : adc < midLightLimit ? 'else if' : 'else';
+  const condition = branch === 'if' ? 'Escuro' : branch === 'else if' ? 'Meia-luz' : 'Claro';
   const ledOn = (isBlink && step % 2 === 0) || (isButton && pressed !== inverted) || (isCondition && condition === 'Claro');
   let activeLine = `digitalWrite(led, ${ledOn ? 'HIGH' : 'LOW'})`;
   let liveLabel = activeLine;
@@ -127,10 +131,11 @@ export default function Experiment({ lesson, editOrder = false }) {
                 <div><dt>PWM D9</dt><dd>{pwm}<span> / 255</span></dd></div>
                 <div><dt>Tempo em HIGH</dt><dd>{duty}<span>%</span></dd></div>
               </> : isCondition && <>
-                <div><dt>Ramo selecionado</dt><dd>{condition === 'Escuro' ? 'if' : condition === 'Meia-luz' ? 'else if' : 'else'}</dd></div>
+                <div><dt>Ramo executado</dt><dd>{branch}</dd></div>
                 <div><dt>Saída D8</dt><dd>{ledOn ? 'HIGH' : 'LOW'}</dd></div>
               </>}
             </dl>
+            {isCondition && <ConditionControls limits={conditionLimits} onLimitsChange={setConditionLimits} adc={adc} onRead={setAdc} branch={branch} />}
             {isPwm && <PwmWave pwm={pwm} onAdcChange={setAdc} />}
           </>}
           {isBlink && <>
@@ -162,7 +167,7 @@ export default function Experiment({ lesson, editOrder = false }) {
           </div>}
         </div>
       </section>
-      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed, pinOrder })} activeLine={activeLine} liveLabel={liveLabel} />
+      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed, pinOrder, conditionLimits })} activeLine={activeLine} liveLabel={liveLabel} />
     </div>
     <section className="card practice" aria-labelledby={`${panelId}-practice-title`}>
       <div><h2 id={`${panelId}-practice-title`}>Teste em aula</h2><p>{lesson.challenge}</p></div>

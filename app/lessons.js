@@ -1,4 +1,4 @@
-import { analogSketch, conditionSketch } from './teaching-sketches';
+import { analogSketch, makeConditionSketch } from './teaching-sketches';
 
 export const lessons = [
   {
@@ -35,7 +35,7 @@ export const lessons = [
     file: 'condicoes.ino',
     everyday: 'Um indicador de iluminação suficiente acende quando a claridade chega ao nível desejado.',
     wiring: 'Ligue as extremidades do potenciômetro a 5 V e GND, e o terminal central a A0. Ligue D8 ao ânodo do LED por um resistor de 220 a 330 Ω e o cátodo ao GND.',
-    challenge: 'Teste as leituras 299, 300, 699 e 700. Preveja a faixa exibida no Monitor Serial e verifique em qual delas o LED acende.',
+    challenge: 'Preveja o ramo para cada fronteira e confira com os botões. Depois mude só um limite e repita os testes. Explique por que a leitura igual ao limite passa para o próximo ramo.',
   },
   {
     id: 'pwm', icon: 'knob', label: 'Potenciômetro e PWM', concept: 'Entrada analógica',
@@ -60,9 +60,9 @@ export const lessons = [
 export const defaultPins = [8, 9, 10];
 export const pwmFromAdc = (adc) => Math.trunc(adc * 255 / 1023);
 
-export function sketch(id, { milliseconds, inverted, reversed, pinOrder = defaultPins }) {
+export function sketch(id, { milliseconds, inverted, reversed, pinOrder = defaultPins, conditionLimits }) {
   if (id === 'analog') return analogSketch;
-  if (id === 'condition') return conditionSketch;
+  if (id === 'condition') return makeConditionSketch(conditionLimits);
   if (id === 'blink') return `const int led = 8;  // D8 controla o LED externo.
 const int tempoMs = ${milliseconds};  // Duração de cada estado em milissegundos.
 
