@@ -8,12 +8,13 @@ import Experiment from './experiment';
 import BreadboardBench from './breadboard-bench';
 import BoardComparison from './board-comparison';
 import TimingBench from './timing-bench';
+import ElectronicsBasics from './electronics-basics';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
 import { chapters, classMinutes, classTiming, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
 const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
 const guidedPracticeIndex = slides.findIndex(slide => slide.id === 'vetores-pratica-guiada');
 const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
@@ -278,6 +279,7 @@ export default function Presentation() {
             {panel.kind === 'practice' && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
             {panel.kind === 'breadboard' && <BreadboardBench />}
             {panel.kind === 'timing' && <TimingBench active={!leaving} />}
+            {panel.kind === 'electronics' && <ElectronicsBasics />}
             {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}
             {panel.kind === 'challenge' && <Challenge active={!leaving} />}

@@ -149,6 +149,33 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .proto-positive { border-left: 4px solid #cc465c; }
 .proto-ground { border-left: 4px solid #4268b2; }
 .proto-board button[aria-pressed="true"] { background: var(--accent-light); outline: 2px solid var(--accent); }
+.proto-board {
+  background: repeating-linear-gradient(0deg, #e9edf4 0 1px, transparent 1px 14px), #f8fafd;
+  box-shadow: inset 0 0 0 4px #e4eaf2, 0 4px 10px #182c4914;
+}
+.electronics-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; }
+.electronics-concepts dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0 14px 14px; }
+.electronics-concepts dl div { padding: 10px; background: #f1f5fc; border-radius: 8px; }
+.electronics-concepts dt { font-weight: 750; }
+.electronics-concepts dt b { display: inline-grid; width: 1.7rem; height: 1.7rem; place-items: center; margin-right: 3px; border-radius: 5px; background: var(--accent); color: white; }
+.electronics-concepts dd { margin: 7px 0 0; color: var(--muted); line-height: 1.45; }
+.electronics-practice > :not(.card-head) { margin-inline: 14px; }
+.electronics-practice p { color: var(--muted); line-height: 1.45; }
+.electronics-circuit { margin-block: 12px; padding: 10px 12px 14px; border-radius: 9px; background: radial-gradient(#8caed52e 1px, transparent 1px) 0 0 / 15px 15px, #132641; color: #e6f1ff; }
+.electronics-circuit figcaption { margin-bottom: 9px; font-size: .86rem; }
+.electronics-wiring { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.electronics-terminal { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 1px solid #9abbe1; border-radius: 5px; font-weight: 800; }
+.electronics-paths { display: grid; min-height: 112px; align-items: center; padding-inline: 6px; }
+.electronics-wiring[data-parallel="true"] .electronics-paths { border-inline: 2px solid #9abbe1; }
+.electronics-path { display: flex; position: relative; justify-content: center; gap: clamp(10px, 6vw, 60px); --wire: #8faac7; }
+.electronics-path[data-on="true"] { --wire: #83ede2; }
+.electronics-path::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 2px dashed var(--wire); }
+.electronics-path[data-on="true"]::before { border-top-style: solid; }
+.electronics-lamp { z-index: 0; width: min(115px, 43%); padding: 4px 6px; border: 1px solid var(--wire); border-radius: 6px; background: #18324f; text-align: center; }
+.electronics-lamp i { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border-radius: 50%; background: #9b8364; }
+.electronics-lamp[data-on="true"] i { background: #ffd78b; box-shadow: 0 0 10px #ffd78bbb; }
+.electronics-lamp small { display: block; }
+@media (max-width: 780px) { .electronics-layout { grid-template-columns: 1fr; } }
 .proto-fields { display: grid; gap: 4px 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 14px; }
 .proto-fields select { min-width: 0; padding: 5px; font: inherit; }
 .proto-led { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }

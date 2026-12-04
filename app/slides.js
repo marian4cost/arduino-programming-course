@@ -143,8 +143,11 @@ void loop() {  // A placa chama esta função em sequência.
   {
     id: 'electronics',
     title: 'Eletrônica básica',
-    summary: 'Teste as conexões da protoboard, o GND comum e o resistor em série.',
-    slides: [{ id: 'protoboard-pratica', kind: 'breadboard', title: 'Prática de eletrônica básica' }],
+    summary: 'Compare circuitos em série e em paralelo, explore a protoboard e teste o resistor em série com o LED.',
+    slides: [
+      { id: 'eletronica-fundamentos', kind: 'electronics', title: 'Eletrônica além do Arduino' },
+      { id: 'protoboard-pratica', kind: 'breadboard', title: 'Prática de eletrônica básica' },
+    ],
   },
   {
     id: 'blink',
@@ -373,7 +376,7 @@ void loop() {  // A placa chama esta função em sequência.
   },
 ];
 
-const chapterMinutes = { basics: 15, serial: 12, variables: 8, electronics: 10, blink: 15, analog: 35, button: 35, pwm: 35, loops: 12, timing: 12, arrays: 26 };
+const chapterMinutes = { basics: 12, serial: 11, variables: 8, electronics: 14, blink: 15, analog: 35, button: 35, pwm: 35, loops: 12, timing: 12, arrays: 26 };
 export const classTiming = { pause: 10, challenge: stageMinutes, review: 20 };
 export const classMinutes = [...Object.values(chapterMinutes), ...Object.values(classTiming)].reduce((total, minutes) => total + minutes, 0);
 
