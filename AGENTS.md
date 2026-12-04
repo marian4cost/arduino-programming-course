@@ -6,8 +6,7 @@
 - Defina para cada subagente objetivo, arquivos permitidos e retorno curto. Envie apenas o contexto necessário e evite trabalho duplicado. Subagentes não devem delegar.
 - Use GPT-6.2 Sol com esforço médio como ponto de partida quando disponível. Use esforço baixo para inventários e verificações simples, e aumente esforço ou orçamento em decisões complexas e diagnósticos difíceis.
 - Revise a distribuição e o consumo ao longo da tarefa. Reatribua ou interrompa trabalhos redundantes e não alegue métricas de consumo que a ferramenta não expõe.
-- Se a sessão não oferecer delegação, informe a limitação e continue com as ferramentas disponíveis, sem simular subagentes.
-- Prefira os subagentes nativos vinculados ao painel do chat. Uma execução independente do Codex pelo terminal não equivale a um subagente registrado nesse painel; informe explicitamente essa diferença e não a apresente como delegação nativa.
+- Use os subagentes nativos vinculados ao painel do chat para delegar trabalho independente.
 - Agrupe verificações independentes. Mantenha buscas, contexto e respostas enxutos e preserve as verificações necessárias.
 
 <!-- BEGIN:nextjs-agent-rules -->
