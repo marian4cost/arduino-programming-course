@@ -21,7 +21,7 @@ const course = [
   {
     id: 'basics',
     title: 'Como a placa percebe e reage',
-    summary: 'Comparação de placas (3 min), estrutura de um sketch, entradas, saídas e estados digitais.',
+    summary: 'Comparação de placas, estrutura de um sketch, entradas, saídas e estados digitais.',
     slides: [
       { id: 'comparacao-de-placas', kind: 'board-comparison', title: 'Microcontrolador ou microcomputador?' },
       {
@@ -311,7 +311,7 @@ void loop() {  // A placa chama esta função em sequência.
   {
     id: 'arrays',
     title: 'Vetores, sizeof e inversão',
-    summary: 'Índice e tamanho do vetor, percurso por pino e troca da ordem dos LEDs.',
+    summary: 'Índices, sequência de LEDs e média móvel para filtrar leituras de A0.',
     slides: [
       {
         id: 'arrays',

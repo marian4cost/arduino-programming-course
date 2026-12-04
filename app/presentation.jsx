@@ -13,7 +13,7 @@ import ElectronicsComponents from './electronics-components';
 import CalibrationBench from './calibration-bench';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
-import { chapters, classMinutes, classTiming, slides } from './slides';
+import { chapters, classMinutes, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
@@ -106,15 +106,15 @@ function Answer({ slide, selected }) {
 function Summary({ onSelect }) {
   return <article className="summary-slide">
     <h1>Sumário da aula</h1>
-    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, com {classTiming.pause} min de pausa após PWM e {classTiming.review} min para diagnóstico e revisão. A prática guiada faz parte do tempo de vetores.</p>
+    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, incluindo pausa após PWM, desafio final e revisão.</p>
     <ol className="summary-list">
       {chapters.map(chapter => <li key={chapter.id}>
         <button onClick={() => onSelect(slides.indexOf(chapter.slides[0]))}>
-          <strong>{chapter.title} · {chapter.minutes} min</strong><span>{chapter.summary}</span>
+          <strong>{chapter.title}</strong><span>{chapter.summary}</span>
         </button>
       </li>)}
       <li><button onClick={() => onSelect(challengeIndex)}>
-        <strong>Desafio final · {classTiming.challenge} min</strong><span>Teste um LED, leia as entradas no Monitor Serial e integre vetores e PWM.</span>
+        <strong>Desafio final</strong><span>Teste um LED, leia as entradas no Monitor Serial e integre vetores e PWM.</span>
       </button></li>
     </ol>
   </article>;
