@@ -95,18 +95,28 @@ export const questions = {
       ],
     } }),
   ],
-  pwm: [
+  analog: [
     question('Qual é a faixa de leituras de analogRead() no Uno clássico?', 1, [
-      ['0 a 255', 'Essa é a faixa de escrita que analogWrite recebe em D9. O Arduino só usa essa escala depois de converter a leitura de A0 com map.'],
+      ['0 a 255', 'Uma contagem de 0 a 255 representa 256 valores. O conversor do Uno R3 distingue 1.024 códigos.'],
       ['0 a 1023', 'analogRead mede uma tensão no pino A0 e a representa com um inteiro. O conversor tem 10 bits, o que dá 1024 valores numerados de 0 a 1023.'],
       ['0 a 5', 'Essa é a faixa aproximada de tensão em volts com a referência padrão do Uno. O valor devolvido pelo código é uma contagem digital.'],
-    ], { walkthrough: {
-      title: 'Da tensão em A0 ao brilho em D9',
+    ], { id: 'pwm-pergunta-1', walkthrough: {
+      title: 'Do potenciômetro ao Monitor Serial',
       steps: [
         'Os 10 bits da leitura permitem 2¹⁰ = 1024 valores. Com a referência padrão, GND corresponde a 0, 5 V a 1023 e cerca de 2,5 V a 512.',
-        'map(512, 0, 1023, 0, 255) calcula 512 × 255 ÷ 1023 e descarta a parte decimal. O resultado é 127.',
-        'Serial.println mostra a leitura original, 512. analogWrite recebe 127 e deixa D9 em HIGH por cerca de metade de cada período.',
+        'O terminal central do potenciômetro entrega uma tensão entre as tensões dos extremos. A0 recebe essa tensão e o ADC escolhe um código para representá-la.',
+        'Serial.println escreve esse código. Uma linha com 512 representa uma leitura próxima da metade da faixa, cerca de 2,5 V com referência de 5 V.',
       ],
+    } }),
+  ],
+  pwm: [
+    question('Ao mudar o PWM de D9, o que se vê na forma de onda?', 0, [
+      ['A largura do trecho em HIGH muda', 'D9 usa pulsos digitais. Um trecho em HIGH maior ocupa uma parcela maior do período.'],
+      ['O nível HIGH sobe acima de 5 V', 'O valor de PWM altera a duração do pulso. O nível HIGH permanece próximo de 5 V no Uno R3.'],
+      ['D9 mantém uma tensão intermediária constante', 'Para valores intermediários, o gráfico continua mostrando alternância entre HIGH e LOW.'],
+    ], { id: 'pwm-pergunta-onda', walkthrough: {
+      title: 'Leia um período do sinal',
+      steps: ['Compare o comprimento total de um ciclo em dois ajustes.', 'Dentro do mesmo intervalo, compare a duração do trecho em HIGH.', 'Nos extremos, 0 deixa D9 sempre em LOW e 255 deixa D9 sempre em HIGH.'],
     } }),
   ],
   loops: [

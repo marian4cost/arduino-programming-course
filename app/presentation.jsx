@@ -7,11 +7,12 @@ import ChallengeSolution from './challenge/solution-slide';
 import Experiment from './experiment';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
-import { chapters, slides } from './slides';
+import { chapters, classMinutes, classTiming, slides } from './slides';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { theory: 'Conceito', practice: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', question: 'Questão', answer: 'Resposta' };
 const challengeIndex = slides.findIndex(slide => slide.kind === 'challenge');
+const guidedPracticeIndex = slides.findIndex(slide => slide.id === 'vetores-pratica-guiada');
 const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
 
 function subscribeToHash(update) {
@@ -99,15 +100,15 @@ function Answer({ slide, selected }) {
 function Summary({ onSelect }) {
   return <article className="summary-slide">
     <h1>Sumário da aula</h1>
-    <p className="slide-lead">Siga a ordem da apresentação ou abra um tema para revisar.</p>
+    <p className="slide-lead">Roteiro de {classMinutes / 60} horas, com {classTiming.pause} min de pausa após PWM e {classTiming.review} min para diagnóstico e revisão. A prática guiada faz parte do tempo de vetores.</p>
     <ol className="summary-list">
       {chapters.map(chapter => <li key={chapter.id}>
         <button onClick={() => onSelect(slides.indexOf(chapter.slides[0]))}>
-          <strong>{chapter.title}</strong><span>{chapter.summary}</span>
+          <strong>{chapter.title} · {chapter.minutes} min</strong><span>{chapter.summary}</span>
         </button>
       </li>)}
       <li><button onClick={() => onSelect(challengeIndex)}>
-        <strong>Desafio final</strong><span>Monte e programe um painel de sinalização na bancada livre.</span>
+        <strong>Desafio final · {classTiming.challenge} min</strong><span>Monte e programe um painel de sinalização na bancada livre.</span>
       </button></li>
     </ol>
   </article>;
@@ -244,7 +245,7 @@ export default function Presentation() {
               <h2>{chapter.title}</h2>
               {chapter.slides.map(item => slideLink(item, slides.indexOf(item)))}
             </section>)}
-            {slides.slice(challengeIndex).map((item, offset) => slideLink(item, challengeIndex + offset))}
+            {slides.slice(guidedPracticeIndex).map((item, offset) => slideLink(item, guidedPracticeIndex + offset))}
           </nav>
         </details>
         <button className="presentation-mode" onClick={toggleFullscreen} aria-pressed={fullscreen}>⛶ <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span></button>
@@ -270,7 +271,7 @@ export default function Presentation() {
             {panel.kind === 'summary' && <Summary onSelect={goTo} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} />}
-            {panel.kind === 'practice' && <Experiment lesson={panel.lesson} />}
+            {panel.kind === 'practice' && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
             {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}
             {panel.kind === 'challenge' && <Challenge active={!leaving} />}

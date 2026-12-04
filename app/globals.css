@@ -96,6 +96,25 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .array-values div { display: flex; justify-content: space-between; gap: 4px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: #f8f9fd; }
 .array-values .selected { border-color: #756cea; background: var(--accent-light); }
 .array-values span, .period { font-size: .79rem; color: var(--muted); }
+.vector-edit { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; margin: 14px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.vector-edit legend { font-weight: 700; }
+.vector-edit label { display: grid; flex: 1 1 105px; gap: 4px; font-size: .84rem; }
+.vector-edit select { min-width: 0; padding: 6px; font: inherit; }
+.pwm-wave { margin: 14px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.pwm-wave figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: .9rem; }
+.pwm-wave figcaption span { color: var(--muted); }
+.wave-diagram { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: center; margin: 8px 0; font: .72rem/1.12 ui-monospace, monospace; }
+.wave-plot { display: flex; grid-area: 1 / 2 / 3 / 3; height: 49px; background: #f1efff; }
+.wave-cycle { display: flex; width: 50%; border-left: 1px dashed #a5a0c5; }
+.wave-cycle:last-child { border-right: 1px dashed #a5a0c5; }
+.wave-cycle i:first-child { width: var(--duty); border-top: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.wave-cycle i:last-child { flex: 1; border-bottom: 2px solid var(--accent); }
+.wave-cycle + .wave-cycle i:first-child { border-left: 2px solid var(--accent); }
+.wave-plot[data-level="low"] i:first-child { display: none; }
+.wave-plot[data-level="high"] .wave-cycle i { border-inline: 0; }
+.wave-plot[data-level="high"] i:last-child { display: none; }
+.wave-times { grid-column: 2; display: flex; justify-content: space-between; padding-top: 3px; }
+.pwm-wave button[aria-pressed="true"] { background: var(--accent-light); border-color: var(--accent); }
 .period { margin: 7px 0 0; }
 .code-card { display: flex; flex-direction: column; }
 .code-actions { display: flex; flex-wrap: wrap; gap: 5px; }

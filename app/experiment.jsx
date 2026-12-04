@@ -2,6 +2,7 @@
 
 import { useId, useEffect, useEffectEvent, useState } from 'react';
 import Diagram from './diagram';
+import PwmWave from './pwm-wave';
 import SketchCode from './sketch-code';
 import { defaultPins, pwmFromAdc, sketch } from './lessons';
 import { darkLimit, midLightLimit } from './teaching-sketches';
@@ -14,11 +15,12 @@ function Icon({ type }) {
   return <span className={`symbol symbol-${type}`} aria-hidden="true">{symbols[type]}</span>;
 }
 
-export default function Experiment({ lesson }) {
+export default function Experiment({ lesson, editOrder = false }) {
   const panelId = useId();
   const [adc, setAdc] = useState(640);
   const [milliseconds, setMilliseconds] = useState(500);
   const [reversed, setReversed] = useState(false);
+  const [pinOrder, setPinOrder] = useState(defaultPins);
   const [orderChanged, setOrderChanged] = useState(false);
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
@@ -30,8 +32,9 @@ export default function Experiment({ lesson }) {
   const isButton = id === 'button';
   const isPwm = id === 'pwm';
   const isCondition = id === 'condition';
-  const hasPotentiometer = isPwm || isCondition;
-  const pins = reversed ? [...defaultPins].reverse() : defaultPins;
+  const isAnalog = id === 'analog';
+  const hasPotentiometer = isPwm || isCondition || isAnalog;
+  const pins = reversed ? [...defaultPins].reverse() : pinOrder;
   const isArray = id === 'arrays';
   const timed = isBlink || isArray;
 
@@ -59,6 +62,15 @@ export default function Experiment({ lesson }) {
     if (running) setPeriod(pressed ? 150 : 400);
   }
 
+  function changePin(index, pin) {
+    const next = [...pins];
+    const previousIndex = next.indexOf(pin);
+    [next[index], next[previousIndex]] = [next[previousIndex], next[index]];
+    setPinOrder(next);
+    setOrderChanged(true);
+    setStep(0);
+  }
+
   function reset() {
     setRunning(false);
     setStep(0);
@@ -67,6 +79,7 @@ export default function Experiment({ lesson }) {
     setPressed(false);
     setInverted(false);
     setReversed(false);
+    setPinOrder(defaultPins);
     setOrderChanged(false);
     setPeriod(400);
   }
@@ -88,6 +101,9 @@ export default function Experiment({ lesson }) {
   } else if (isCondition) {
     activeLine = `Serial.println("${condition}")`;
     liveLabel = `A0 = ${adc} · ${condition}`;
+  } else if (isAnalog) {
+    activeLine = 'Serial.println(leitura)';
+    liveLabel = `A0 = ${adc}`;
   }
 
   return <>
@@ -104,17 +120,18 @@ export default function Experiment({ lesson }) {
             <div className="control-label"><label htmlFor={`${panelId}-pot`}>Potenciômetro</label><output htmlFor={`${panelId}-pot`}>{(adc / 1023 * 5).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} V</output></div>
             <input id={`${panelId}-pot`} type="range" min="0" max="1023" value={adc} onChange={event => setAdc(Number(event.target.value))} style={{ '--fill': `${adc / 1023 * 100}%` }} />
             <div className="range-labels"><span>0 V</span><span>5 V</span></div>
-            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isPwm ? adc : `A0: ${adc} | ${condition}`}</output></p>
+            <p className="bench-serial"><strong>Monitor Serial · última linha</strong> <output>{isCondition ? `A0: ${adc} | ${condition}` : adc}</output></p>
             <dl className="measurements">
               <div><dt>Leitura A0</dt><dd>{adc}<span> / 1023</span></dd></div>
               {isPwm ? <>
                 <div><dt>PWM D9</dt><dd>{pwm}<span> / 255</span></dd></div>
                 <div><dt>Tempo em HIGH</dt><dd>{duty}<span>%</span></dd></div>
-              </> : <>
+              </> : isCondition && <>
                 <div><dt>Ramo selecionado</dt><dd>{condition === 'Escuro' ? 'if' : condition === 'Meia-luz' ? 'else if' : 'else'}</dd></div>
                 <div><dt>Saída D8</dt><dd>{ledOn ? 'HIGH' : 'LOW'}</dd></div>
               </>}
             </dl>
+            {isPwm && <PwmWave pwm={pwm} onAdcChange={setAdc} />}
           </>}
           {isBlink && <>
             <div className="control-label"><label htmlFor={`${panelId}-interval`}>Intervalo do Blink</label><output htmlFor={`${panelId}-interval`}>{milliseconds} ms</output></div>
@@ -124,9 +141,19 @@ export default function Experiment({ lesson }) {
           {(isButton || isArray) && <div className="actions">
             <button className="primary" aria-pressed={pressed} onClick={changeButton}>{pressed ? 'Soltar botão D2' : 'Pressionar botão D2'}</button>
             {isButton && <button className="secondary" aria-pressed={inverted} onClick={() => setInverted(!inverted)}>{inverted ? 'Restaurar comparação' : 'Inverter comparação'}</button>}
-            {isArray && <button className="secondary" onClick={reverseOrder}>Inverter vetor</button>}
+            {isArray && !editOrder && <button className="secondary" onClick={reverseOrder}>Inverter vetor</button>}
           </div>}
           {isButton && <dl className="measurements" aria-live="polite"><div><dt>Entrada D2</dt><dd>{pressed ? 'LOW' : 'HIGH'}</dd></div><div><dt>LED externo</dt><dd>{ledOn ? 'Aceso' : 'Apagado'}</dd></div></dl>}
+          {editOrder && <fieldset className="vector-edit" disabled={running}>
+            <legend>Escolha a ordem dos LEDs</legend>
+            {pins.map((pin, index) => <label key={index}>Índice {index}
+              <select value={pin} onChange={event => changePin(index, Number(event.target.value))}>
+                <option value={8}>D8 · vermelho</option>
+                <option value={9}>D9 · amarelo</option>
+                <option value={10}>D10 · verde</option>
+              </select>
+            </label>)}
+          </fieldset>}
           {isArray && <><div className="array-values" aria-label="Vetor de pinos">{pins.map((pin, i) => <div className={i === selectedIndex ? 'selected' : ''} key={pin}><span>índice {i}</span><strong>D{pin}</strong></div>)}</div><p className="period">Passo atual de {period} ms</p>{orderChanged && <p className="period" role="status">Ordem atual: [{pins.join(', ')}]. O próximo ciclo começa no índice 0.</p>}</>}
           {timed && <div className="actions transport">
             <button className="primary" onClick={() => setRunning(!running)}><Icon type={running ? 'pause' : 'play'} />{running ? 'Pausar' : 'Executar'}</button>
@@ -135,7 +162,7 @@ export default function Experiment({ lesson }) {
           </div>}
         </div>
       </section>
-      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed })} activeLine={activeLine} liveLabel={liveLabel} />
+      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed, pinOrder })} activeLine={activeLine} liveLabel={liveLabel} />
     </div>
     <section className="card practice" aria-labelledby={`${panelId}-practice-title`}>
       <div><h2 id={`${panelId}-practice-title`}>Teste em aula</h2><p>{lesson.challenge}</p></div>

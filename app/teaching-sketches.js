@@ -62,6 +62,19 @@ void loop() {  // O Arduino chama esta função continuamente.
 }  // O corpo vazio deixa a saída do Monitor Serial como está.`;
 }
 
+export const analogSketch = `const int potenciometro = A0;  // O terminal central está ligado a A0.
+const int intervaloMs = 200;  // Tempo entre amostras do sensor.
+
+void setup() {  // A placa executa este bloco uma vez.
+  Serial.begin(9600);  // Abra o Monitor Serial na mesma velocidade.
+}  // A comunicação está pronta.
+
+void loop() {  // A placa repete este bloco.
+  int leitura = analogRead(potenciometro);  // Converte a tensão em um inteiro de 0 a 1023.
+  Serial.println(leitura);  // Mostra o código do ADC em uma nova linha.
+  delay(intervaloMs);  // Aguarda antes de colher a próxima amostra.
+}  // A próxima volta lê novamente o potenciômetro.`;
+
 export const darkLimit = 300;
 export const midLightLimit = 700;
 

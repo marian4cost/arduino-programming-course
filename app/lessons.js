@@ -1,6 +1,15 @@
-import { conditionSketch } from './teaching-sketches';
+import { analogSketch, conditionSketch } from './teaching-sketches';
 
 export const lessons = [
+  {
+    id: 'analog',
+    title: 'Potenciômetro no Monitor Serial',
+    description: 'Gire o potenciômetro e compare a tensão estimada com o número que analogRead envia ao Monitor Serial.',
+    file: 'leitura_analogica.ino',
+    everyday: 'Um controle giratório informa a posição ao aparelho. Aqui o Uno detecta essa posição pela tensão no terminal central.',
+    wiring: 'Ligue os extremos a GND e 5 V. Ligue o terminal central a A0 e abra o Monitor Serial a 9600 baud.',
+    challenge: 'Antes de girar, anote a leitura esperada no mínimo, no meio e no máximo. Compare as previsões com o Monitor Serial.',
+  },
   {
     id: 'blink', icon: 'led', label: 'Primeiro LED', concept: 'Saída digital',
     title: 'Primeiro LED',
@@ -35,7 +44,7 @@ export const lessons = [
     file: 'potenciometro_pwm.ino',
     everyday: 'O controle giratório de um abajur com dimmer ajusta o brilho conforme sua posição.',
     wiring: 'Ligue as extremidades do potenciômetro a 5 V e GND e o terminal central ao A0. Ligue D9 ao ânodo do LED por um resistor de 220 a 330 Ω e o cátodo ao GND.',
-    challenge: 'Teste o mínimo, o meio e o máximo do potenciômetro. Compare a leitura de A0 com o valor enviado ao PWM de D9.',
+    challenge: 'Preveja qual pulso fica mais tempo em HIGH, 64 ou 192. Use os botões para conferir. Depois gire o potenciômetro e compare A0, PWM e brilho.',
   },
   {
     id: 'arrays', icon: 'layers', label: 'Sequência com vetores', concept: 'Vetores e repetição',
@@ -51,7 +60,8 @@ export const lessons = [
 export const defaultPins = [8, 9, 10];
 export const pwmFromAdc = (adc) => Math.trunc(adc * 255 / 1023);
 
-export function sketch(id, { milliseconds, inverted, reversed }) {
+export function sketch(id, { milliseconds, inverted, reversed, pinOrder = defaultPins }) {
+  if (id === 'analog') return analogSketch;
   if (id === 'condition') return conditionSketch;
   if (id === 'blink') return `const int led = 8;  // D8 controla o LED externo.
 const int tempoMs = ${milliseconds};  // Duração de cada estado em milissegundos.
@@ -102,10 +112,11 @@ void loop() {  // Repete a leitura e o ajuste de brilho.
   delay(intervaloMs);  // Espera antes de ler o potenciômetro outra vez.
 }  // Reinicia a leitura na próxima chamada de loop().`;
 
+  const pinNames = { 8: 'ledVermelho', 9: 'ledAmarelo', 10: 'ledVerde' };
   return `const int ledVermelho = 8;  // D8 controla o LED vermelho.
 const int ledAmarelo = 9;  // D9 controla o LED amarelo.
 const int ledVerde = 10;  // D10 controla o LED verde.
-int leds[] = {ledVermelho, ledAmarelo, ledVerde};  // Guarda os pinos na ordem inicial.
+int leds[] = {${pinOrder.map(pin => pinNames[pin]).join(', ')}};  // Guarda os pinos na ordem inicial.
 const bool inverterOrdem = ${reversed};  // Se true, inverte a ordem em setup().
 const size_t quantidade = sizeof(leds) / sizeof(leds[0]);  // Bytes do vetor ÷ bytes de um item.
 const int botao = 2;  // D2 recebe o botão que muda o ritmo.

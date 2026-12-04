@@ -9,11 +9,17 @@ const potTerminals = [
 ];
 const [potGround, potWiper, potPower] = potTerminals.map(terminal => terminal.position);
 
+const analogTraces = [
+  [[270, 141], [316, 141], [316, potWiper[1]], potWiper],
+  [[270, 185], [292, 185], [292, potPower[1]], potPower],
+  [[270, 203], [280, 203], [280, potGround[1]], potGround],
+];
+const analogPins = [[141, 'A0'], [185, '5 V'], [203, 'GND']];
+const analogColors = ['#a5a1ff', '#f9828c', '#66879b'];
 const traces = {
+  analog: analogTraces,
   pwm: [
-    [[270, 141], [316, 141], [316, potWiper[1]], potWiper],
-    [[270, 185], [292, 185], [292, potPower[1]], potPower],
-    [[270, 203], [280, 203], [280, potGround[1]], potGround],
+    ...analogTraces,
     [[270, 109], [336, 109], [336, 79], [383, 79]],
     [[433, 79], [535, 79], [535, 304], [280, 304], [280, potGround[1]]],
   ],
@@ -39,13 +45,15 @@ const traces = {
   ],
 };
 const traceColors = {
-  pwm: ['#a5a1ff', '#f9828c', '#66879b', '#4ed6f0', '#66879b'],
+  analog: analogColors,
+  pwm: [...analogColors, '#4ed6f0', '#66879b'],
   button: ['#f9a995', '#66879b', '#a5a1ff', '#66879b'],
   arrays: ['#f78d9b', '#eeb65e', '#63dfae', '#66879b', '#66879b', '#66879b', '#a5a1ff', '#66879b'],
   blink: ['#f9a995', '#66879b'],
 };
 const pinPositions = {
-  pwm: [[109, 'D9'], [141, 'A0'], [185, '5 V'], [203, 'GND']],
+  analog: analogPins,
+  pwm: [[109, 'D9'], ...analogPins],
   button: [[102, 'D8'], [141, 'D2'], [203, 'GND']],
   arrays: [[85, 'D8'], [109, 'D9'], [132, 'D10'], [163, 'D2'], [203, 'GND']],
   blink: [[102, 'D8'], [203, 'GND']],
@@ -128,11 +136,12 @@ function Potentiometer({ adc, onAdcChange }) {
 }
 
 export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running, onAdcChange }) {
-  const hasPotentiometer = lesson === 'pwm' || lesson === 'condition';
+  const hasPotentiometer = lesson === 'pwm' || lesson === 'condition' || lesson === 'analog';
   const pins = lesson === 'condition'
     ? [[109, 'D8'], ...pinPositions.pwm.slice(1)]
     : pinPositions[lesson];
-  const state = lesson === 'pwm' ? `LED amarelo em D9 com PWM ${pwm} de 255`
+  const state = lesson === 'analog' ? `Potenciômetro conectado a A0, leitura ${adc} de 1023`
+    : lesson === 'pwm' ? `LED amarelo em D9 com PWM ${pwm} de 255`
     : lesson === 'arrays' ? (running ? `LED ativo no pino D${activePin}` : `LED do passo no pino D${activePin}`)
     : `LED externo em D8 ${ledOn ? 'aceso' : 'apagado'}`;
   return <figure className="diagram" aria-label={state}>
@@ -145,9 +154,8 @@ export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, r
       </div>
       {pins.map(([y, label]) => <span key={label} className="pin" style={{ '--y': y }} aria-hidden="true">{label}</span>)}
       {hasPotentiometer && <>
-        {lesson === 'pwm'
-          ? <Led x={383} y={79} color="#ffd575" level={pwm / 255} label="LED AMARELO" />
-          : <Led x={383} y={79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}
+        {lesson === 'pwm' && <Led x={383} y={79} color="#ffd575" level={pwm / 255} label="LED AMARELO" />}
+        {lesson === 'condition' && <Led x={383} y={79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}
         <Potentiometer adc={adc} onAdcChange={onAdcChange} />
       </>}
       {(lesson === 'blink' || lesson === 'button') && <Led x={383} y={lesson === 'blink' ? 127 : 79} color="#ff9b75" level={Number(ledOn)} label="LED EXTERNO" />}

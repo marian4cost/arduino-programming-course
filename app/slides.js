@@ -159,6 +159,26 @@ void loop() {  // A placa chama esta função em sequência.
     ],
   },
   {
+    id: 'analog',
+    title: 'Leitura analógica',
+    summary: 'Potenciômetro, tensão aproximada e leitura de A0 no Monitor Serial.',
+    slides: [
+      {
+        id: 'leitura-analogica',
+        title: 'Da tensão ao número do Arduino',
+        lead: 'O potenciômetro varia a tensão em A0. O conversor analógico-digital (ADC) do Uno R3 representa essa tensão com um número inteiro.',
+        details: [
+          ['As três ligações', 'Os extremos vão a 5 V e GND. O terminal central, chamado cursor, vai a A0 e varia a tensão conforme a posição.'],
+          ['O que chega no Monitor Serial', 'Com a referência padrão do Uno R3, analogRead usa 10 bits. São 1.024 códigos, de 0 a 1023. A tensão mostrada na bancada é estimada com uma referência de 5 V.'],
+        ],
+        visual: { lesson: 'analog', adc: 512, title: 'Potenciômetro ligado a A0', caption: 'O terminal central vai a A0. A alimentação e o GND vão às extremidades.' },
+        table: { caption: 'Previsão para três posições', headers: ['Posição', 'Tensão aproximada', 'Leitura de A0'], rows: [['Mínimo', '0 V', '0'], ['Meio', '2,5 V', '≈ 512'], ['Máximo', '5 V', '1023']] },
+        everyday: 'Um botão giratório informa a posição de um ajuste, como a do volume de um rádio.',
+      },
+      { id: 'leitura-analogica-pratica', kind: 'practice', title: 'Potenciômetro no Monitor Serial', lesson: experiments.analog },
+    ],
+  },
+  {
     id: 'button',
     title: 'Botão e condições',
     summary: 'Por que usar INPUT_PULLUP e como if, else if e else escolhem o que executar.',
@@ -206,10 +226,10 @@ void loop() {  // A placa chama esta função em sequência.
     slides: [
       {
         id: 'pwm',
-        title: 'Leitura analógica e PWM',
-        lead: 'O potenciômetro divide a tensão entre GND e 5 V. No Uno clássico, analogRead representa essa tensão com um inteiro de 0 a 1023.',
+        title: 'Da leitura de A0 ao PWM em D9',
+        lead: 'A leitura de A0 indica a posição do potenciômetro. Para ajustar o brilho do LED, converta a leitura para a faixa aceita pela saída PWM.',
         details: [
-          ['Entrada em A0', 'Com a referência padrão do Uno, a faixa de aproximadamente 0 a 5 V é representada por 1024 níveis. A leitura começa em 0 e vai até 1023. Com cerca de 2,5 V, espere uma leitura próxima de 512.'],
+          ['Duas escalas', 'A0 entrega uma leitura de 0 a 1023. analogWrite() recebe no D9 um valor de 0 a 255 que define a proporção do período em HIGH.'],
           ['Conversão para a saída D9', 'map(leitura, 0, 1023, 0, 255) muda a escala de entrada para a faixa de PWM. Se a leitura for 512, o cálculo inteiro do exemplo resulta em 127. O Monitor Serial exibe a leitura original, enquanto o LED recebe o valor convertido.'],
         ],
         visual: {
@@ -339,10 +359,15 @@ void loop() {  // A placa chama esta função em sequência.
   },
 ];
 
+const chapterMinutes = { basics: 25, serial: 12, variables: 8, blink: 15, analog: 35, button: 35, pwm: 40, loops: 15, arrays: 30 };
+export const classTiming = { pause: 10, challenge: 55, review: 20 };
+export const classMinutes = [...Object.values(chapterMinutes), ...Object.values(classTiming)].reduce((total, minutes) => total + minutes, 0);
+
 export const chapters = course.map(chapter => ({
   id: chapter.id,
   title: chapter.title,
   summary: chapter.summary,
+  minutes: chapterMinutes[chapter.id],
   slides: [
     ...chapter.slides.map(slide => ({ kind: 'theory', ...slide, topic: chapter.title })),
     ...questions[chapter.id].flatMap((question, index) => {
@@ -359,6 +384,20 @@ export const slides = [
   { id: 'inicio', kind: 'cover', title: 'Programação para Arduino' },
   { id: 'sumario', kind: 'summary', title: 'Sumário da aula' },
   ...chapters.flatMap(chapter => chapter.slides),
+  {
+    id: 'vetores-pratica-guiada',
+    kind: 'practice',
+    title: 'Prática de vetores · escolha a ordem',
+    topic: 'Vetores, sizeof e inversão',
+    editOrder: true,
+    lesson: {
+      ...experiments.arrays,
+      title: 'Prática de vetores · escolha a ordem',
+      file: 'vetor_ordem.ino',
+      description: 'Escolha um pino por índice. Se ele já estiver em outra posição, os dois trocam de lugar.',
+      challenge: 'Monte uma sequência que comece pelo D10 e termine pelo D9. Anote a previsão, use Próximo passo e acompanhe o índice, o pino e o LED. Compare com o vetor no código.',
+    },
+  },
   { id: 'desafio-final', kind: 'challenge', title: 'Desafio final' },
   { id: 'desafio-final-solucao', kind: 'challenge-solution', title: 'Solução do desafio final' },
   { id: 'materiais', kind: 'materials', title: 'Materiais da aula' },
