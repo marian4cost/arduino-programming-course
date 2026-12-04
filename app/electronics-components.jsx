@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const groups = [
   {
     title: 'Montagem e alimentação',
@@ -34,21 +36,27 @@ const groups = [
 ];
 
 export default function ElectronicsComponents() {
+  const [selected, setSelected] = useState(0);
+  const group = groups[selected];
   return <article className="components-lesson">
     <div className="page-title">
       <h1>Componentes dos primeiros projetos</h1>
       <p>Use a função de cada peça para decidir onde ela entra na montagem.</p>
     </div>
-    <div className="components-grid">
-      {groups.map(({ title, examples }) => <section className="card" key={title}>
-        <div className="card-head"><h2>{title}</h2></div>
-        <dl>
-          {examples.map(([name, use]) => <div key={name}><dt>{name}</dt><dd>{use}</dd></div>)}
-        </dl>
-      </section>)}
+    <div className="component-categories" role="group" aria-label="Função dos componentes">
+      {groups.map((item, index) => <button key={item.title} className={index === selected ? 'primary' : 'secondary'} aria-pressed={index === selected} onClick={() => setSelected(index)}>{item.title}</button>)}
     </div>
-    <aside className="everyday"><strong>Na próxima prática</strong>
-      <p>Identifique o resistor, o LED e os jumpers. Depois siga o caminho da corrente na protoboard.</p>
+    <section className="component-selection" aria-live="polite">
+      <h2>{group.title}</h2>
+      <div className="component-focus-grid">
+        {group.examples.map(([name, use], index) => <article className="card component-focus-card" key={name}>
+          <span className="component-symbol" aria-hidden="true">{['◫', 'Ω', '↯', '●'][selected]}<small>{index + 1}</small></span>
+          <h3>{name}</h3><p>{use}</p>
+        </article>)}
+      </div>
+    </section>
+    <aside className="everyday"><strong>Antes de escolher a peça</strong>
+      <p>Associe a função ao projeto: o que recebe informação, o que sinaliza e qual peça limita ou controla a corrente? Confira os limites elétricos de cada componente.</p>
     </aside>
   </article>;
 }

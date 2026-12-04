@@ -11,21 +11,12 @@ export default function ElectronicsBasics() {
   const [parallel, setParallel] = useState(false);
   const [open, setOpen] = useState(false);
 
-  return <article className="electronics-lesson">
+  return <article className="electronics-lesson electronics-series-page">
     <div className="page-title">
-      <h1>Eletrônica além do Arduino</h1>
+      <h1>Explore série e paralelo</h1>
       <p>Pilhas, lanternas e luminárias também precisam de uma fonte, uma carga e um caminho fechado para a corrente.</p>
     </div>
     <div className="electronics-layout">
-      <section className="card electronics-concepts">
-        <div className="card-head"><h2>O que medir em um circuito</h2></div>
-        <dl>
-          <div><dt><b>V</b> Tensão</dt><dd>Diferença de potencial entre dois pontos. A pilha mantém uma diferença entre seus terminais.</dd></div>
-          <div><dt><b>A</b> Corrente</dt><dd>Fluxo de carga elétrica. Num caminho interrompido, a corrente para naquele ramo.</dd></div>
-          <div><dt><b>Ω</b> Resistência</dt><dd>Para a mesma tensão aplicada a um resistor, aumentar a resistência reduz a corrente. É a relação <code>I = V ÷ R</code>.</dd></div>
-          <div><dt><b>W</b> Potência</dt><dd>Energia transferida por segundo. Multiplique a tensão na carga pela corrente que passa por ela.</dd></div>
-        </dl>
-      </section>
       <section className="card electronics-practice">
         <div className="card-head"><h2>Duas lâmpadas, dois jeitos de ligar</h2></div>
         <div className="actions" role="group" aria-label="Ligação das lâmpadas">
@@ -51,8 +42,8 @@ export default function ElectronicsBasics() {
           : open ? 'As duas ficaram sem corrente. Interromper o único caminho afeta todas as cargas em série.' : 'As duas lâmpadas compartilham um único caminho. A mesma corrente atravessa ambas.'}</p>
       </section>
     </div>
-    <aside className="everyday"><strong>Da lanterna à protoboard</strong>
-      <p>Antes de abrir L1, preveja o que vai acontecer com L2 em cada ligação. Na prática seguinte, siga o caminho em série da fonte até o resistor, o LED e o retorno. Um curto liga os terminais por um caminho de resistência muito baixa e pode puxar corrente excessiva.</p>
+    <aside className="everyday"><strong>Uma previsão antes do clique</strong>
+      <p>Antes de abrir L1, preveja o que vai acontecer com L2. Num caminho único as duas dependem do mesmo ramo; em paralelo cada uma tem seu caminho. O desenho é qualitativo: ele compara a continuidade, sem calcular o brilho das lâmpadas.</p>
     </aside>
   </article>;
 }
