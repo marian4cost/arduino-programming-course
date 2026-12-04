@@ -1,13 +1,31 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { circuitProblem, parts, starter, terminalLabel } from './circuit';
+import { circuitProblem, parts, stageParts, starter, terminalLabel } from './circuit';
+import { stages, stageMinutes } from './stages';
 import { startSketch } from './sketch';
 import CircuitBoard from './circuit-board';
 
 const emptyBoard = { uno: parts.uno.position };
-const initial = { source: starter, placed: emptyBoard, wires: [] };
-const storageKey = 'arduino-lab-desafio-v1';
+const initialSources = Object.fromEntries(stages.map(stage => [stage.id, stage.source]));
+const initial = { sources: initialSources, placed: emptyBoard, wires: [], stageId: stages[0].id };
+const storageKey = 'arduino-lab-desafio-v2';
+
+function readDraft() {
+  const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  if (saved?.placed?.uno && Array.isArray(saved.wires) && Object.hasOwn(initialSources, saved.stageId)) {
+    const sources = Object.fromEntries(stages.map(({ id, source }) => [
+      id, typeof saved.sources?.[id] === 'string' ? saved.sources[id] : source,
+    ]));
+    return { ...saved, sources };
+  }
+  const legacy = JSON.parse(sessionStorage.getItem('arduino-lab-desafio-v1'));
+  if (legacy?.placed?.uno && Array.isArray(legacy.wires) && typeof legacy.source === 'string' &&
+    (legacy.wires.length || Object.keys(legacy.placed).length > 1 || legacy.source !== starter)) {
+    return { ...initial, placed: legacy.placed, wires: legacy.wires, stageId: 'integration', sources: { ...initialSources, integration: legacy.source } };
+  }
+  return initial;
+}
 
 export default function Challenge({ active }) {
   const uid = useId();
@@ -25,12 +43,17 @@ export default function Challenge({ active }) {
   const area = useRef(null);
   const timeout = useRef(null);
   const inputs = useRef({ adc, pressed });
-  const { placed, wires, source } = draft;
+  const { placed, wires, sources, stageId } = draft;
+  const stageIndex = stages.findIndex(stage => stage.id === stageId);
+  const stage = stages[stageIndex];
+  const nextStage = stages[stageIndex + 1];
+  const source = sources[stageId];
+  const showsInputs = stageId !== 'led';
+  const integrates = stageId === 'integration';
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(storageKey));
-      if (saved && typeof saved.source === 'string' && saved.placed?.uno && Array.isArray(saved.wires)) setDraft(saved);
+      setDraft(readDraft());
     } catch {
       // The challenge remains usable when storage is disabled.
     }
@@ -62,6 +85,14 @@ export default function Challenge({ active }) {
   function place(part, position = parts[part].position) {
     edit({ placed: { ...placed, [part]: position } });
   }
+  function selectStage(nextId) {
+    if (nextId === stageId) return;
+    edit({ stageId: nextId });
+    setSelected(null);
+    setTab('circuit');
+    setSerial('');
+    setBaud(null);
+  }
   function dragPart(event, part) {
     event.dataTransfer.setData('application/arduino-part', part);
     event.dataTransfer.effectAllowed = 'move';
@@ -69,7 +100,7 @@ export default function Challenge({ active }) {
   function dropPart(event) {
     event.preventDefault();
     const part = event.dataTransfer.getData('application/arduino-part');
-    if (!Object.hasOwn(parts, part)) return;
+    if (!Object.hasOwn(parts, part) || (!placed[part] && !stageParts[stageId].includes(part))) return;
     const box = area.current.getBoundingClientRect();
     const left = (event.clientX - box.left) / box.width * 100 - 9;
     const top = (event.clientY - box.top) / box.height * 100 - 6;
@@ -87,8 +118,8 @@ export default function Challenge({ active }) {
     setSelected(null);
   }
   function check() {
-    const error = circuitProblem(placed, wires);
-    setFeedback({ text: error || 'Montagem conferida. Execute o sketch para testar o comportamento.', ok: !error });
+    const error = circuitProblem(placed, wires, stageId);
+    setFeedback({ text: error || 'Montagem desta etapa conferida. Execute o sketch para testar o comportamento.', ok: !error });
     return !error;
   }
   function simulate() {
@@ -105,7 +136,7 @@ export default function Challenge({ active }) {
         print: text => setSerial(current => (current + text).slice(-2500)),
       });
       setRunning(true);
-      setFeedback({ text: 'Simulação em execução. Teste com o botão e o potenciômetro.', ok: true });
+      setFeedback({ text: showsInputs ? 'Simulação em execução. Teste o botão e o potenciômetro.' : 'Simulação em execução. Observe o LED amarelo.', ok: true });
       function run() {
         try { timeout.current = window.setTimeout(run, tick()); }
         catch (error) {
@@ -122,7 +153,7 @@ export default function Challenge({ active }) {
     const url = URL.createObjectURL(new Blob([source], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'desafio_arduino.ino';
+    link.download = stage.file;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -130,17 +161,19 @@ export default function Challenge({ active }) {
   return <article className="challenge">
     <div className="page-title">
       <h1>Desafio final: painel de sinalização</h1>
-      <p>Monte e programe um painel com dois LEDs externos, um botão e um potenciômetro.</p>
+      <p>Monte e teste o painel em três etapas ({stageMinutes} min). A montagem é compartilhada e cada etapa tem seu próprio sketch.</p>
     </div>
-    <details className="challenge-rules" open>
-      <summary>Enunciado e critérios</summary>
+    <div className="actions challenge-stage-list" role="group" aria-label="Etapas do desafio final">
+      {stages.map((item, index) => <button key={item.id} className={item.id === stageId ? 'primary' : 'secondary'}
+        aria-pressed={item.id === stageId} onClick={() => selectStage(item.id)}>{index + 1}. {item.title} · {item.minutes} min</button>)}
+    </div>
+    <section className="challenge-rules" aria-labelledby={uid + '-stage'}>
+      <h2 id={uid + '-stage'}>{stage.title}</h2>
       <ol>
-        <li>Ligue o LED amarelo ao <strong>D9</strong> e o verde ao <strong>D10</strong>. Coloque um resistor em série em cada LED. Use o <strong>D2</strong> com <code>INPUT_PULLUP</code> no botão e o <strong>A0</strong> no terminal central do potenciômetro.</li>
-        <li>Com o botão solto, mantenha os LEDs apagados. Ao pressionar, percorra um vetor com os dois pinos, acenda um LED por vez e use a leitura do potenciômetro para ajustar o brilho de 0 a 255.</li>
-        <li>Mostre a leitura e o pino ativo no Monitor Serial a <strong>9600 baud</strong>. Teste os extremos do potenciômetro e solte o botão para verificar a saída.</li>
+        {stage.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}
       </ol>
-      <p><strong>No dia a dia:</strong> um painel de teste pode indicar a ordem das saídas e permitir ajustar a intensidade de cada sinal.</p>
-    </details>
+      {nextStage && <button className="secondary" onClick={() => selectStage(nextStage.id)}>Próxima etapa</button>}
+    </section>
     <div className="challenge-toolbar">
       <div className="actions" role="group" aria-label="Área de trabalho">
         <button className={tab === 'circuit' ? 'primary' : 'secondary'} aria-pressed={tab === 'circuit'} onClick={() => setTab('circuit')}>Circuito</button>
@@ -159,8 +192,8 @@ export default function Challenge({ active }) {
     {tab === 'circuit' ? <section aria-label="Montagem do circuito">
       <p className="challenge-help">Arraste as peças para a bancada ou clique para adicioná-las. Para passar um fio, clique nos dois terminais. Arraste pelo nome para mover uma peça já montada.</p>
       <div className="challenge-parts">
-        {Object.entries(parts).filter(([id]) => !placed[id]).map(([id, part]) =>
-          <button key={id} className="secondary" draggable onDragStart={event => dragPart(event, id)} onClick={() => place(id)}>{part.name}</button>
+        {stageParts[stageId].filter(id => !placed[id]).map(id =>
+          <button key={id} className="secondary" draggable onDragStart={event => dragPart(event, id)} onClick={() => place(id)}>{parts[id].name}</button>
         )}
         <button className="text-button" onClick={() => { setSelected(null); edit({ placed: emptyBoard, wires: [] }); }}>Limpar montagem</button>
       </div>
@@ -173,27 +206,32 @@ export default function Challenge({ active }) {
       </details>}
     </section> : <section className="challenge-code" aria-label="Editor do sketch">
       <div className="challenge-toolbar"><label htmlFor={uid + '-code'}><strong>Sketch Arduino</strong></label><button className="secondary" onClick={download}>Baixar .ino</button></div>
-      <textarea id={uid + '-code'} value={source} onChange={event => edit({ source: event.target.value })} spellCheck={false} maxLength={16000} rows={17} />
+      <textarea id={uid + '-code'} value={source} onChange={event => edit({ sources: { ...sources, [stageId]: event.target.value } })} spellCheck={false} maxLength={16000} rows={17} />
       <p className="challenge-help">O simulador executa o subconjunto usado em aula, com variáveis, vetores, <code>sizeof</code>, comparações, <code>if</code>, <code>for</code>, <code>while</code>, leituras, PWM e Serial. Para bibliotecas ou outros recursos do Arduino, use o arquivo <code>.ino</code> na IDE.</p>
     </section>}
     <div className="challenge-test">
       <section className="card controls" aria-label="Entradas e saídas do desafio">
-        <div className="control-label"><label htmlFor={uid + '-pot'}>Potenciômetro A0</label><output>{adc}</output></div>
-        <input id={uid + '-pot'} type="range" min="0" max="1023" value={adc} style={{ '--fill': adc / 1023 * 100 + '%' }} onChange={event => {
-          const next = Number(event.target.value);
-          inputs.current = { ...inputs.current, adc: next };
-          setAdc(next);
-        }} />
-        <div className="actions"><button className="secondary" aria-pressed={pressed} onClick={() => {
-          inputs.current = { ...inputs.current, pressed: !pressed };
-          setPressed(!pressed);
-        }}>{pressed ? 'Soltar botão D2' : 'Pressionar botão D2'}</button></div>
-        <dl className="measurements"><div><dt>LED amarelo · D9</dt><dd>{outputs[9] ?? 0}<span> / 255</span></dd></div><div><dt>LED verde · D10</dt><dd>{outputs[10] ?? 0}<span> / 255</span></dd></div></dl>
+        {showsInputs && <>
+          <div className="control-label"><label htmlFor={uid + '-pot'}>Potenciômetro A0</label><output>{adc}</output></div>
+          <input id={uid + '-pot'} type="range" min="0" max="1023" value={adc} style={{ '--fill': adc / 1023 * 100 + '%' }} onChange={event => {
+            const next = Number(event.target.value);
+            inputs.current = { ...inputs.current, adc: next };
+            setAdc(next);
+          }} />
+          <div className="actions"><button className="secondary" aria-pressed={pressed} onClick={() => {
+            inputs.current = { ...inputs.current, pressed: !pressed };
+            setPressed(!pressed);
+          }}>{pressed ? 'Soltar botão D2' : 'Pressionar botão D2'}</button></div>
+        </>}
+        {(integrates || !showsInputs) && <dl className="measurements">
+          <div><dt>LED amarelo · D9</dt><dd>{integrates ? <>{outputs[9] ?? 0}<span> / 255</span></> : outputs[9] ? 'Aceso' : 'Apagado'}</dd></div>
+          {integrates && <div><dt>LED verde · D10</dt><dd>{outputs[10] ?? 0}<span> / 255</span></dd></div>}
+        </dl>}
       </section>
-      <section className="card controls" aria-label="Monitor Serial do desafio">
+      {showsInputs && <section className="card controls" aria-label="Monitor Serial do desafio">
         <div className="control-label"><strong>Monitor Serial</strong><span>{baud === null ? 'Aguardando' : baud + ' baud'}</span></div>
         <pre className="challenge-serial" tabIndex="0" aria-label="Saída do Monitor Serial">{serial || 'Sem mensagens'}</pre>
-      </section>
+      </section>}
     </div>
   </article>;
 }
