@@ -299,6 +299,12 @@ void loop() {  // A placa chama esta função em sequência.
     ],
   },
   {
+    id: 'timing',
+    title: 'Temporização e debounce',
+    summary: 'Piscar um LED e ler um botão no mesmo loop sem usar delay().',
+    slides: [{ id: 'millis-debounce', kind: 'timing', title: 'LED e botão com millis() e debounce' }],
+  },
+  {
     id: 'arrays',
     title: 'Vetores, sizeof e inversão',
     summary: 'Índice e tamanho do vetor, percurso por pino e troca da ordem dos LEDs.',
@@ -367,7 +373,7 @@ void loop() {  // A placa chama esta função em sequência.
   },
 ];
 
-const chapterMinutes = { basics: 15, serial: 12, variables: 8, electronics: 10, blink: 15, analog: 35, button: 35, pwm: 40, loops: 15, arrays: 30 };
+const chapterMinutes = { basics: 15, serial: 12, variables: 8, electronics: 10, blink: 15, analog: 35, button: 35, pwm: 35, loops: 12, timing: 12, arrays: 26 };
 export const classTiming = { pause: 10, challenge: stageMinutes, review: 20 };
 export const classMinutes = [...Object.values(chapterMinutes), ...Object.values(classTiming)].reduce((total, minutes) => total + minutes, 0);
 
