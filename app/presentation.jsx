@@ -13,6 +13,7 @@ import ElectronicsComponents from './electronics-components';
 import CalibrationBench from './calibration-bench';
 import { ElectronicsDepth, LogicLab } from './module-labs';
 import ElectronicsProject from './electronics-project';
+import ElectronicsArduinoBench from './electronics-arduino-bench';
 import MultimeterBench from './multimeter-bench';
 import { ResistorBench, CapacitorBench } from './passive-components-bench';
 import SerialBench from './serial-bench';
@@ -20,7 +21,7 @@ import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -267,7 +268,7 @@ export default function Presentation({ courseId = 'arduino' }) {
     }}>{item.title}</a>;
   }
 
-  return <div className="presentation">
+  return <div className={`presentation course-${courseId}`}>
     <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); stage.current.focus(); }}>Ir para o slide</a>
     <header className="deck-toolbar">
       <a className="brand" href="#inicio"><span className="brand-icon" aria-hidden="true">▦</span><span>Lab de minicursos</span></a>
@@ -331,6 +332,7 @@ export default function Presentation({ courseId = 'arduino' }) {
             {panel.kind === 'challenge-solution' && <ChallengeSolution />}
             {panel.kind === 'materials' && <Materials />}
             {panel.kind === 'electronics-project' && <ElectronicsProject />}
+            {panel.kind === 'electronics-arduino' && <ElectronicsArduinoBench example={panel.example} />}
             {panel.kind === 'closing' && <Closing course={course} />}
           </div>;
         })}

@@ -43,10 +43,12 @@ const arduinoModules = [
   {
     id: 'a-entradas-saidas', title: 'Circuitos e programação', minutes: 85,
     lead: 'Monte e teste entradas e saídas no circuito e no código completo.',
-    topics: ['Protoboard e resistor do LED', 'Botão e INPUT_PULLUP', 'Leitura analógica e PWM'],
+    topics: ['Protoboard e resistor do LED', 'Botão e INPUT_PULLUP', 'Leitura analógica e PWM', 'Luminária com LDR'],
     chapters: [
       { title: 'Montagem básica', slides: [getSlide('electronics', 'protoboard-pratica')] },
-      chapter.blink, chapter.analog, chapter.button, chapter.pwm,
+      chapter.blink, chapter.analog, chapter.button,
+      { title: 'Da condição à luminária', slides: [{ id: 'arduino-ldr-pratica', kind: 'electronics-arduino', title: 'Luminária automática com LDR', example: 'ldr' }] },
+      chapter.pwm,
     ],
   },
   {

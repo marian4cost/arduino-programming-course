@@ -1,0 +1,111 @@
+.analog-arduino-bench {
+  --analog-purple: #493db7;
+  --analog-purple-bg: #f2effc;
+  --analog-teal: #285c5a;
+  --analog-teal-bg: #e9f6f3;
+}
+
+.analog-arduino-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.analog-arduino-bench :is(.analog-arduino-figure, .analog-arduino-observer, .analog-arduino-practice) {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.analog-arduino-figure .card-head { background: var(--analog-teal-bg); color: var(--analog-teal); }
+.analog-arduino-observer .card-head { background: var(--analog-purple-bg); color: var(--analog-purple); }
+
+.analog-arduino-bench :is(.analog-arduino-mount, .analog-arduino-practice ol) {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 13px 18px 15px 38px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.analog-arduino-bench li::marker { color: var(--analog-teal); font-weight: 700; }
+.analog-arduino-figure figure { margin: 0; background: #f8fcfc; border-top: 1px solid var(--line); }
+.analog-arduino-figure figcaption { padding: 11px 16px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.analog-arduino-diagram { display: block; width: 100%; padding: 6px 0; }
+.analog-arduino-diagram text { fill: #244456; font: 650 16px ui-sans-serif, system-ui, sans-serif; }
+.analog-arduino-diagram .analog-arduino-board-name { font-size: 21px; font-weight: 800; }
+.analog-arduino-diagram .analog-arduino-voltage { fill: var(--analog-purple); font-weight: 800; }
+.analog-arduino-board { fill: #dff3ee; stroke: #408177; stroke-width: 2; }
+.analog-arduino-chip { fill: #f3fbf8; stroke: #8bb9ae; stroke-width: 2; }
+.analog-arduino-wire, .analog-arduino-rays { fill: none; stroke: #4d6d7e; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.analog-arduino-rays { stroke-width: 2; }
+.analog-arduino-supply { stroke: #087d67; stroke-width: 4; }
+.analog-arduino-sense { stroke: #6859ce; }
+.analog-arduino-switch { fill: #f8fcfc; stroke: #406e71; stroke-width: 2; }
+.analog-arduino-resistor { fill: #f7e7c5; stroke: #9a6b3a; stroke-width: 2; }
+.analog-arduino-pin { fill: #4d6d7e; }
+.analog-arduino-node { fill: var(--analog-purple); }
+.analog-arduino-glow { fill: #fcab5e; }
+.analog-arduino-diode { fill: #f7e9ec; stroke: #944458; stroke-width: 2.5; stroke-linejoin: round; }
+.analog-arduino-diode[data-lit="true"] { fill: #ffe7b3; stroke: #8a4f27; }
+.analog-arduino-graph { padding: 6px 13px; border-top: 1px solid var(--line); }
+.analog-arduino-graph .rc-graph { max-width: 460px; margin: auto; }
+
+.analog-arduino-controls { display: grid; gap: 14px; padding: 16px; }
+.analog-arduino-controls label { color: var(--ink); font-weight: 700; }
+.analog-arduino-controls input[type="range"] { margin: 11px 0 8px; }
+
+.analog-arduino-label, .analog-arduino-threshold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.analog-arduino-label output { color: var(--analog-purple); font-weight: 800; font-variant-numeric: tabular-nums; }
+.analog-arduino-threshold input {
+  width: 7ch;
+  min-width: 72px;
+  padding: 6px 7px;
+  border: 1px solid #adb7cc;
+  border-radius: 7px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.analog-arduino-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.analog-arduino-actions button { padding: 7px 10px; font-size: .85rem; }
+.analog-arduino-actions button[aria-pressed="true"] { background: var(--analog-purple-bg); border-color: #8b7cdd; color: var(--analog-purple); }
+.analog-arduino-actions button:hover { border-color: var(--analog-purple); }
+.analog-arduino-readings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #d2e9e2;
+  border-radius: 10px;
+  background: #d2e9e2;
+}
+
+.analog-arduino-readings > div { display: grid; gap: 4px; padding: 8px 5px; background: var(--analog-teal-bg); text-align: center; }
+.analog-arduino-readings dt { color: var(--analog-teal); font-size: .79rem; font-weight: 650; }
+.analog-arduino-readings dd { margin: 0; color: #163f3d; font-size: clamp(.84rem, 1.7vw, 1.13rem); font-weight: 800; font-variant-numeric: tabular-nums; }
+.analog-arduino-math { padding: 10px 12px; border-radius: 9px; background: var(--analog-purple-bg); color: #302969; font-size: .88rem; line-height: 1.5; }
+.analog-arduino-math p { margin: 0; }
+.analog-arduino-math p + p { margin-top: 5px; }
+.analog-arduino-note { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+.analog-arduino-serial { margin: 0 16px 16px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; }
+.analog-arduino-serial figcaption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding: 9px 11px; color: var(--ink); background: #f4f7fb; }
+.analog-arduino-serial figcaption span { color: var(--muted); font-size: .78rem; }
+.analog-arduino-serial pre { margin: 0; padding: 11px; white-space: pre-wrap; overflow-wrap: anywhere; color: #bbf2e3; background: #172b3f; font-size: .85rem; line-height: 1.5; }
+
+.analog-arduino-practice { margin: 18px 0; }
+.analog-arduino-practice .card-head { min-height: 0; border-bottom: 1px solid var(--line); }
+.analog-arduino-practice .analog-arduino-note { padding: 0 18px 14px; }
+
+@media (max-width: 880px) {
+  .analog-arduino-grid { grid-template-columns: 1fr; }
+}

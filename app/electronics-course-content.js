@@ -7,7 +7,7 @@ export const electronicsCourseContent = [
   {
     id: 'e-fundamentos', title: 'Grandezas, cálculos e medições', minutes: 60,
     lead: 'Primeiro preveja com as contas; depois confira no circuito e no multímetro.',
-    topics: ['Tensão, corrente e lei de Ohm', 'Potência, série e paralelo', 'Multímetro: tensão, resistência e continuidade'],
+    topics: ['Tensão, corrente e lei de Ohm', 'Potência, série e paralelo', 'Multímetro: medições e desafios corrigidos'],
     slides: [
       theory('e-grandezas', 'Tensão não é corrente', 'A fonte mantém uma diferença de potencial. A corrente pode circular quando existe um caminho fechado.', [
         ['Tensão · V', 'Compara o potencial de dois pontos. Uma fonte de 5 V mantém essa diferença entre o positivo e o negativo.'],
@@ -57,7 +57,7 @@ export const electronicsCourseContent = [
     ],
   },
   {
-    id: 'e-montagem', title: 'Resistores e montagem na protoboard', minutes: 85,
+    id: 'e-montagem', title: 'Resistores e montagem na protoboard', minutes: 80,
     lead: 'Identifique o resistor, dimensione o LED e descubra exatamente quais furos estão ligados.',
     topics: ['Cores, tolerância e escalas de resistência', 'Cálculo do resistor de LED', 'Nós, trilhos e GND na protoboard', 'Diodos e componentes usuais'],
     slides: [
@@ -98,9 +98,9 @@ export const electronicsCourseContent = [
     ],
   },
   {
-    id: 'e-sensores-e-tempo', title: 'Sensores, capacitores e tempo', minutes: 70,
+    id: 'e-sensores-e-tempo', title: 'Sensores, capacitores e tempo', minutes: 85,
     lead: 'Calcule a saída de um divisor e acompanhe como um capacitor responde com o tempo.',
-    topics: ['Divisor de tensão e LDR', 'Capacitância, polaridade e tensão nominal', 'Falha ilustrativa de capacitor', 'Cálculo e curva de carga RC'],
+    topics: ['Divisor, LDR e luminária com Arduino', 'Capacitância, polaridade e tensão nominal', 'Falha ilustrativa de capacitor', 'Circuito RC, leitura A0 e PWM'],
     slides: [
       theory('e-divisor-tensao', 'Uma tensão entre dois resistores', 'R1 fica entre a fonte e a saída. R2 fica entre a saída e o GND. A medição é feita entre a saída e o GND.', [
         ['Fração da tensão', 'Sem carga relevante, Vsaída = Vin × R2 ÷ (R1 + R2). Aumentar R2 faz a saída subir.'],
@@ -121,6 +121,7 @@ export const electronicsCourseContent = [
       ], 'Uma luminária de jardim precisa distinguir a claridade do dia e a sombra da noite.', {
         table: table('LDR no lado de 5 V; resistor de 10 kΩ no GND', ['Condição ilustrativa', 'LDR', 'Vsaída'], [['Claro', '5 kΩ', '5 × 10 ÷ 15 ≈ 3,33 V'], ['Escuro', '40 kΩ', '5 × 10 ÷ 50 = 1 V']]),
       }),
+      lab('arduino-ldr-pratica', 'electronics-arduino', 'Luminária automática com LDR', { example: 'ldr' }),
       theory('e-capacitor', 'O que significa 100 µF?', 'Um capacitor armazena carga elétrica. A capacitância relaciona essa carga à tensão entre os terminais.', [
         ['Capacitância', 'C = Q ÷ V. Quanto maior C, mais carga pode ser armazenada para a mesma tensão. 100 µF = 0,0001 F.'],
         ['Dois números diferentes', '100 µF é a capacitância. 16 V é o limite nominal de tensão do exemplo; o componente não produz 16 V por conta própria.'],
@@ -142,10 +143,11 @@ export const electronicsCourseContent = [
         calculation: calculation('τ = R × C', ['R = 10 kΩ = 10.000 Ω.', 'C = 100 µF = 0,0001 F.', 'τ = 10.000 × 0,0001 = 1 s.', 'Carga a 5 V, em 1 s: 5 × 0,632 ≈ 3,16 V.'], 'τ = 1 s'),
       }),
       lab('circuito-rc', 'electronics-depth', 'Capacitor e circuito RC', { example: 'rc' }),
+      lab('arduino-rc-pratica', 'electronics-arduino', 'Capacitor RC com LED em PWM', { example: 'rc' }),
     ],
   },
   {
-    id: 'e-acionamento-e-diagnostico', title: 'Acionamento e diagnóstico', minutes: 55,
+    id: 'e-acionamento-e-diagnostico', title: 'Acionamento e diagnóstico', minutes: 45,
     lead: 'Controle uma carga com transistor e investigue o circuito e seus sinais por etapas.',
     topics: ['NPN e MOSFET como chaves', 'Fonte externa e diodo de flyback', 'Diagnóstico por medições', 'millis(), debounce e filtragem'],
     slides: [
