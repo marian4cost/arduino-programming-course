@@ -1,0 +1,358 @@
+.multimeter-bench {
+  --meter-purple: #443b93;
+  --meter-teal: #197468;
+  --meter-cable-red: #ae2944;
+  --meter-cable-black: #1e293d;
+}
+
+.multimeter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(12px, 1.7vw, 21px);
+}
+
+.multimeter-instrument,
+.multimeter-circuit {
+  padding: 0 14px 14px;
+}
+
+.multimeter-instrument .card-head,
+.multimeter-circuit .card-head {
+  padding-inline: 2px;
+  min-height: 49px;
+}
+
+.multimeter-case {
+  display: grid;
+  gap: 10px;
+  padding: clamp(10px, 2vw, 18px);
+  border: 1px solid #b6ade9;
+  border-radius: 15px;
+  background: #ebe8fc;
+  box-shadow: inset 0 0 0 3px #dcd6fa;
+}
+
+.multimeter-screen {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  color: #164138;
+  background: #d8eee2;
+  border: 2px solid #528677;
+  border-radius: 8px;
+  padding: 7px 12px 9px;
+  font-family: ui-monospace, monospace;
+}
+
+.multimeter-screen > span {
+  min-height: 1.2em;
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.multimeter-screen > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: end;
+  gap: 8px;
+}
+
+.multimeter-screen strong {
+  font-size: clamp(2rem, 4.5vw, 3.35rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+}
+
+.multimeter-screen b { font-size: 1.1rem; }
+
+.multimeter-selector {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(44px, .55fr) minmax(0, 1fr);
+  gap: clamp(7px, 1.6vw, 17px);
+}
+
+.multimeter-selector svg {
+  display: block;
+  width: min(100%, 108px);
+  justify-self: center;
+}
+
+.multimeter-dial-rim { fill: #d1c8fb; stroke: #7a6abe; stroke-width: 2px; }
+.multimeter-dial-tick { stroke: #514585; stroke-width: 2.4px; stroke-linecap: round; }
+.multimeter-dial-center { fill: #55479f; stroke: #382b70; stroke-width: 2px; }
+.multimeter-dial-needle { fill: none; stroke: #fff; stroke-width: 5px; stroke-linecap: round; }
+
+.multimeter-modes {
+  display: grid;
+  gap: 4px;
+}
+
+.multimeter-modes button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 3px 6px;
+  border: 1px solid #c3b9ed;
+  border-radius: 6px;
+  color: var(--meter-purple);
+  background: #fff;
+  text-align: left;
+  font-weight: 700;
+  font-size: .8rem;
+}
+
+.multimeter-modes button span {
+  min-width: 2em;
+  color: #463787;
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+  text-align: center;
+}
+
+.multimeter-modes button[aria-pressed="true"] {
+  background: #d5cdfa;
+  border-color: #7765bf;
+}
+
+.multimeter-case button:hover,
+.multimeter-case button:focus-visible {
+  border-color: #6150a8;
+}
+
+.multimeter-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  color: #41377b;
+  font-size: .81rem;
+  font-weight: 700;
+}
+
+.multimeter-range select {
+  min-height: 34px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid #8f81bb;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+}
+
+.multimeter-jacks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 1px solid #c4b9f1;
+  padding-top: 8px;
+}
+
+.multimeter-jacks button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  --meter-jack: var(--meter-cable-black);
+}
+
+.multimeter-jacks button + button { --meter-jack: var(--meter-cable-red); }
+.multimeter-jacks b { display: block; font-size: .8rem; }
+.multimeter-jacks small { display: block; font-size: .7rem; line-height: 1.15; }
+
+.multimeter-jacks i {
+  flex: 0 0 21px;
+  height: 21px;
+  border: 3px solid var(--meter-jack);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.multimeter-jacks button[aria-pressed="true"] i {
+  background: var(--meter-jack);
+  box-shadow: inset 0 0 0 2px #f5f0ff;
+}
+
+.multimeter-circuit-controls {
+  display: grid;
+  gap: 9px;
+}
+
+.multimeter-switches,
+.multimeter-probes,
+.multimeter-probe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.multimeter-probe-controls { justify-content: space-between; }
+.multimeter-probe-help { margin: 0; color: var(--muted); font-size: .87rem; line-height: 1.4; }
+
+.multimeter-probes button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.multimeter-probes i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--meter-cable-black);
+}
+
+.multimeter-probes [data-probe="red"] i { background: var(--meter-cable-red); }
+.multimeter-switches button[data-on="true"],
+.multimeter-probes button[aria-pressed="true"] { border-color: #7967bb; background: var(--accent-light); }
+
+.multimeter-board {
+  margin: 0;
+  border: 1px solid #bbd7d1;
+  border-radius: 10px;
+  background: #edf7f4;
+}
+
+.multimeter-board figcaption {
+  padding: 6px 9px;
+  border-top: 1px solid #c7ded9;
+  color: #305951;
+  font-size: .79rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.multimeter-wiring {
+  position: relative;
+  max-width: 460px;
+  min-height: 125px;
+  aspect-ratio: 368 / 160;
+  margin: 0 auto;
+}
+
+.multimeter-wiring svg {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  font-size: 13px;
+  font-weight: 750;
+  fill: #244e46;
+}
+
+.multimeter-wire {
+  fill: none;
+  stroke: #49706b;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.multimeter-feed[data-powered="true"] { stroke: var(--meter-teal); stroke-width: 4px; }
+.multimeter-resistor { fill: #f5dbab; stroke: #836039; stroke-width: 1.7px; }
+.multimeter-resistor-bands { stroke-width: 3.5px; }
+
+.multimeter-contact {
+  position: absolute;
+  left: var(--contact-x);
+  top: var(--contact-y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0;
+  color: #20443d;
+  background: transparent;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.multimeter-contact-point {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 2px solid #528679;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.multimeter-contact:is(:hover, [aria-pressed="true"]) .multimeter-contact-point { background: #cbe7df; }
+.multimeter-contact[data-black="true"] .multimeter-contact-point { box-shadow: 0 0 0 3px var(--meter-cable-black); }
+.multimeter-contact[data-red="true"] .multimeter-contact-point { box-shadow: 0 0 0 3px var(--meter-cable-red); }
+.multimeter-contact[data-black="true"][data-red="true"] .multimeter-contact-point {
+  box-shadow: 0 0 0 3px var(--meter-cable-black), 0 0 0 6px var(--meter-cable-red);
+}
+
+.multimeter-contact-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: clamp(.62rem, 1.1vw, .8rem);
+  pointer-events: none;
+}
+
+.multimeter-contact[data-row="top"] .multimeter-contact-label { bottom: 100%; }
+.multimeter-contact[data-row="bottom"] .multimeter-contact-label { top: 100%; }
+
+.multimeter-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid #c8daec;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: #f0f3ff;
+  font-size: .89rem;
+  line-height: 1.4;
+}
+
+.multimeter-feedback [role="status"] { flex: 1 1 280px; }
+.multimeter-feedback strong { color: #373082; }
+.multimeter-feedback p { margin: 2px 0 0; }
+.multimeter-feedback[data-status="blocked"] { border-left-color: #9b5310; background: #fbf1e1; }
+.multimeter-feedback[data-status="blocked"] strong { color: #783f0c; }
+
+.multimeter-exercises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.multimeter-exercises p {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.multimeter-exercises strong { color: var(--meter-purple); }
+.multimeter-note { margin: 8px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
+
+@media (max-width: 760px) {
+  .multimeter-grid,
+  .multimeter-exercises { grid-template-columns: minmax(0, 1fr); }
+  .multimeter-selector { grid-template-columns: minmax(44px, .35fr) minmax(0, 1fr); }
+}
