@@ -9,7 +9,7 @@ A página inicial é um catálogo. Cada escolha abre uma apresentação independ
 | Minicurso | Caminho | Módulos | Roteiro previsto |
 | --- | --- | --- | --- |
 | Programação para Arduino | `/cursos/arduino/` | Primeiros passos; programação essencial; circuitos e programação; vetores e integração | 235 min de módulos + 55 min de desafio + 10 min de pausa = 5 h |
-| Eletrônica na prática | `/cursos/eletronica/` | Grandezas e medições; protoboard e diodos; sensores e RC; acionamento e diagnóstico | 270 min de módulos + 20 min de projeto + 10 min de pausa = 5 h |
+| Eletrônica na prática | `/cursos/eletronica/` | Grandezas, cálculos e medições (60 min); resistores e montagem (85 min); sensores, capacitores e tempo (70 min); acionamento e diagnóstico (55 min) | 270 min de módulos + 20 min de projeto + 10 min de pausa = 5 h |
 
 O curso de Arduino preserva os sketches, os LEDs externos, o Monitor Serial, o PWM e o desafio guiado de montagem e código. O curso de eletrônica aprofunda tensão, corrente, resistência, potência, medições, componentes e diagnóstico. Para acompanhar seus exemplos com código, recomenda-se fazer primeiro o curso de Arduino. As práticas de circuitos podem ser exploradas separadamente.
 
@@ -42,7 +42,17 @@ O sumário abre os módulos, sem listar o tempo de cada item. Os temas alternam 
 
 As bancadas de programação mostram o sketch Arduino comentado e permitem baixar o código como .ino. Crie uma pasta com o mesmo nome do arquivo antes de abri-lo na Arduino IDE. Os circuitos são representações didáticas das conexões e dos estados do programa. As respostas dos questionários permanecem durante a navegação no mesmo curso; o slide seguinte mostra a correção comentada. Ao sair de uma bancada, seus controles podem voltar aos valores iniciais.
 
-Em eletrônica, explore também lei de Ohm, protoboard, componentes, divisor de tensão, carga RC, acionamento de motor, debounce e filtragem com média móvel. O projeto final permite variar fonte e resistor, calcular a corrente de um LED e conferir a dissipação do resistor.
+Em eletrônica, os cálculos de lei de Ohm, potência, resistor de LED, divisor e RC aparecem antes das respectivas práticas. As explicações foram divididas em páginas menores, com exemplos resolvidos.
+
+- **Multímetro:** tensão contínua, resistência e continuidade, bornes, seleção das pontas, fonte desconectável, resistor isolável, escala manual e feedback de leitura. O bipe é visual. A medição de corrente é explicada em uma página própria, sem simular amperímetro.
+- **Resistores:** quatro faixas de cores, tolerância de ±5% e tabela de leitura em quatro escalas. Valores de amostra ilustram tolerância e resolução.
+- **Protoboard:** exploração dos cinco furos de cada tira, separada da montagem do LED. Selecionar um furo destaca seu nó; a canaleta e os trilhos permanecem distintos.
+- **Capacitores:** capacitância, tensão nominal e polaridade em páginas próprias; animação ilustrativa de ruptura por ligação inadequada, com reinício e respeito à preferência de movimento reduzido.
+- **Bancadas com esquemas:** divisor ajustável, curva de carga/descarga RC, etapas do motor com flyback destacado e dimensionamento final de LED.
+
+As bancadas usam modelos didáticos, sem prever todos os parasitas, transientes ou modos de falha de componentes reais. As referências estão nas respectivas páginas.
+
+Para verificar o modelo do multímetro: `node --test tests/multimeter-model.test.mjs`. Para conferir a integração Next.js: `npm run build`.
 
 O slide Materiais da aula reúne o plano de ensino, a apresentação editável e os sketches do minicurso. A navegação por tópicos, o modo de tela cheia e a correção dos questionários foram inspirados na [apresentação de Projeto de Banco de Dados de Flaygner Matos Rebouças](https://flaygner.com.br/projeto-banco-de-dados/index.html).
 
