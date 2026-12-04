@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { SketchPreview } from './sketch-code';
+import { CircuitSchematic, RCGraph } from './electronics-visuals';
 
 export function LogicLab() {
   const [value, setValue] = useState(3);
@@ -43,59 +44,74 @@ void loop() {  // A placa repete esta função.
   </article>;
 }
 
-const examples = {
+const depthExamples = {
   divider: {
-    lead: 'Dois resistores em série permitem obter uma tensão intermediária. A saída é a tensão no ponto entre eles, medida em relação ao GND.',
-    path: '5 V → R1 (10 kΩ) → ponto de leitura → R2 → GND',
-    formula: 'Vsaída = 5 V × R2 ÷ (10 kΩ + R2)',
-    task: 'Comece com R2 em 10 kΩ. Preveja o que acontece com a tensão ao aumentar R2. Um LDR pode ocupar essa posição para que a saída varie com a luz.',
-    note: 'A conta assume que a entrada que mede a tensão quase não retira corrente do divisor. Um divisor é útil para medir sinais e não serve para alimentar um motor.',
-    label: 'Resistência de R2',
+    lead: 'Mude R2 e confira a fração dos 5 V que aparece entre a saída e o GND.',
+    question: 'Com dois resistores iguais, por que a saída fica em 2,5 V?',
+    note: 'Modelo sem carga: a medição quase não retira corrente da saída. O divisor não substitui uma fonte para alimentar cargas.',
   },
   rc: {
-    lead: 'Ao ligar a fonte, a tensão no capacitor sobe gradualmente. O resistor limita a corrente de carga e define quanto tempo a tensão leva para mudar.',
-    path: '5 V → resistor (10 kΩ) → capacitor (100 µF) → GND',
-    formula: 'τ = R × C = 1 s',
-    task: 'Mova o tempo de 0 a 5 s. Em 1 s, a tensão chega a cerca de 63% de 5 V. Em 5 s, fica próxima da tensão da fonte.',
-    note: 'Esse comportamento ajuda a suavizar mudanças rápidas em um sinal. Verifique o valor, a tensão nominal e a polaridade antes de usar um capacitor eletrolítico.',
-    label: 'Tempo após ligar a fonte',
+    lead: 'Siga a curva de um capacitor de 100 µF através de um resistor de 10 kΩ. A constante de tempo é 1 segundo.',
+    question: 'Ao dobrar R ou C, a curva fica mais rápida ou mais lenta?',
+    note: 'Carga a partir de 0 V; descarga a partir de 5 V, pela mesma resistência e com a fonte desconectada. Modelo RC ideal.',
   },
   motor: {
-    lead: 'Um GPIO envia o comando. A corrente do motor vem de uma fonte dimensionada para a carga.',
-    path: 'GPIO → circuito de comando do transistor',
-    formula: '+ da fonte → motor DC → transistor → GND comum',
-    task: 'Em um acionamento unidirecional com chave no lado do GND, ligue o diodo em paralelo com o motor, com cátodo no positivo da fonte e ânodo no lado do transistor. Ao desligar, ele dá um caminho para a corrente da bobina.',
-    note: 'Exemplo: uma ventoinha ligada por temperatura. Confira a tensão de comando, a corrente de partida do motor e as especificações do transistor ou módulo. Use uma ponte H se precisar inverter o sentido.',
+    lead: 'Compare o circuito ligado, o instante de desligamento e o repouso. Cada botão pausa uma etapa para você explicar.',
+    question: 'Quando o transistor abre, por onde a corrente da bobina consegue continuar?',
+    note: 'Fonte e MOSFET precisam suportar a corrente de partida. Use GND comum e um MOSFET adequado à tensão do comando; há um resistor de pull-down no gate na montagem real.',
   },
 };
 
+const format = value => Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
 export function ElectronicsDepth({ title, example }) {
   const id = useId();
-  const details = examples[example];
+  const [value, setValue] = useState(example === 'divider' ? 10 : 1);
+  const [charging, setCharging] = useState(true);
+  const [motorStage, setMotorStage] = useState('on');
+  const details = depthExamples[example];
   const isDivider = example === 'divider';
-  const [value, setValue] = useState(isDivider ? 10 : 1);
-  const voltage = isDivider ? 5 * value / (10 + value) : 5 * (1 - Math.exp(-value));
-  const result = voltage.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return <article>
+  const isMotor = example === 'motor';
+  const voltage = isDivider ? 5 * value / (10 + value) : 5 * (charging ? 1 - Math.exp(-value) : Math.exp(-value));
+  const motorFeedback = {
+    on: 'O MOSFET fecha o caminho. A fonte fornece corrente ao motor; o diodo está polarizado inversamente.',
+    flyback: 'A chave abriu, mas ainda há corrente na bobina. O laço destacado passa pelo motor e pelo diodo. Esse é um instante ilustrativo, não uma nova alimentação contínua.',
+    off: 'Depois de dissipada a energia armazenada, a corrente cai a zero e o motor para. O desenho representa o estado final.',
+  };
+  return <article className="electronics-depth-page">
     <div className="page-title"><h1>{title}</h1><p>{details.lead}</p></div>
-    <div className="workbench">
-      <section className="card">
-        <div className="card-head"><h2>Conexões e grandezas</h2></div>
-        <div className="controls depth-path">
-          <p>{details.path}</p>
-          <p>{details.formula}</p>
-          {details.label && <>
-            <div className="control-label"><label htmlFor={id}>{details.label}</label><output>{value} {isDivider ? 'kΩ' : 's'}</output></div>
-            <input id={id} type="range" min={isDivider ? 1 : 0} max={isDivider ? 20 : 5} value={value}
-              style={{ '--fill': `${isDivider ? (value - 1) / 19 * 100 : value / 5 * 100}%` }} onChange={event => setValue(Number(event.target.value))} />
-            <div className="control-label"><label htmlFor={id + '-v'}>Tensão estimada</label><output>{result} V</output></div>
-            <meter id={id + '-v'} min="0" max="5" value={voltage} />
-          </>}
-        </div>
+    <div className="electronics-workspace">
+      <section className="card electronics-figure-card">
+        <div className="card-head"><h2>{isMotor ? 'Siga o caminho da corrente' : 'Veja o circuito'}</h2><span className="board-name">Modelo didático</span></div>
+        <CircuitSchematic variant={example} resistance={value} output={voltage} motorStage={motorStage} charging={charging} />
+        {example === 'rc' && <div className="rc-plot-wrap"><RCGraph time={value} charging={charging} /></div>}
+        <p className="electronics-caption">{isMotor ? 'O GPIO comanda a chave; a fonte externa alimenta o motor.' : 'Toda tensão indicada é medida em relação ao GND.'}</p>
       </section>
-      <section className="card">
-        <div className="card-head"><h2>O que observar</h2></div>
-        <div className="controls"><p>{details.task}</p><p>{details.note}</p></div>
+      <section className="card electronics-control-card">
+        <div className="card-head"><h2>Preveja, altere e compare</h2></div>
+        <div className="controls">
+          {isMotor ? <>
+            <div className="electronics-stage-buttons" role="group" aria-label="Etapa do acionamento">
+              {[['on', 'Motor ligado'], ['flyback', 'Instante após desligar'], ['off', 'Sem corrente']].map(([stage, label]) => <button className={stage === motorStage ? 'primary' : 'secondary'} aria-pressed={stage === motorStage} onClick={() => setMotorStage(stage)} key={stage}>{label}</button>)}
+            </div>
+            <div className="electronics-feedback" role="status">{motorFeedback[motorStage]}</div>
+          </> : <>
+            {example === 'rc' && <div className="actions" role="group" aria-label="Processo do capacitor">
+              <button className={charging ? 'primary' : 'secondary'} aria-pressed={charging} onClick={() => setCharging(true)}>Carga</button>
+              <button className={charging ? 'secondary' : 'primary'} aria-pressed={!charging} onClick={() => setCharging(false)}>Descarga</button>
+            </div>}
+            <div className="control-label"><label htmlFor={id}>{isDivider ? 'Resistência de R2' : 'Tempo decorrido'}</label><output>{format(value)} {isDivider ? 'kΩ' : 's'}</output></div>
+            <input id={id} type="range" min={isDivider ? 1 : 0} max={isDivider ? 20 : 5} step={isDivider ? 1 : 0.1} value={value}
+              style={{ '--fill': `${isDivider ? (value - 1) / 19 * 100 : value / 5 * 100}%` }} onChange={event => setValue(Number(event.target.value))} />
+            <div className="electronics-presets" role="group" aria-label={isDivider ? 'Valores para comparar' : 'Instantes para comparar'}>
+              {(isDivider ? [1, 10, 20] : [0, 1, 2, 5]).map(item => <button key={item} className="secondary" onClick={() => setValue(item)}>{item} {isDivider ? 'kΩ' : 's'}</button>)}
+            </div>
+            <div className="live-measurement" role="status"><span>{isDivider ? 'Tensão de saída' : 'Tensão no capacitor'}</span><strong>{format(voltage)} <small>V</small></strong></div>
+            <div className="electronics-equation">{isDivider ? `5 × ${value} ÷ (10 + ${value}) = ${format(voltage)} V` : charging ? 'Vc(t) = 5 × (1 − e^(−t/τ))' : 'Vc(t) = 5 × e^(−t/τ)'}</div>
+          </>}
+          <p className="electronics-prediction">{details.question}</p>
+          <p className="electronics-model-note">{details.note}</p>
+        </div>
       </section>
     </div>
   </article>;
