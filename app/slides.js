@@ -372,6 +372,7 @@ void loop() {  // A placa chama esta função em sequência.
         everyday: 'Inverter a ordem de atendimento de uma fila muda quem é chamado primeiro. As pessoas continuam sendo as mesmas, assim como os pinos físicos dos LEDs.',
       },
       { id: 'arrays-pratica', kind: 'practice', title: 'Sequência com vetores', lesson: experiments.arrays },
+      { id: 'calibracao-media-movel', kind: 'calibration', title: 'Calibração e média móvel com vetores' },
     ],
   },
 ];

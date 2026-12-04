@@ -131,6 +131,15 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 .condition-trace li { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: space-between; padding: 5px 8px; border-radius: 4px; background: #f2f5fa; font-size: .82rem; }
 .condition-trace li[data-active="true"] { background: var(--accent-light); color: var(--accent); font-weight: 700; }
 .proto-controls { padding-top: 0; color: var(--muted); line-height: 1.5; }
+.calibration-controls label { font-size: .9rem; }
+.calibration-chart { margin: 12px 0; padding: 8px; background: #f6f8fc; border: 1px solid var(--line); border-radius: 8px; }
+.calibration-chart figcaption { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: .84rem; }
+.calibration-chart canvas { width: 100%; height: auto; display: block; }
+.calibration-raw { color: #91380d; border-bottom: 2px dashed; }
+.calibration-filtered { color: #343db5; border-bottom: 2px solid; }
+.calibration-limits { min-width: 0; margin: 12px 0 0; border: 1px solid var(--line); border-radius: 8px; }
+.calibration-limits legend { font-weight: 700; }
+.calibration-limits p { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
 .proto-controls > :first-child { margin-top: 0; }
 .proto-controls > :last-child { margin-bottom: 0; }
 .proto-controls ol { padding-left: 1.2rem; }
