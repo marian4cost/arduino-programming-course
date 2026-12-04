@@ -13,8 +13,16 @@ export function terminalLabel(id) {
   return parts[part].name + ' · ' + parts[part].terminals.find(([terminal]) => terminal === pin)[1];
 }
 
-export function circuitProblem(placed, wires) {
-  const missing = Object.keys(parts).filter(part => !placed[part]);
+export const stageParts = {
+  led: ['uno', 'yellow', 'r1'],
+  inputs: ['uno', 'yellow', 'r1', 'button', 'pot'],
+  integration: Object.keys(parts),
+};
+
+export function circuitProblem(placed, wires, stage = 'integration') {
+  const readsInputs = stage !== 'led';
+  const integrates = stage === 'integration';
+  const missing = stageParts[stage].filter(part => !placed[part]);
   if (missing.length) return 'Adicione à bancada: ' + missing.map(part => parts[part].name).join(', ') + '.';
 
   const adjacency = new Map();
@@ -42,17 +50,32 @@ export function circuitProblem(placed, wires) {
   }
   if (net('uno.vcc').has('uno.gnd')) return '5 V e GND estão em curto. Remova a ligação entre eles.';
   const yellow = ledBranch('uno.d9', 'yellow');
-  const green = ledBranch('uno.d10', 'green');
-  if (!yellow || !green || yellow === green) return 'Ligue D9 ao ânodo amarelo e D10 ao ânodo verde, com um resistor diferente em série em cada ramo. Confira a polaridade e fios extras.';
-  if (!connected('uno.a0', 'pot.wiper')) return 'Ligue o terminal central do potenciômetro somente ao A0.';
-  const groundPot = connected('uno.vcc', 'pot.a') ? 'pot.b' : 'pot.a';
-  const positivePot = groundPot === 'pot.a' ? 'pot.b' : 'pot.a';
-  if (!connected('uno.vcc', positivePot)) return 'Ligue um dos terminais externos do potenciômetro somente ao 5 V.';
-  const groundButton = connected('uno.d2', 'button.a') ? 'button.b' : 'button.a';
-  const signalButton = groundButton === 'button.a' ? 'button.b' : 'button.a';
-  if (!connected('uno.d2', signalButton)) return 'Ligue um terminal do botão somente ao D2.';
-  if (!connected('uno.gnd', groundPot, groundButton, 'yellow.cathode', 'green.cathode')) {
-    return 'Confira o GND comum: cátodos dos dois LEDs, terminal livre do botão e extremo livre do potenciômetro.';
+  if (!yellow) return 'Ligue D9 ao ânodo do LED amarelo com um resistor em série. Confira a polaridade e os fios.';
+  const requiredGround = ['uno.gnd', 'yellow.cathode'];
+  const optionalGround = [];
+  if (integrates) {
+    const green = ledBranch('uno.d10', 'green');
+    if (!green || green === yellow) return 'Ligue D10 ao ânodo do LED verde com um resistor diferente em série.';
+    requiredGround.push('green.cathode');
+  } else {
+    optionalGround.push('green.cathode');
+  }
+  if (readsInputs) {
+    if (!connected('uno.a0', 'pot.wiper')) return 'Ligue o terminal central do potenciômetro somente ao A0.';
+    const groundPot = connected('uno.vcc', 'pot.a') ? 'pot.b' : 'pot.a';
+    const positivePot = groundPot === 'pot.a' ? 'pot.b' : 'pot.a';
+    if (!connected('uno.vcc', positivePot)) return 'Ligue um dos terminais externos do potenciômetro somente ao 5 V.';
+    const groundButton = connected('uno.d2', 'button.a') ? 'button.b' : 'button.a';
+    const signalButton = groundButton === 'button.a' ? 'button.b' : 'button.a';
+    if (!connected('uno.d2', signalButton)) return 'Ligue um terminal do botão somente ao D2.';
+    requiredGround.push(groundPot, groundButton);
+  } else {
+    optionalGround.push('pot.a', 'pot.b', 'button.a', 'button.b');
+  }
+  const ground = [...net('uno.gnd')].filter(terminal => !optionalGround.includes(terminal));
+  if (ground.length !== requiredGround.length || !requiredGround.every(terminal => ground.includes(terminal))) {
+    if (!readsInputs) return 'Ligue o cátodo do LED amarelo ao GND do Uno e confira se não há fios extras no retorno.';
+    return 'Confira o GND comum: cátodos em uso, terminal livre do botão e extremo livre do potenciômetro.';
   }
   return '';
 }
