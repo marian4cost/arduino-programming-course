@@ -9,6 +9,7 @@ A página inicial é um catálogo. Cada escolha abre uma apresentação independ
 | Minicurso | Caminho | Módulos | Roteiro previsto |
 | --- | --- | --- | --- |
 | Programação para Arduino | `/cursos/arduino/` | Primeiros passos; programação essencial; circuitos e programação; vetores e integração | 235 min de módulos + 55 min de desafio + 10 min de pausa = 5 h |
+| C e registradores AVR | `/cursos/avr/` | Da placa ao byte; máscaras e GPIO; leitura, decisões e tempo; ADC e PWM | 260 min de módulos + 30 min de desafio + 10 min de pausa = 5 h |
 | Eletrônica na prática | `/cursos/eletronica/` | Grandezas, cálculos e medições (60 min); resistores e montagem (80 min); sensores, capacitores e tempo (85 min); acionamento e diagnóstico (45 min) | 270 min de módulos + 20 min de projeto + 10 min de pausa = 5 h |
 
 O curso de Arduino preserva os sketches, os LEDs externos, o Monitor Serial, o PWM e o desafio guiado de montagem e código. O curso de eletrônica aprofunda tensão, corrente, resistência, potência, medições, componentes e diagnóstico. Para acompanhar seus exemplos com código, recomenda-se fazer primeiro o curso de Arduino. As práticas de circuitos podem ser exploradas separadamente.
@@ -30,7 +31,7 @@ A prévia abre em http://localhost:3000. Para gerar os arquivos estáticos de pr
 
 Escolha um minicurso para abrir sua capa. Use os botões do rodapé ou as setas esquerda e direita para avançar e voltar. O menu **Roteiro** leva diretamente ao módulo, assunto ou atividade. **Minicursos** retorna ao catálogo.
 
-O sumário abre os módulos, sem listar o tempo de cada item. Nas atividades dos dois cursos, abra **Como usar esta atividade** para ver o objetivo, três passos e o que observar. As instruções se referem aos controles da página; nas questões, explicam também como abrir a correção. Os temas alternam explicações, exemplos do dia a dia, códigos comentados, bancadas e questões. O botão **Ver resposta** abre a justificativa no slide seguinte. Quando a escolha está errada, a correção compara a opção marcada com a correta. As setas continuam disponíveis para mover os seletores e navegar entre opções quando esses controles estão em foco.
+O sumário abre os módulos, sem listar o tempo de cada item. Nas atividades dos três cursos, abra **Como usar esta atividade** para ver o objetivo, três passos e o que observar. As instruções se referem aos controles da página; nas questões, explicam também como abrir a correção. Os temas alternam explicações, exemplos do dia a dia, códigos comentados, bancadas e questões. O botão **Ver resposta** abre a justificativa no slide seguinte. Quando a escolha está errada, a correção compara a opção marcada com a correta. As setas continuam disponíveis para mover os seletores e navegar entre opções quando esses controles estão em foco.
 
 ## Experimentos
 
@@ -72,3 +73,16 @@ O slide Materiais da aula reúne o plano de ensino, a apresentação editável e
 ## Desafio final
 
 Na última atividade, a bancada permite adicionar e posicionar peças, ligar terminais e verificar o circuito. A aba de código executa localmente um subconjunto do Arduino C++ usado na aula. Ela simula D2, A0, os LEDs em D9 e D10 e o Monitor Serial. O arquivo .ino pode ser baixado para a Arduino IDE.
+
+
+## Arduino por dentro: C e registradores
+
+O terceiro percurso usa **Uno R3 / ATmega328P, 16 MHz e 5 V**. Recomenda-se concluir o curso básico de Arduino antes. A sequência ensina bases numéricas e máscaras antes de usar registradores, associa cada configuração ao circuito e compara programas C completos com sketches Arduino. Todos os exemplos C têm comentários em cada linha não vazia e download `.c`.
+
+Há sete laboratórios: bits e máscaras; direção/latch/nível físico; algum/todos/nenhum; contador e retorno modular; ADC com testes 511/512/513; Fast PWM com forma de onda; e desafio de três pinos que verifica seis requisitos de preservação e configuração. Os exemplos de ADC e contador reutilizam exatamente o código da explicação. No PWM, a explicação mostra uma rampa e a bancada permite fixar e inspecionar um de seus níveis.
+
+São 52 páginas incluindo capa, sumário, módulos, correções e encerramento. Os quatro módulos reservam 55/65/80/60 minutos. Timers CTC, interrupções, debounce, UART, teclado, motores e displays estão indicados como continuidade fora das cinco horas, sem prometer cobrir a disciplina inteira num encontro.
+
+Consulte o [guia de uso e compilação AVR](docs/guia-avr.md) e a [análise dos materiais e correções técnicas](docs/analise-fontes-avr.md). Os arquivos de conteúdo são `app/avr-course-content.js` e `app/avr-sketches.js`; as bancadas estão em `app/avr-bench.jsx`. Os modelos não compilam nem executam C no navegador. A validação dos fontes com AVR-GCC verifica compilação para o alvo, sem substituir um teste na placa física.
+
+Verificações: `node --test tests/*.test.mjs` e `npm run build`. Para reproduzir a compilação de um exemplo C, siga o guia AVR.
