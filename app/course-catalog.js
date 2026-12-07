@@ -1,5 +1,6 @@
 import { guidedVectors, legacyChapters } from './slides';
 import { electronicsCourseContent } from './electronics-course-content';
+import { avrCourseContent, avrEnding } from './avr-course-content';
 import { stageMinutes } from './challenge/stages';
 
 const chapter = Object.fromEntries(legacyChapters.map(item => [item.id, item]));
@@ -105,6 +106,10 @@ function electronicsQuestionList() {
 }
 
 export const courseCatalog = {
+  avr: createCourse({
+    id: 'avr', title: 'Arduino por dentro: C e registradores', subtitle: 'Do sketch ao controle de cada bit no ATmega328P',
+    projectMinutes: 30, challengeLabel: 'Configure três pinos, justifique as máscaras e preserve os demais bits.',
+  }, avrCourseContent.map(module => ({ ...module, chapters: [{ title: module.title, slides: module.slides }] })), avrEnding),
   arduino: createCourse({
     id: 'arduino', title: 'Programação para Arduino', subtitle: 'Do primeiro sketch ao painel de LEDs',
     projectMinutes: stageMinutes, challengeLabel: 'Monte e teste o LED, as entradas e a integração com vetores e PWM.',

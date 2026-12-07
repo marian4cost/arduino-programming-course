@@ -1,0 +1,22 @@
+.avr-theory .avr-explanation-grid { display: grid; gap: 24px; }
+.avr-theory:has(.avr-examples) .avr-explanation-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); align-items: start; }
+.avr-explanation, .avr-examples { min-width: 0; }
+.avr-explanation dl { display: grid; gap: 12px; margin: 0 0 18px; }
+.avr-explanation dl > div { padding: 15px 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.avr-explanation dt { font-weight: 750; margin-bottom: 6px; }
+.avr-explanation dd { margin: 0; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.avr-examples { display: grid; gap: 18px; }
+.avr-code-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.avr-code-choice button[aria-pressed="true"] { border-color: var(--accent); background: #e9e8ff; color: #3930a6; }
+.avr-code-caption { font-size: .83rem; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+.avr-reference-list { margin-top: 18px; }
+.avr-reference-list ul { padding-left: 20px; line-height: 1.8; }
+.avr-reference-list a { color: #473ab6; overflow-wrap: anywhere; }
+.course-avr .code-card .editor { min-height: 300px; max-height: 610px; }
+.avr-practice-heading { margin-bottom: 20px; }
+.avr-practice-heading p { color: var(--muted); line-height: 1.5; }
+.catalog-course.avr-course .catalog-art { background: #e7ecff; color: #334794; }
+.cover-slide .avr-cover-art span { width: auto; padding: 18px; font-size: clamp(1rem, 2.3vw, 1.9rem); }
+@media (max-width: 900px) {
+  .avr-theory:has(.avr-examples) .avr-explanation-grid { grid-template-columns: 1fr; }
+}

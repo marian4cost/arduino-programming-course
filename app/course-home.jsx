@@ -10,7 +10,7 @@ export default function CourseHome() {
       const aliases = { '#modulo-programacao': '#a-programacao', '#modulo-arduino': '#a-primeiros-passos', '#modulo-eletronica': '#e-fundamentos' };
       const target = aliases[hash] ?? hash;
       const electronics = /eletronica|componentes|divisor|circuito-rc|driver-de-motor|calibracao|millis|^#e-/.test(target);
-      window.location.replace('/cursos/' + (electronics ? 'eletronica' : 'arduino') + '/' + target);
+      window.location.replace('/cursos/' + (target.startsWith('#avr-') ? 'avr' : electronics ? 'eletronica' : 'arduino') + '/' + target);
     }
   }, []);
   return <main className="course-home">
@@ -36,6 +36,14 @@ export default function CourseHome() {
           <p>Entenda o caminho da corrente, escolha componentes e investigue o comportamento dos circuitos.</p>
           <ul><li>Grandezas elétricas e medições</li><li>Resistores, sensores, capacitores e transistores</li><li>Calibração, filtragem e projeto de LED</li></ul>
           <a className="catalog-start" href="/cursos/eletronica/">Entrar no minicurso de eletrônica</a>
+        </div>
+      </article>
+      <article className="catalog-course avr-course">
+        <div className="catalog-art" aria-hidden="true"><span>DDRB</span><strong>0b</strong><span>PORTB</span></div>
+        <div className="catalog-copy"><p className="module-label">5 horas · depois do Arduino básico</p><h2>Arduino por dentro: C e registradores</h2>
+          <p>Entenda o ATmega328P bit a bit e compare o C bare-metal com as funções que você já conhece.</p>
+          <ul><li>Binário, hexadecimal e máscaras</li><li>DDRx, PORTx, PINx e entradas com pull-up</li><li>ADC, PWM e desafios de registradores</li></ul>
+          <a className="catalog-start" href="/cursos/avr/">Entrar no minicurso de C e hardware</a>
         </div>
       </article>
     </div>
