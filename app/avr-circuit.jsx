@@ -72,14 +72,14 @@ function AdcCircuit() {
     <text x="389" y="214">GND comum</text>
     <g transform="translate(30 200)"><LedBranch /></g>
     <path d="M18 75H8V263H203M550 263V307H219V207" />
-    <text x="255" y="302">LED de alerta · aceso se ADC &gt; 512</text>
+    <text x="255" y="330">LED de alerta · aceso se ADC &gt; 512</text>
   </>;
 }
 
 export default function AvrCircuit({ kind = 'led' }) {
   const selected = Object.hasOwn(descriptions, kind) ? kind : 'led';
   const button = selected === 'button';
-  const height = button ? 307 : selected === 'adc' ? 330 : 181;
+  const height = button ? 307 : selected === 'adc' ? 350 : 181;
   return <figure className="avr-circuit"><svg viewBox={`0 0 565 ${height}`} role="img" aria-label={descriptions[selected]}>
     <title>{descriptions[selected]}</title>
     {selected === 'adc' ? <AdcCircuit /> : <LedCircuit pwm={selected === 'pwm'} button={button} />}
