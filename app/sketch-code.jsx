@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react';
 
-const sketchTokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\/\/.*|\b(?:bool|char|const|else|false|float|for|if|int|long|return|size_t|true|unsigned|void|while)\b|\b\d+(?:\.\d+)?f?\b/g;
+const sketchTokens = /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\/\/.*|\b(?:bool|char|const|else|false|float|for|if|int|long|return|size_t|true|uint8_t|uint16_t|uint32_t|unsigned|void|volatile|while)\b|\b(?:0x[\dA-Fa-f]+|0b[01]+|\d+(?:\.\d+)?f?)\b/g;
 
 function colorTokens(line) {
   const parts = [];
@@ -16,26 +16,26 @@ function colorTokens(line) {
   return [...parts, line.slice(offset)];
 }
 
-function SketchLines({ source, firstLine = 1, activeLine, editor }) {
-  return <pre ref={editor} tabIndex="0" aria-label="Sketch Arduino comentado"><code>
+function SketchLines({ source, firstLine = 1, activeLine, editor, language = 'C++' }) {
+  return <pre ref={editor} tabIndex="0" aria-label={language === 'C' ? 'Programa C comentado' : 'Sketch Arduino comentado'}><code>
     {source.split('\n').map((line, index) => <span key={index} className={`code-line${activeLine && line.includes(activeLine) ? ' highlight' : ''}`}>
       <span className="line-no" aria-hidden="true">{firstLine + index}</span><span className="code-text">{line ? colorTokens(line) : ' '}</span>{'\n'}
     </span>)}
   </code></pre>;
 }
 
-function EditorFile({ file }) {
-  return <div className="editor-file"><span className="symbol" aria-hidden="true">▧</span> <span>{file}</span><span className="language">C++</span></div>;
+function EditorFile({ file, language = 'C++' }) {
+  return <div className="editor-file"><span className="symbol" aria-hidden="true">▧</span> <span>{file}</span><span className="language">{language}</span></div>;
 }
 
-export function SketchPreview({ file, source, firstLine, caption }) {
+export function SketchPreview({ file, source, firstLine, caption, language = 'C++' }) {
   return <figure className="card sketch-figure">
-    <div className="editor"><EditorFile file={file} /><SketchLines source={source} firstLine={firstLine} /></div>
+    <div className="editor"><EditorFile file={file} language={language} /><SketchLines source={source} firstLine={firstLine} language={language} /></div>
     <figcaption>{caption}</figcaption>
   </figure>;
 }
 
-export default function SketchCode({ file, source, activeLine, liveLabel }) {
+export default function SketchCode({ file, source, activeLine, liveLabel, language = 'C++', title = 'Código do Arduino', extension = 'ino' }) {
   const panelId = useId();
   const [copiedSource, setCopiedSource] = useState(null);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -59,10 +59,10 @@ export default function SketchCode({ file, source, activeLine, liveLabel }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <section className="card code-card" aria-labelledby={`${panelId}-code-heading`}>
-    <div className="card-head"><h2 id={`${panelId}-code-heading`}><span className="symbol" aria-hidden="true">‹/›</span> Código do Arduino</h2><div className="code-actions"><button className="small-button" onClick={copy}>{copyStatus}</button><button className="small-button" onClick={download} aria-label="Baixar sketch .ino">Baixar .ino</button></div></div>
+    <div className="card-head"><h2 id={`${panelId}-code-heading`}><span className="symbol" aria-hidden="true">‹/›</span> {title}</h2><div className="code-actions"><button className="small-button" onClick={copy}>{copyStatus}</button><button className="small-button" onClick={download} aria-label={extension === 'ino' ? 'Baixar sketch .ino' : `Baixar programa .${extension}`}>Baixar .{extension}</button></div></div>
     <div className="editor">
-      <EditorFile file={file} />
-      <SketchLines source={source} activeLine={activeLine} editor={editor} />
+      <EditorFile file={file} language={language} />
+      <SketchLines source={source} activeLine={activeLine} editor={editor} language={language} />
       {liveLabel && <button className="editor-status" onClick={() => editor.current.querySelector('.highlight')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })} aria-label={`Mostrar linha em destaque: ${liveLabel}`}><span className="status-dot" /><span>{liveLabel}</span></button>}
     </div>
   </section>;
