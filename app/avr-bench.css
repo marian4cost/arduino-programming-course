@@ -1,0 +1,84 @@
+.avr-bench { min-width: 0; }
+.avr-circuit { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #c6d1e1; border-radius: 10px; background: #f7f9fe; }
+.avr-circuit svg { display: block; width: 100%; height: auto; }
+.avr-circuit svg :is(path, rect, circle) { fill: none; stroke: #3f5377; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.avr-circuit svg text { fill: #33486a; font: 13px system-ui, sans-serif; }
+.avr-circuit svg .avr-circuit-board { fill: #e0e8f7; stroke: #8da2c6; }
+.avr-circuit svg .avr-circuit-board-title { font-size: 12px; font-weight: 750; }
+.avr-circuit svg .avr-circuit-resistor { fill: #f5e4c8; stroke: #8a6638; }
+.avr-circuit svg .avr-circuit-diode { fill: #f7b3a1; stroke: #a84235; }
+.avr-circuit svg .avr-circuit-light { stroke: #b14f37; }
+.avr-circuit svg .avr-circuit-junction { fill: #3f5377; }
+.avr-circuit svg .avr-circuit-contact { fill: #fff; }
+.avr-circuit svg .avr-circuit-cursor { stroke: #634cb2; stroke-width: 2.5; }
+.avr-circuit figcaption { padding: 9px 11px; border-top: 1px solid #c6d1e1; color: #4f607a; font-size: .76rem; line-height: 1.5; }
+.avr-bench .workbench { align-items: start; }
+.avr-model-label { margin: 0 0 12px; color: #56647b; font-size: .76rem; line-height: 1.5; }
+.avr-steps { display: grid; gap: 7px; margin: 0; padding-left: 22px; font-size: .85rem; line-height: 1.55; }
+.avr-adc-scale { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 38px; padding: 6px 9px; overflow: hidden; isolation: isolate; background: #e5ebf8; border: 1px solid #aebbd4; border-radius: 8px; font-size: .8rem; font-weight: 750; color: #253969; }
+.avr-adc-scale > div { position: absolute; z-index: -1; inset: 0 auto 0 0; background: #b2bff0; }
+.avr-wave { margin: 0; border: 1px solid #bdcce0; border-radius: 8px; overflow: hidden; background: #f6f8fc; }
+.avr-wave svg { display: block; width: 100%; }
+.avr-wave polyline { fill: none; stroke: #4e59b9; stroke-width: 2.5; stroke-linejoin: round; }
+.avr-wave-guide { fill: none; stroke: #c8d2e4; stroke-dasharray: 4 4; }
+.avr-wave text { fill: #4b5b75; font: 11px ui-monospace, monospace; }
+.avr-wave figcaption { padding: 8px 10px; color: #526078; border-top: 1px solid #cbd5e5; font-size: .75rem; line-height: 1.5; }
+.avr-controls { display: grid; gap: 14px; min-width: 0; }
+.avr-controls p { margin: 0; line-height: 1.55; }
+.avr-byte-editor { min-width: 0; margin: 0; padding: 10px; border: 1px solid #c5cfdf; border-radius: 10px; }
+.avr-byte-editor legend { padding: 0 6px; font-weight: 750; font-size: .9rem; }
+.avr-bit-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.avr-bit { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 7px 1px; border: 1px solid #b7c4d8; border-radius: 6px; background: #edf1f7; color: #35445c; font: inherit; cursor: pointer; }
+.avr-bit strong { font: 800 1.3rem ui-monospace, monospace; }
+.avr-bit small { font-size: .67rem; white-space: nowrap; }
+.avr-bit.is-one { background: #dde4ff; border-color: #6671c6; color: #293c96; }
+.avr-byte-entry { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: .78rem; }
+.avr-byte-entry input { width: 74px; padding: 5px; }
+.avr-field { display: grid; gap: 6px; font-size: .88rem; font-weight: 700; }
+.avr-field select, .avr-pin select, .avr-byte-entry input { border: 1px solid #bac6d8; border-radius: 6px; background: #fff; color: #26364d; font: inherit; }
+.avr-field select { width: 100%; padding: 8px; }
+.avr-bench :is(button, input, select, summary):focus-visible { outline: 3px solid #7068f6; outline-offset: 3px; }
+.avr-equation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.avr-byte-readout { display: grid; gap: 6px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e5; background: #f2f5fc; }
+.avr-byte-readout > span { font-size: .75rem; font-weight: 750; color: #4d5a73; }
+.avr-byte-readout code { font-size: clamp(.75rem, 1.1vw, 1rem); letter-spacing: .035em; }
+.avr-byte-readout small { color: #4d5a73; font-size: .72rem; }
+.avr-note { padding: 10px 12px; background: #f1f4fb; border-left: 3px solid #6e78bd; border-radius: 0 7px 7px 0; font-size: .82rem; color: #44536c; }
+.avr-checkbox { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.avr-pin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.avr-pin { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 6px; border: 1px solid #c8d3e3; border-radius: 8px; background: #f7f9fd; min-width: 0; font-size: .72rem; }
+.avr-pin > strong { font-size: .85rem; }
+.avr-pin small { min-height: 24px; }
+.avr-pin select { max-width: 100%; padding: 6px 1px; font-size: .74rem; }
+.avr-pin output { font-size: .65rem; font-weight: 800; overflow-wrap: anywhere; }
+.avr-pin.is-uncertain { background: #fff4df; border-color: #c99031; color: #7b4d0e; }
+.avr-pin-read { font-size: .83rem; overflow-wrap: anywhere; }
+.avr-led-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: .8rem; }
+.avr-led-line output { flex-basis: 100%; padding-left: 26px; }
+.avr-led { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #723426; background: #683323; }
+.avr-led.is-lit { background: #f46135; box-shadow: 0 0 12px #ff854d88; }
+.avr-condition { display: grid; gap: 9px; padding: 14px; border-radius: 9px; background: #e9eefc; overflow-wrap: anywhere; }
+.avr-condition code { font-size: .85rem; }
+.avr-condition span { font-size: .8rem; }
+.avr-condition strong { color: #303e8a; }
+.avr-output { cursor: default; text-align: center; }
+.avr-output small { font-size: .59rem; }
+.avr-snapshot { padding: 8px; border-radius: 6px; background: #eff2f9; font-size: .83rem; }
+.avr-operation-tools { border: 1px solid #cbd5e5; padding: 10px; border-radius: 8px; }
+.avr-operation-tools summary { cursor: pointer; font-weight: 700; font-size: .84rem; }
+.avr-operation-tools > div { padding-top: 12px; }
+.avr-feedback { padding: 12px; background: #f4f6fa; border: 1px solid #ccd5e5; border-radius: 8px; font-size: .85rem; }
+.avr-feedback ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.avr-feedback .is-correct { color: #21603a; }
+.avr-feedback .is-incorrect { color: #9c302c; }
+@media (max-width: 520px) {
+  .avr-equation { grid-template-columns: 1fr; }
+  .avr-byte-readout { grid-template-columns: 1fr auto; align-items: center; }
+  .avr-byte-readout small { grid-column: 1 / -1; }
+  .avr-bit small { font-size: .57rem; }
+  .avr-bit strong { font-size: 1.15rem; }
+  .avr-bit-row { gap: 3px; }
+  .avr-byte-editor { padding: 7px; }
+  .avr-pin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .avr-output small { font-size: .49rem; }
+}
