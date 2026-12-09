@@ -86,3 +86,16 @@ São 52 páginas incluindo capa, sumário, módulos, correções e encerramento.
 Consulte o [guia de uso e compilação AVR](docs/guia-avr.md) e a [análise dos materiais e correções técnicas](docs/analise-fontes-avr.md). Os arquivos de conteúdo são `app/avr-course-content.js` e `app/avr-sketches.js`; as bancadas estão em `app/avr-bench.jsx`. Os modelos não compilam nem executam C no navegador. A validação dos fontes com AVR-GCC verifica compilação para o alvo, sem substituir um teste na placa física.
 
 Verificações: `node --test tests/*.test.mjs` e `npm run build`. Para reproduzir a compilação de um exemplo C, siga o guia AVR.
+
+
+## Piloto: construindo a biblioteca UART
+
+O percurso `/cursos/uart/` é independente e mantém Uno R3, ATmega328P, 16 MHz e lógica de 5 V. Pressupõe C, funções, bits e organização `.h/.c`. São 230 minutos em cinco aulas, 60 de projeto e 10 de pausa após a terceira aula: 300 minutos. O projeto funciona como sexta aula.
+
+O módulo inclui enquadramento 8N1, ASCII, cálculo de baud, registradores, UDRE/TXC, recepção e erros, contrato da biblioteca e terminal de comandos. As questões têm correção no slide seguinte. Cada bancada contém passos de uso e identifica os limites do modelo. As comparações permitem abrir os arquivos completos de Arduino, registradores diretos, aplicação, cabeçalho e implementação.
+
+`app/uart-sources.js` é a fonte única do código exibido e dos downloads. `scripts/generate-uart-materials.mjs` gera arquivos e ZIP em `public/materiais/`; executa antes de dev/build. O pacote `/materiais/uart-piloto.zip` inclui a biblioteca, três exemplos C, comparação Arduino, exemplo direto, Makefile e guia de montagem/testes. Para compilar no alvo, extraia o ZIP e siga seu README. O build web não exige AVR-GCC; a compilação dos exemplos é uma verificação técnica separada.
+
+As bancadas modelam quadro, baud, transmissão por passos e uma recepção simplificada de dois lugares. Não emulam a CPU, não acessam USB/Serial real e não garantem margens elétricas ou temporais. Na recepção, a perda sinalizada pelo modelo é explicitamente uma simplificação: o deslocador físico não é reproduzido. O protocolo usa L→1, D→0, ?→estado; CR/LF são ignorados, desconhecidos retornam E e bytes com erro são descartados. A biblioteca usa polling, sem buffers de software ou interrupções; rajadas podem causar perda. Ainda não há kernel cooperativo, servo ou LCD novos.
+
+A validação abrange testes de modelos e sequência didática, build estático, compilação AVR dos fontes e inspeção no navegador. Não constitui teste na placa física. Nenhuma autoria é atribuída a colaboradores externos; materiais autorais usam referências Microchip e Arduino com links nas aulas e no pacote.

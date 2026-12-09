@@ -4,9 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build"
+    "build": "next build",
+    "predev": "node scripts/generate-uart-materials.mjs",
+    "prebuild": "node scripts/generate-uart-materials.mjs",
+    "test": "node --test tests/*.test.mjs"
   },
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.0",
