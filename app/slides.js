@@ -132,6 +132,7 @@ void loop() {  // A placa chama esta função em sequência.
         details: [
           ['Números', 'int guarda inteiros, como uma contagem. float guarda valores com parte decimal, como 0,5 segundo. No código, escrevemos 0.5f.'],
           ['Estados e caracteres', 'bool guarda true ou false. char guarda um caractere, como a letra A entre aspas simples.'],
+          ['Atualizar um valor', 'Em contagem = contagem + 1, o Arduino lê o valor atual à direita, soma 1 e guarda o resultado à esquerda. Na bancada, você pode mudar o valor somado e prever o que sai no Monitor Serial.'],
         ],
         visual: codeExcerpt('variaveis.ino', variablesSketch, 'const int limite', 'char modo', 'Cada declaração informa o tipo, o nome e o valor inicial. Somente limite foi declarado como const.'),
         everyday: 'Num painel de elevador, o andar pode ser um int, o tempo de espera um float, a porta aberta um bool e o bloco do prédio um char.',
@@ -282,7 +283,7 @@ void loop() {  // A placa chama esta função em sequência.
         lead: 'Use for quando você quer reunir o início, o teste e o avanço do contador na mesma linha. A cada volta, o programa testa a condição antes de executar o corpo.',
         details: [
           ['Primeiro teste', 'int i = 0 inicia a contagem. i < limite decide se o corpo pode imprimir i.'],
-          ['Próxima volta', 'Depois de imprimir, i++ soma 1. Com limite 3, o teste falha quando i chega a 3.'],
+          ['Próxima volta', 'Depois de imprimir, i++ soma 1. Com limite 3, o Monitor Serial recebe 0, 1 e 2. Quando i chega a 3, o teste falha antes da impressão.'],
         ],
         visual: codeExcerpt('repeticao_for.ino', repetitionSketch('for'), '  for (int i', '  }', 'O cabeçalho do for reúne a inicialização, o teste e o incremento. A impressão ocorre apenas se o teste passar.'),
         everyday: 'Para etiquetar dez caixas numeradas, você pode começar pela primeira, verificar se ainda há caixas e avançar uma posição a cada etiqueta.',
@@ -294,6 +295,7 @@ void loop() {  // A placa chama esta função em sequência.
         details: [
           ['Contador separado', 'Neste exemplo, i começa antes do while e é incrementado dentro do corpo. A saída é a mesma do for.'],
           ['Condição de parada', 'Se a condição começou verdadeira e i não mudar, i < limite continua verdadeiro e o laço não termina. Em outro programa, a condição pode depender de uma nova leitura de sensor.'],
+          ['Teste com limite zero', 'Tanto no for quanto no while, 0 < 0 falha de saída, então o Monitor Serial fica vazio. Os laços deste exemplo estão em setup() e são avaliados uma vez por reinício.'],
         ],
         visual: codeExcerpt('repeticao_while.ino', repetitionSketch('while'), '  int i = 0;', '  }', 'O teste vem no cabeçalho do while. A linha i++ dentro do bloco permite chegar à condição de parada.'),
         everyday: 'Enquanto a roupa estiver molhada, deixe-a secando. Você repete a verificação até que a condição deixe de ser verdadeira.',

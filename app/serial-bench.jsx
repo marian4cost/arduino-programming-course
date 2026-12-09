@@ -4,8 +4,6 @@ import { useEffect, useId, useState } from 'react';
 import SketchCode from './sketch-code';
 import { repetitionSketch, serialBaud, serialInterval, serialSketch, variablesSketch } from './teaching-sketches';
 
-const variablesOutput = ['Modo: A', 'Contagem: 1', 'Limite: 3', 'Tempo em segundos: 0.50', 'Ligado (1 = true): 1'];
-
 export default function SerialBench({ mode = 'repetition', active = true }) {
   const panelId = useId();
   const [structure, setStructure] = useState('for');
@@ -13,26 +11,39 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
   const [step, setStep] = useState(0);
   const [monitorBaud, setMonitorBaud] = useState(serialBaud);
   const [running, setRunning] = useState(false);
+  const [increment, setIncrement] = useState(1);
+  const [prediction, setPrediction] = useState('');
+  const [tested, setTested] = useState(false);
   const isSerial = mode === 'serial';
   const isVariables = mode === 'variables';
   const isRepetition = mode === 'repetition';
   const baudMatches = monitorBaud === serialBaud;
-  const finished = isRepetition && step >= limit;
+  const finished = isRepetition && tested && step >= limit;
+  const options = isVariables ? [0, 1, 2, 3] : ['none', ...Array.from({ length: 9 }, (_, value) => value)];
+  const actual = isVariables ? increment : limit === 0 ? 'none' : limit - 1;
+  const result = isVariables
+    ? `Contagem recebeu 0 + ${increment} antes da impressão. Limite continua 3.`
+    : limit === 0
+      ? 'O primeiro teste, 0 < 0, é falso. O corpo executa zero vezes.'
+      : `A última linha é ${limit - 1}. Quando i chega a ${limit}, o teste falha antes da próxima impressão.`;
 
   const firstVisible = Math.max(0, step - 8);
   const lines = isVariables
-    ? (step ? variablesOutput : [])
+    ? (tested ? ['Modo: A', `Contagem: ${increment}`, 'Limite: 3', 'Tempo em segundos: 0.50', 'Ligado (1 = true): 1'] : [])
     : Array.from({ length: step - firstVisible }, (_, offset) => {
       const value = firstVisible + offset;
       return isSerial ? `Leitura: ${value}` : value;
     });
   const file = isSerial ? 'monitor_serial.ino' : isVariables ? 'variaveis.ino' : `repeticao_${structure}.ino`;
-  const source = isSerial ? serialSketch : isVariables ? variablesSketch : repetitionSketch(structure, limit);
+  const source = isSerial ? serialSketch : isVariables
+    ? variablesSketch.replace('contagem + 1;  // Soma 1', `contagem + ${increment};  // Soma ${increment}`)
+      .replace('Mostra o valor atualizado, 1.', `Mostra o valor atualizado, ${increment}.`)
+    : repetitionSketch(structure, limit);
   const title = isSerial ? 'Leituras no Monitor Serial' : isVariables ? 'Exemplo de variáveis no Monitor Serial' : 'Passo a passo com for e while';
   const description = isSerial
     ? 'Emita uma linha por vez ou reproduza o sketch no intervalo de 500 ms. Experimente mudar a velocidade do monitor.'
     : isVariables
-      ? 'Execute setup() e observe os valores exibidos. O loop() deste sketch fica vazio, então a saída não se repete.'
+      ? 'Escolha quanto somar, preveja o valor de contagem e execute setup() para conferir.'
       : 'Preveja a última linha. Compare a saída das duas estruturas, inclusive quando limite é zero.';
 
   useEffect(() => {
@@ -44,6 +55,13 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
   function reset() {
     setRunning(false);
     setStep(0);
+    setPrediction('');
+    setTested(false);
+  }
+
+  function run(nextStep) {
+    setTested(true);
+    setStep(nextStep);
   }
 
   function togglePlayback() {
@@ -57,8 +75,8 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
     if (running) status = 'Recebendo uma linha a cada 500 ms. Esse intervalo vem de delay().';
     else status = step === 0 ? 'Nenhuma linha recebida.' : `Última leitura: ${step - 1}.`;
   }
-  else if (isVariables) status = step ? 'setup() terminou. Reiniciar a placa executa setup() novamente.' : 'Execute setup() para enviar as linhas ao monitor.';
-  else status = `Teste: ${step} < ${limit} é ${finished ? 'falso. A contagem terminou.' : 'verdadeiro. O corpo pode executar.'}`;
+  else if (isVariables) status = tested ? 'setup() terminou. Reinicie para rodar novamente.' : 'Registre sua previsão para executar setup().';
+  else status = tested ? `Teste: ${step} < ${limit} é ${finished ? 'falso. A contagem terminou.' : 'verdadeiro. O corpo pode executar.'}` : 'Registre sua previsão para testar a contagem.';
 
   return <article>
     <div className="page-title"><h1>{title}</h1><p>{description}</p></div>
@@ -67,7 +85,7 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
         <div className="card-head"><h2 id={`${panelId}-serial-heading`}>Monitor Serial simulado</h2><span className="board-name">{monitorBaud} baud</span></div>
         <ol className="serial-output" aria-label="Linhas recebidas">
           {!baudMatches && <li className="serial-empty">Saída ilegível com essas velocidades</li>}
-          {baudMatches && (lines.length ? lines.map((line, index) => <li key={firstVisible + index}>{line}</li>) : <li className="serial-empty">Aguardando dados</li>)}
+          {baudMatches && (lines.length ? lines.map((line, index) => <li key={firstVisible + index}>{line}</li>) : <li className="serial-empty">{finished ? 'Nenhuma linha impressa' : 'Aguardando dados'}</li>)}
         </ol>
         <div className="controls">
           {isSerial && <div className="loop-settings"><label>Velocidade do monitor
@@ -76,18 +94,32 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
               <option value={115200}>115200 baud</option>
             </select>
           </label></div>}
+          {isVariables && <div className="loop-settings">
+            <label>Valor somado à contagem<select value={increment} onChange={event => { setIncrement(Number(event.target.value)); reset(); }}><option value={1}>1</option><option value={2}>2</option></select></label>
+          </div>}
           {isRepetition && <div className="loop-settings">
             <label>Estrutura<select value={structure} onChange={event => { setStructure(event.target.value); reset(); }}><option value="for">for</option><option value="while">while</option></select></label>
             <label>Limite<select value={limit} onChange={event => { setLimit(Number(event.target.value)); reset(); }}>{Array.from({ length: 9 }, (_, value) => <option key={value}>{value}</option>)}</select></label>
           </div>}
-          <p className="serial-status" role="status">{status}</p>
+          {!isSerial && <div className="loop-settings">
+            <label>{isVariables ? 'Qual valor sai na linha Contagem?' : 'Qual será a última linha?'}
+              <select value={prediction} disabled={tested} onChange={event => setPrediction(event.target.value)}>
+                <option value="">Escolha sua previsão</option>
+                {options.map(value => <option value={value} key={value}>{value === 'none' ? 'Nenhuma linha' : value}</option>)}
+              </select>
+            </label>
+          </div>}
+          <div className="serial-status" role="status">
+            <div>{status}</div>
+            {((isVariables && tested) || finished) && <div>{prediction === String(actual) ? 'Previsão correta.' : 'O resultado foi diferente da previsão.'} {result}</div>}
+          </div>
           <div className="actions">
             {isSerial && <button className="primary" onClick={togglePlayback}>{running ? 'Pausar' : 'Executar'}</button>}
-            <button className={isSerial ? 'secondary' : 'primary'} disabled={finished || running || (isVariables && step > 0)} onClick={() => setStep(current => current + 1)}>
-              {isSerial ? 'Emitir próxima linha' : isVariables ? 'Executar setup()' : 'Executar uma volta'}
+            <button className={isSerial ? 'secondary' : 'primary'} disabled={finished || running || (isVariables && tested) || (!isSerial && !prediction)} onClick={() => run(isRepetition ? Math.min(step + 1, limit) : step + 1)}>
+              {isSerial ? 'Emitir próxima linha' : isVariables ? 'Executar setup()' : limit === 0 ? 'Testar condição' : 'Executar uma volta'}
             </button>
-            {isRepetition && <button className="secondary" disabled={finished} onClick={() => setStep(limit)}>Executar até o fim</button>}
-            <button className="text-button" disabled={!step} onClick={reset}>Reiniciar</button>
+            {isRepetition && limit > 0 && <button className="secondary" disabled={finished || !prediction} onClick={() => run(limit)}>Executar até o fim</button>}
+            <button className="text-button" disabled={!step && !tested} onClick={reset}>Reiniciar</button>
           </div>
         </div>
       </section>
