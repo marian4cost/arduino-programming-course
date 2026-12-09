@@ -43,24 +43,19 @@
 .study-toolbar select { max-width: min(28vw, 260px); padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
 .is-study .deck-stage { width: 100%; max-width: none; min-height: 0; padding: 0; }
 .is-study .slide-viewport { height: 100%; }
-.is-study .slide-content { display: grid; grid-template-columns: minmax(270px, 35%) minmax(0, 65%); height: 100%; padding: 0; overflow: hidden; }
-.study-guide { min-width: 0; overflow: auto; padding: clamp(18px, 2.5vw, 38px); border-right: 1px solid var(--line); background: #f8f9fd; }
-.study-guide h1 { font-size: clamp(1.5rem, 2.3vw, 2.2rem); margin: 12px 0; }
-.study-guide p { line-height: 1.55; color: var(--muted); }
-.study-guide-context { padding: 12px; border-left: 3px solid var(--accent); background: var(--accent-light); }
-.study-mission { margin: 26px 0 18px; padding: 17px; border-radius: 12px; background: white; border: 1px solid var(--line); }
-.study-mission h2 { font-size: 1rem; margin: 0 0 12px; }
-.study-mission ul { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
-.study-mission li { display: flex; align-items: start; gap: 9px; line-height: 1.4; }
-.study-mission li span { color: var(--accent); font-weight: 900; }
-.study-hints { padding: 12px 0; border-top: 1px solid var(--line); }
-.study-hints summary { cursor: pointer; color: var(--accent); font-weight: 700; }
-.study-hints p { margin-bottom: 0; }
-.study-completed { color: #127653 !important; font-weight: 700; }
-.study-practical-panel { min-width: 0; overflow: auto; padding: clamp(18px, 3vw, 40px); }
+.is-study .slide-content { display: block; height: 100%; padding: 0; overflow: hidden; }
+.study-practical-panel { min-width: 0; height: 100%; overflow: auto; padding: clamp(18px, 3vw, 40px); }
 .study-practical-panel > * { min-width: 0; }
-.is-study .study-practical-panel .workbench, .is-study .study-practical-panel .theory-columns { grid-template-columns: minmax(0, 1fr); }
+.is-study .study-practical-panel .workbench, .is-study .study-practical-panel .theory-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .is-study .study-practical-panel .avr-theory, .is-study .study-practical-panel .theory-slide { max-width: 100%; }
+.study-help-trigger { margin-bottom: 18px; }
+.study-help-dialog { width: min(92vw, 560px); max-height: 85vh; padding: 24px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 70px #17213c55; color: var(--ink); }
+.study-help-dialog::backdrop { background: #13203d8a; }
+.study-help-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.study-help-head h2 { margin: 0 0 18px; font-size: 1.3rem; }
+.study-help-dialog details { padding: 12px 0; border-top: 1px solid var(--line); }
+.study-help-dialog summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.study-help-dialog p { line-height: 1.5; }
 .study-footer { z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; padding: 10px clamp(15px, 3vw, 44px); background: white; border-top: 1px solid var(--line); }
 .study-footer > div { display: grid; min-width: 120px; gap: 5px; color: var(--muted); font-size: .83rem; }
 .study-footer progress { width: 100%; height: 6px; accent-color: var(--accent); }
@@ -125,13 +120,12 @@
   .presentation.is-study { height: auto; min-height: 100dvh; overflow: visible; }
   .is-study .slide-viewport { height: auto; }
   .is-study .slide-content { height: auto; min-height: calc(100dvh - 150px); }
-  .study-guide, .study-practical-panel { overflow: visible; }
+  .study-practical-panel { height: auto; overflow: visible; }
+  .is-study .study-practical-panel .workbench, .is-study .study-practical-panel .theory-columns { grid-template-columns: minmax(0, 1fr); }
   .study-toolbar { flex-wrap: wrap; }
 }
 @media (max-width: 740px) {
   .learning-map-hero, .learning-module { grid-template-columns: 1fr; }
-  .is-study .slide-content { grid-template-columns: minmax(0,1fr); }
-  .study-guide { border-right: 0; border-bottom: 1px solid var(--line); }
   .study-toolbar > strong { order: -1; width: 100%; }
   .study-toolbar-progress { margin-left: 0; }
   .study-toolbar select { max-width: 45vw; }
