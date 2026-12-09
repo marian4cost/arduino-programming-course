@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { courseCatalog } from './course-catalog';
 import { EMPTY_PROGRESS, labProgress, progressFor, readProgress, sanitizeProgress, saveProgress } from './learning/progress';
 import { firstStudySlide, studyHref } from './learning/syllabus';
+import activities from './learning/activities.json';
 
 export default function CourseHome() {
   const [progress, setProgress] = useState(EMPTY_PROGRESS);
@@ -49,7 +50,7 @@ export default function CourseHome() {
     const empty = sanitizeProgress(EMPTY_PROGRESS, courseCatalog);
     saveProgress(empty); setProgress(empty); setMessage('Progresso local apagado.');
   }
-  const totalLabs = labProgress(courseCatalog, progress);
+  const totalLabs = labProgress(courseCatalog, progress, activities);
   return <main className="course-home">
     <header className="catalog-header"><a className="brand" href="/"><span className="brand-icon" aria-hidden="true">▦</span>Lab de minicursos</a>
       <span>Mariana da Costa Lisboa</span></header>

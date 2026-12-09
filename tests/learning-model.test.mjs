@@ -38,6 +38,7 @@ test('o progresso importado ignora cursos e etapas inexistentes', () => {
   assert.deepEqual(imported.labState.arduino.a, { pressed: true, pot: 777 });
   assert.deepEqual(progressFor(catalog.arduino, imported), { count: 1, total: 2, percent: 50 });
   assert.deepEqual(labProgress(catalog, imported), { count: 1, total: 1 });
+  assert.deepEqual(labProgress(catalog, imported, { b: { type: 'guided' } }), { count: 1, total: 2 });
 });
 
 test('o mapa reaproveita módulos, capítulos e IDs estáveis', () => {

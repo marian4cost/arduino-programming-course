@@ -60,13 +60,13 @@ export function progressFor(course, value) {
   return { count, total: trackable.length, percent: trackable.length ? Math.round(count * 100 / trackable.length) : 0 };
 }
 
-export function labProgress(catalog, value) {
+export function labProgress(catalog, value, activities = {}) {
   const labKinds = new Set(['practice', 'breadboard', 'serial', 'variables', 'repetition', 'logic', 'timing', 'calibration', 'electronics', 'multimeter', 'resistor', 'capacitor', 'electronics-depth', 'electronics-arduino', 'avr-practice', 'avr-project', 'challenge', 'electronics-project']);
   let total = 0;
   let count = 0;
   for (const course of Object.values(catalog)) {
     const completed = new Set(value.completed?.[course.id] ?? []);
-    for (const slide of course.slides) if (labKinds.has(slide.kind)) {
+    for (const slide of course.slides) if (labKinds.has(slide.kind) || Object.hasOwn(activities, slide.id)) {
       total++;
       if (completed.has(slide.id)) count++;
     }
