@@ -6,7 +6,7 @@ export function createSyllabus(course) {
     lessons: module.chapters.filter(chapter => chapter.slides.length).map(chapter => ({
       id: chapter.slides[0].id,
       title: chapter.title,
-      slides: chapter.slides.map(slide => slide.id),
+      slides: chapter.slides.filter(slide => slide.kind !== 'answer').map(slide => slide.id),
     })),
   }));
   const projectSlides = course.finalSlides.filter(slide => slide.kind !== 'closing');
@@ -23,7 +23,7 @@ export function firstStudySlide(course) {
 }
 
 export function studySlides(course) {
-  return course.slides.filter(slide => !['cover', 'summary', 'module', 'closing'].includes(slide.kind));
+  return course.slides.filter(slide => !['cover', 'summary', 'module', 'closing', 'answer'].includes(slide.kind));
 }
 
 export function studyHref(courseId, slideId) {

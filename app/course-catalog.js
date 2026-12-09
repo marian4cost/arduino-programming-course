@@ -4,11 +4,11 @@ import { avrCourseContent, avrEnding } from './avr-course-content';
 import { stageMinutes } from './challenge/stages';
 
 const chapter = Object.fromEntries(legacyChapters.map(item => [item.id, item]));
-const getSlide = (topic, id) => chapter[topic].slides.find(slide => slide.id === id);
 
 function createCourse(config, content, ending) {
   const modules = content.map(module => ({
     ...module,
+    chapters: module.chapters.map(chapter => ({ ...chapter, slides: chapter.slides.filter(slide => slide.kind !== 'answer') })),
     intro: { id: module.id, kind: 'module', title: module.title },
   }));
   const finalSlides = [...ending, { id: 'encerramento', kind: 'closing', title: 'Obrigada pela atenção' }];
@@ -32,24 +32,36 @@ const arduinoModules = [
     chapters: [chapter.basics, chapter.serial],
   },
   {
-    id: 'a-programacao', title: 'Programação essencial', minutes: 55,
-    lead: 'Guarde valores, faça comparações e repita instruções com exemplos pequenos.',
-    topics: ['Variáveis e tipos', 'if, else if e else', 'for e while'],
+    id: 'a-programacao', title: 'Valores, leitura e lógica', minutes: 75,
+    lead: 'Teste variáveis, leia A0 e acompanhe cada decisão e repetição antes de montar um circuito mais completo.',
+    topics: ['Variáveis e tipos', 'Leitura analógica', 'if, else if e else', 'for e while'],
     chapters: [
       chapter.variables,
-      { title: 'Decisões com valores', slides: [{ id: 'decisoes-programacao', kind: 'logic', title: 'Decisões com if, else if e else' }] },
+      chapter.analog,
+      { title: 'Decisões com valores', slides: [
+        { id: 'decisoes-teoria', kind: 'theory', title: 'Como uma condição escolhe um caminho', lead: 'Uma expressão como largura < 4 produz verdadeiro ou falso. if testa primeiro; else if só é avaliado se o teste anterior falhar; else executa quando todos falham.', details: [
+          ['Ordem dos testes', 'Com largura 3, 3 < 4 é verdadeiro: executa if e ignora as demais opções. Com largura 4, o primeiro teste falha e 4 < 8 leva ao else if.'],
+          ['Fronteira e operadores', 'O símbolo < exclui o limite: 4 não é menor que 4. Use == para comparar igualdade; = serve para atribuir um novo valor.'],
+          ['Um ramo por vez', 'A estrutura if / else if / else evita executar dois ramos da mesma decisão. Se nada for verdadeiro, o bloco else trata o caso restante.'],
+        ], everyday: 'Ao escolher uma caixa para envio, tente primeiro a menor; se não couber, a média; caso contrário, a grande.' },
+        { id: 'decisoes-programacao', kind: 'logic', title: 'Decisões com if, else if e else' },
+      ] },
       chapter.loops,
     ],
   },
   {
-    id: 'a-entradas-saidas', title: 'Circuitos e programação', minutes: 85,
-    lead: 'Monte e teste entradas e saídas no circuito e no código completo.',
-    topics: ['Protoboard e resistor do LED', 'Botão e INPUT_PULLUP', 'Leitura analógica e PWM', 'Luminária com LDR'],
+    id: 'a-entradas-saidas', title: 'Entradas e saídas na placa', minutes: 65,
+    lead: 'Aplique a lógica já estudada ao LED, ao botão e ao controle de brilho.',
+    topics: ['LED externo', 'Leitura analógica', 'Botão e INPUT_PULLUP', 'PWM'],
     chapters: [
-      { title: 'Montagem básica', slides: [getSlide('electronics', 'protoboard-pratica')] },
-      chapter.blink, chapter.analog, chapter.button,
-      { title: 'Da condição à luminária', slides: [{ id: 'arduino-ldr-pratica', kind: 'electronics-arduino', title: 'Luminária automática com LDR', example: 'ldr' }] },
-      chapter.pwm,
+      chapter.blink,
+      { title: 'Entrada digital e pull-up', slides: chapter.button.slides.filter(slide => ['button', 'button-pratica'].includes(slide.id)) },
+      { title: 'Condição aplicada à leitura de A0', slides: chapter.button.slides.filter(slide => ['condicoes', 'condicoes-pratica'].includes(slide.id) || slide.kind === 'question') },
+      { ...chapter.pwm, slides: [
+        ...chapter.pwm.slides.filter(slide => slide.id !== 'pwm-pratica' && slide.kind !== 'question'),
+        { id: 'pwm-previsao', kind: 'pwm-study', title: 'Preveja a saída PWM e compare os pulsos' },
+        ...chapter.pwm.slides.filter(slide => slide.id === 'pwm-pratica' || slide.kind === 'question'),
+      ] },
     ],
   },
   {

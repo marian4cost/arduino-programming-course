@@ -54,7 +54,7 @@ export function saveProgress(value) {
 }
 
 export function progressFor(course, value) {
-  const trackable = course.slides.filter(slide => !['cover', 'summary', 'module', 'closing'].includes(slide.kind));
+  const trackable = course.slides.filter(slide => !['cover', 'summary', 'module', 'closing', 'answer'].includes(slide.kind));
   const completed = new Set(value.completed?.[course.id] ?? []);
   const count = trackable.filter(slide => completed.has(slide.id)).length;
   return { count, total: trackable.length, percent: trackable.length ? Math.round(count * 100 / trackable.length) : 0 };
