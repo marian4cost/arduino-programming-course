@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import Diagram from './diagram';
 import AvrBench from './avr-bench';
 import AvrTheory from './avr-theory';
+import UartLesson, { UartFiles } from './uart-lesson';
+import UartBench from './uart-bench';
 import Challenge from './challenge/challenge';
 import ChallengeSolution from './challenge/solution-slide';
 import Experiment from './experiment';
@@ -24,7 +26,7 @@ import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { 'avr-theory': 'Conceito e código', 'avr-practice': 'Laboratório AVR', 'avr-project': 'Desafio de registradores', 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
+const kindLabels = { 'uart-theory': 'Conceito e biblioteca', 'uart-practice': 'Laboratório UART', 'avr-theory': 'Conceito e código', 'avr-practice': 'Laboratório AVR', 'avr-project': 'Desafio de registradores', 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -117,7 +119,7 @@ function Answer({ slide, selected }) {
 
 function Summary({ onSelect, course }) {
   const { modules, slides, classMinutes, challengeLabel } = course;
-  const challengeIndex = slides.findIndex(slide => ['challenge', 'electronics-project', 'avr-project'].includes(slide.kind));
+  const challengeIndex = slides.findIndex(slide => (['challenge', 'electronics-project', 'avr-project'].includes(slide.kind) || slide.id === 'uart-projeto-final'));
   return <article className="summary-slide">
     <h1>Sumário por módulos</h1>
     <p className="slide-lead">Minicurso de {classMinutes / 60} horas, com práticas, pausa e projeto final.</p>
@@ -163,7 +165,7 @@ function Cover({ onStart, course }) {
       <p className="presenter-name">Mariana da Costa Lisboa</p>
       <button className="cover-start" onClick={onStart}>Começar apresentação</button>
     </div>
-    {course.id === 'arduino' ? <Diagram lesson="arrays" activePin={9} pressed={false} running={false} /> : course.id === 'avr' ? <div className="course-circuit-art avr-cover-art" aria-hidden="true"><span>DDRx</span><i /><span>PORTx</span><i /><span>PINx</span></div> : <div className="course-circuit-art" aria-hidden="true"><span>V</span><i /><span>Ω</span><i /><span>A</span></div>}
+    {course.id === 'arduino' ? <Diagram lesson="arrays" activePin={9} pressed={false} running={false} /> : ['avr', 'uart'].includes(course.id) ? <div className="course-circuit-art avr-cover-art" aria-hidden="true"><span>{course.id === 'uart' ? 'TX' : 'DDRx'}</span><i /><span>{course.id === 'uart' ? '8N1' : 'PORTx'}</span><i /><span>{course.id === 'uart' ? 'RX' : 'PINx'}</span></div> : <div className="course-circuit-art" aria-hidden="true"><span>V</span><i /><span>Ω</span><i /><span>A</span></div>}
   </article>;
 }
 
@@ -186,7 +188,7 @@ function Materials() {
 export default function Presentation({ courseId = 'arduino' }) {
   const course = courseCatalog[courseId];
   const { slides, modules, finalSlides } = course;
-  const challengeIndex = slides.findIndex(slide => ['challenge', 'electronics-project', 'avr-project'].includes(slide.kind));
+  const challengeIndex = slides.findIndex(slide => (['challenge', 'electronics-project', 'avr-project'].includes(slide.kind) || slide.id === 'uart-projeto-final'));
   const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
   const moduleBySlide = Object.fromEntries(modules.flatMap(module =>
     [module.intro, ...module.chapters.flatMap(chapter => chapter.slides)].map(slide => [slide.id, module])
@@ -319,6 +321,8 @@ export default function Presentation({ courseId = 'arduino' }) {
             {panel.kind === 'logic' && <LogicLab />}
             {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
+            {panel.kind === 'uart-theory' && <UartLesson slide={panel} />}
+            {panel.kind === 'uart-practice' && <><header className="avr-practice-heading"><h1>{panel.title}</h1><p>{panel.lead}</p></header>{panel.details && <section className="card uart-project-plan"><h2>Roteiro do projeto</h2><ol>{panel.details.map(([label, text]) => <li key={label}><strong>{label}</strong><p>{text}</p></li>)}</ol></section>}<UartBench mode={panel.mode} />{!['frame', 'baud'].includes(panel.mode) && <UartFiles example={panel.mode === 'tx' ? 'transmit' : panel.mode === 'rx' ? 'echo' : 'project'} />}</>}
             {panel.kind === 'avr-theory' && <AvrTheory slide={panel} />}
             {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
@@ -353,7 +357,7 @@ export default function Presentation({ courseId = 'arduino' }) {
         <button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>Anterior</button>
         {index + 1 === challengeIndex && <button className="secondary" onClick={() => goTo(closingIndex)}>Pular para o encerramento</button>}
         {index < lastIndex
-          ? <button className="primary" onClick={() => goTo(index + 1)}>{['challenge', 'avr-project'].includes(slide.kind) ? 'Ver solução' : slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
+          ? <button className="primary" onClick={() => goTo(index + 1)}>{(['challenge', 'avr-project'].includes(slide.kind) || slide.id === 'uart-projeto-final') ? 'Ver solução' : slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
           : <button className="primary" onClick={() => { setAnswers({}); goTo(0); }}>Voltar ao início</button>}
       </nav>
     </footer>

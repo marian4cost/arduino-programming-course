@@ -10,7 +10,7 @@ export default function CourseHome() {
       const aliases = { '#modulo-programacao': '#a-programacao', '#modulo-arduino': '#a-primeiros-passos', '#modulo-eletronica': '#e-fundamentos' };
       const target = aliases[hash] ?? hash;
       const electronics = /eletronica|componentes|divisor|circuito-rc|driver-de-motor|calibracao|millis|^#e-/.test(target);
-      window.location.replace('/cursos/' + (target.startsWith('#avr-') ? 'avr' : electronics ? 'eletronica' : 'arduino') + '/' + target);
+      window.location.replace('/cursos/' + (target.startsWith('#uart-') ? 'uart' : target.startsWith('#avr-') ? 'avr' : electronics ? 'eletronica' : 'arduino') + '/' + target);
     }
   }, []);
   return <main className="course-home">
@@ -44,6 +44,14 @@ export default function CourseHome() {
           <p>Entenda o ATmega328P bit a bit e compare o C bare-metal com as funções que você já conhece.</p>
           <ul><li>Binário, hexadecimal e máscaras</li><li>DDRx, PORTx, PINx e entradas com pull-up</li><li>ADC, PWM e desafios de registradores</li></ul>
           <a className="catalog-start" href="/cursos/avr/">Entrar no minicurso de C e hardware</a>
+        </div>
+      </article>
+      <article className="catalog-course uart-course">
+        <div className="catalog-art" aria-hidden="true"><span>TX</span><strong>8N1</strong><span>RX</span></div>
+        <div className="catalog-copy"><p className="module-label">5 horas · após C e registradores</p><h2>Construindo bibliotecas: UART</h2>
+          <p>Construa sua primeira biblioteca em C e compare a comunicação com o Serial do Arduino.</p>
+          <ul><li>Quadros, baud rate e registradores</li><li>Transmissão, recepção e erros</li><li>Biblioteca completa e terminal de comandos</li></ul>
+          <a className="catalog-start" href="/cursos/uart/">Entrar no módulo piloto de UART</a>
         </div>
       </article>
     </div>

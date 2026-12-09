@@ -1,0 +1,14 @@
+.uart-files { margin-top: 24px; min-width: 0; }
+.uart-files > p { color: var(--muted); line-height: 1.6; }
+.uart-file-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.uart-file-choices button { overflow-wrap: anywhere; text-align: left; max-width: 100%; }
+.uart-file-choices button[aria-pressed="true"] { background: var(--accent-light); border-color: var(--accent); }
+.uart-files .editor { min-height: 300px; }
+.uart-download { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; line-height: 1.5; }
+.uart-download a { text-decoration: none; display: inline-block; }
+.uart-download span { color: var(--muted); font-size: .85rem; }
+.catalog-course.uart-course .catalog-art { background: #e7ecff; color: #334794; }
+
+.uart-project-plan { margin-bottom: 20px; }
+.uart-project-plan li { line-height: 1.5; margin-bottom: 12px; }
+.uart-project-plan li p { margin: 4px 0; color: var(--muted); }
