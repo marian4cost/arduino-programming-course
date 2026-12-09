@@ -1,7 +1,7 @@
-import Presentation from '../../presentation';
+import CourseMap from '../../learning/course-map';
 
 export const metadata = { title: 'Eletrônica na prática | Lab de minicursos' };
 
 export default function ElectronicsCourse() {
-  return <Presentation courseId="eletronica" />;
+  return <CourseMap courseId="eletronica" />;
 }

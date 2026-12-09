@@ -1,7 +1,7 @@
-import Presentation from '../../presentation';
+import CourseMap from '../../learning/course-map';
 
 export const metadata = { title: 'Programação para Arduino | Lab de minicursos' };
 
 export default function ArduinoCourse() {
-  return <Presentation courseId="arduino" />;
+  return <CourseMap courseId="arduino" />;
 }

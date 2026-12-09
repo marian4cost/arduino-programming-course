@@ -1,0 +1,44 @@
+{
+  "blink-pratica": {
+    "type": "arduino-led",
+    "concept": "Um pino configurado como saída fornece HIGH ou LOW. O resistor em série limita a corrente do LED externo.",
+    "mission": ["Defina D9 como saída", "Escreva HIGH no pino do LED"],
+    "hints": ["pinMode define a direção do pino; digitalWrite escolhe o nível.", "Substitua ___ por pinoLed e pelo estado HIGH.", "pinMode(pinoLed, OUTPUT); digitalWrite(pinoLed, HIGH);"],
+    "starter": "const int pinoLed = 9; // LED externo: D9 → 330 Ω → ânodo; cátodo → GND\nvoid setup() {\n  pinMode(___, OUTPUT); // Configure D9 como saída.\n}\nvoid loop() {\n  digitalWrite(pinoLed, ___); // Acenda o LED.\n}"
+  },
+  "button-pratica": {
+    "type": "arduino-button",
+    "concept": "INPUT_PULLUP mantém a entrada em HIGH quando o botão está solto. Ao apertar, o botão conecta o pino ao GND e a leitura vira LOW.",
+    "mission": ["Configure o botão D2 com pull-up", "Faça o LED D9 seguir o botão pressionado"],
+    "hints": ["O botão liga D2 ao GND quando pressionado.", "Use INPUT_PULLUP e compare digitalRead(pinoBotao) com LOW.", "pinMode(pinoBotao, INPUT_PULLUP); if (digitalRead(pinoBotao) == LOW) digitalWrite(pinoLed, HIGH);"],
+    "starter": "const int pinoLed = 9; // LED externo com resistor de 330 Ω para GND.\nconst int pinoBotao = 2; // Botão entre D2 e GND.\nvoid setup() {\n  pinMode(pinoLed, OUTPUT);\n  pinMode(pinoBotao, ___);\n}\nvoid loop() {\n  if (digitalRead(pinoBotao) == ___) {\n    digitalWrite(pinoLed, HIGH);\n  } else {\n    digitalWrite(pinoLed, LOW);\n  }\n}"
+  },
+  "pwm-pratica": {
+    "type": "arduino-pwm",
+    "concept": "analogRead(A0) mede de 0 a 1023; analogWrite(D9, valor) ajusta o duty cycle de 0 a 255. O pino alterna HIGH/LOW, não produz tensão contínua.",
+    "mission": ["Leia o potenciômetro em A0", "Converta 0–1023 para 0–255", "Aplique o valor no PWM de D9"],
+    "hints": ["O cursor do potenciômetro vai em A0; as extremidades em 5 V e GND.", "Use map(leitura, 0, 1023, 0, 255).", "int brilho = map(leitura, 0, 1023, 0, 255); analogWrite(pinoLed, brilho);"],
+    "starter": "const int pinoLed = 9; // LED externo: D9 → 330 Ω → LED → GND.\nconst int pinoPot = A0; // Cursor do potenciômetro.\nvoid setup() {\n  pinMode(pinoLed, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int leitura = analogRead(___);\n  int brilho = map(leitura, 0, 1023, 0, 255);\n  analogWrite(pinoLed, ___);\n  Serial.println(leitura);\n}"
+  },
+  "e-led-resistor": {
+    "type": "electronics-led",
+    "concept": "A queda aproximada no resistor é Vfonte − VLED. A corrente estimada é essa diferença dividida por R; o modelo considera uma fonte e um LED ideais.",
+    "mission": ["Ajuste a fonte e a queda aproximada do LED", "Escolha um resistor que limite a corrente a até 20 mA", "Compare corrente e potência do resistor"],
+    "hints": ["Subtraia a tensão do LED da tensão da fonte.", "Calcule I = (Vfonte − VLED) / R em ampères.", "Para 5 V, LED de 2 V e R = 330 Ω: I ≈ 9,1 mA; P ≈ 27 mW."],
+    "starter": ""
+  },
+  "circuito-rc": {
+    "type": "electronics-rc",
+    "concept": "Num circuito RC, o capacitor não muda de tensão instantaneamente. A constante de tempo é τ = R × C; após uma τ de carga ideal, a tensão chega a cerca de 63% da fonte.",
+    "mission": ["Ajuste R para 10 kΩ", "Ajuste C para 100 µF", "Observe a tensão após 1 segundo"],
+    "hints": ["Converta 100 µF para 0,0001 F.", "10.000 Ω × 0,0001 F = 1 segundo.", "Vcap(1 s) = 5 × (1 − e⁻¹) ≈ 3,16 V."],
+    "starter": ""
+  },
+  "avr-gpio-bancada": {
+    "type": "avr-registers",
+    "concept": "No Uno R3, D13 corresponde a PB5. DDRB5=1 transforma o pino em saída; PORTB5=1 coloca essa saída em HIGH. Os demais bits devem permanecer preservados.",
+    "mission": ["Ative apenas DDRB5", "Ative apenas PORTB5", "Observe D13 em HIGH e o LED externo aceso"],
+    "hints": ["D13 é PB5 no ATmega328P do Uno R3.", "Uma máscara para PB5 é 1 << PB5, equivalente a 0x20.", "DDRB |= (1 << PB5); PORTB |= (1 << PB5);"],
+    "starter": "#include <avr/io.h> // Registradores do ATmega328P.\nint main(void) {\n  DDRB ___ (1 << PB5); // Configure D13/PB5 como saída.\n  PORTB ___ (1 << PB5); // Coloque D13/PB5 em HIGH.\n  while (1) { // Repete indefinidamente.\n  }\n}"
+  }
+}

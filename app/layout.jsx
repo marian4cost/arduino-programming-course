@@ -1,6 +1,7 @@
 import './globals.css';
 import './electronics-upgrade.css';
 import './activity-standard.css';
+import './learning/learning.css';
 
 export const metadata = {
   title: 'Lab de minicursos | Mariana da Costa Lisboa',

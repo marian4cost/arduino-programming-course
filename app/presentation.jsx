@@ -22,6 +22,12 @@ import { ResistorBench, CapacitorBench } from './passive-components-bench';
 import SerialBench from './serial-bench';
 import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
+import activities from './learning/activities.json';
+import GuidedWorkbench from './learning/guided-workbench';
+import StudyGuide from './learning/study-guide';
+import { EMPTY_PROGRESS, readProgress, saveProgress, progressFor } from './learning/progress';
+import { studySlides } from './learning/syllabus';
+import { evaluateCode, ledEstimate, rcEstimate } from './learning/guided-model';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
 const kindLabels = { 'avr-theory': 'Conceito e código', 'avr-practice': 'Laboratório AVR', 'avr-project': 'Desafio de registradores', 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão', answer: 'Resposta' };
@@ -183,9 +189,13 @@ function Materials() {
   </article>;
 }
 
-export default function Presentation({ courseId = 'arduino' }) {
+const defaultLabState = { pressed: false, pot: 512, voltage: 5, drop: 2, resistance: 330, capacitance: 100, seconds: 1, ddr: 0, port: 0 };
+const initialLabState = id => id === 'circuito-rc' ? { ...defaultLabState, resistance: 1000, seconds: 0 } : id === 'e-led-resistor' ? { ...defaultLabState, resistance: 0 } : defaultLabState;
+
+export default function Presentation({ courseId = 'arduino', study = false }) {
   const course = courseCatalog[courseId];
-  const { slides, modules, finalSlides } = course;
+  const { modules, finalSlides } = course;
+  const slides = study ? studySlides(course) : course.slides;
   const challengeIndex = slides.findIndex(slide => (['challenge', 'electronics-project', 'avr-project'].includes(slide.kind)));
   const closingIndex = slides.findIndex(slide => slide.kind === 'closing');
   const moduleBySlide = Object.fromEntries(modules.flatMap(module =>
@@ -194,6 +204,9 @@ export default function Presentation({ courseId = 'arduino' }) {
   const index = useSyncExternalStore(subscribeToHash, () => getSlideIndex(slides), () => 0);
   const slide = slides[index];
   const [answers, setAnswers] = useState({});
+  const [progress, setProgress] = useState(EMPTY_PROGRESS);
+  const [loadedProgress, setLoadedProgress] = useState(false);
+  const [feedback, setFeedback] = useState(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenMessage, setFullscreenMessage] = useState('');
   const stage = useRef(null);
@@ -206,10 +219,85 @@ export default function Presentation({ courseId = 'arduino' }) {
   const direction = turn.from === null ? undefined : index > turn.from ? 'forward' : 'back';
   const lastIndex = slides.length - 1;
 
+  useEffect(() => {
+    const saved = readProgress(courseCatalog);
+    setProgress(saved);
+    setAnswers(saved.answers?.[courseId] ?? {});
+    setLoadedProgress(true);
+  }, [courseId]);
+
+  useEffect(() => {
+    if (loadedProgress) saveProgress(progress);
+  }, [progress, loadedProgress]);
+
+  useEffect(() => {
+    if (!study || !loadedProgress) return;
+    setProgress(current => current.last?.[courseId] === slide.id ? current : { ...current, last: { ...current.last, [courseId]: slide.id } });
+  }, [study, loadedProgress, courseId, slide.id]);
+
+  const activity = activities[slide.id];
+  const labState = { ...initialLabState(slide.id), ...progress.labState?.[courseId]?.[slide.id] };
+  const draft = progress.drafts?.[courseId]?.[slide.id] ?? activity?.starter;
+  const completed = new Set(progress.completed?.[courseId] ?? []);
+  const courseProgress = progressFor(course, progress);
+
+  function updateCourseField(field, id, value) {
+    setProgress(current => ({ ...current, [field]: { ...current[field], [courseId]: { ...current[field]?.[courseId], [id]: value } } }));
+  }
+
+  function complete(id = slide.id) {
+    setProgress(current => ({ ...current, completed: { ...current.completed, [courseId]: [...new Set([...(current.completed?.[courseId] ?? []), id])] } }));
+  }
+
+  function runStep() {
+    if (activity) {
+      const result = activity.type === 'electronics-rc'
+        ? (() => { const rc = rcEstimate(labState.voltage, labState.resistance, labState.capacitance, labState.seconds); const checks = [labState.resistance === 10000, labState.capacitance === 100, labState.seconds === 1]; return { checks, diagnosis: checks.every(Boolean) ? `τ = 10.000 Ω × 100 µF = 1 s; após 1 s, o capacitor chega a ${rc.capacitorVoltage.toFixed(2)} V, cerca de 63% da fonte.` : `τ = ${rc.tau.toFixed(2)} s. Ajuste R, C e tempo até obter 10 kΩ, 100 µF e 1 s; então compare a curva.` }; })()
+        : activity.type === 'electronics-led'
+        ? (() => { const estimate = ledEstimate(labState.voltage, labState.drop, labState.resistance); return { checks: [labState.voltage > labState.drop, estimate.safe, estimate.milliwatts <= 250], diagnosis: estimate.safe ? `Corrente ≈ ${estimate.milliamps.toFixed(1)} mA; resistor ≈ ${estimate.milliwatts.toFixed(0)} mW. A montagem está dentro da meta didática de 20 mA.` : labState.resistance === 0 ? 'Sem resistor não há limitação de corrente neste modelo. Escolha um valor antes de energizar.' : `Corrente estimada ≈ ${estimate.milliamps.toFixed(1)} mA. Ajuste R para ficar entre 0 e 20 mA e verifique a potência.` }; })()
+        : evaluateCode(activity.type, draft);
+      if (activity.type === 'avr-registers') {
+        const ddr = result.checks[0] ? labState.ddr | 0x20 : labState.ddr;
+        const port = result.checks[1] ? labState.port | 0x20 : labState.port;
+        updateCourseField('labState', slide.id, { ...labState, ddr, port });
+        const manual = (labState.ddr & 0x3f) === 0x20 && (labState.port & 0x3f) === 0x20;
+        if (manual) { result.checks = [true, true, true]; result.diagnosis = 'DDRB e PORTB têm apenas o bit PB5 ativado. D13 está em HIGH; os outros bits foram preservados.'; }
+        else {
+          const exact = (ddr & 0x3f) === 0x20 && (port & 0x3f) === 0x20;
+          result.checks.push(exact);
+          if (result.checks[0] && result.checks[1] && !exact) result.diagnosis = 'PB5 está ativo, mas há outros bits em DDRB ou PORTB. Desligue os bits extras para corresponder ao alvo exato.';
+        }
+      }
+      const success = result.checks.every(Boolean);
+      setFeedback({ success, message: result.diagnosis, checks: result.checks });
+      if (success) complete();
+      return;
+    }
+    if (slide.kind === 'question') {
+      const selected = answers[slide.questionId];
+      const success = selected === slide.question.correct;
+      setFeedback({ success, message: selected === undefined ? 'Escolha uma alternativa antes de verificar.' : success ? 'Resposta correta. Abra a próxima etapa para ler a justificativa completa.' : `A alternativa marcada não corresponde ao resultado esperado. Compare a sua escolha com a resposta comentada na próxima etapa.` });
+      if (success) complete();
+      return;
+    }
+    complete();
+    setFeedback({ success: true, message: 'Etapa registrada. Explique com suas palavras o que observou antes de avançar.' });
+  }
+
+  function resetStep() {
+    setFeedback(null);
+    if (activity) {
+      updateCourseField('drafts', slide.id, activity.starter);
+      updateCourseField('labState', slide.id, initialLabState(slide.id));
+    }
+  }
+
   function goTo(target) {
     if (target < 0 || target > lastIndex || target === index) return;
-    menu.current.open = false;
+    if (menu.current) menu.current.open = false;
     window.location.hash = slides[target].id;
+    setFeedback(null);
+    setProgress(current => ({ ...current, last: { ...current.last, [courseId]: slides[target].id } }));
   }
 
   async function toggleFullscreen() {
@@ -266,14 +354,19 @@ export default function Presentation({ courseId = 'arduino' }) {
     return <a href={`#${item.id}`} key={item.id} aria-current={index === target ? 'page' : undefined} onClick={event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      menu.current.open = false;
+      if (menu.current) menu.current.open = false;
       goTo(target);
     }}>{item.title}</a>;
   }
 
-  return <div className={`presentation course-${courseId}`}>
+  return <div className={`presentation course-${courseId} ${study ? 'is-study' : ''}`}>
     <a className="skip" href="#main-content" onClick={event => { event.preventDefault(); stage.current.focus(); }}>Ir para o slide</a>
-    <header className="deck-toolbar">
+    {study ? <header className="study-toolbar">
+      <a className="catalog-back" href={`/cursos/${courseId}/`}>← Voltar ao mapa</a>
+      <strong>{course.title}</strong>
+      <div className="study-toolbar-progress"><span>{courseProgress.percent}% da trilha</span><progress value={courseProgress.count} max={courseProgress.total} aria-label="Progresso do minicurso" /></div>
+      <label>Etapa <select value={slide.id} onChange={event => goTo(slides.findIndex(item => item.id === event.target.value))} aria-label="Selecionar etapa">{slides.map((item, position) => <option value={item.id} key={item.id}>{position + 1}. {item.title}</option>)}</select></label>
+    </header> : <header className="deck-toolbar">
       <a className="brand" href="#inicio"><span className="brand-icon" aria-hidden="true">▦</span><span>Lab de minicursos</span></a>
       <div className="toolbar-actions">
         <a className="catalog-back" href="/">Minicursos</a>
@@ -295,7 +388,7 @@ export default function Presentation({ courseId = 'arduino' }) {
         <button className="presentation-mode" onClick={toggleFullscreen} aria-pressed={fullscreen}>⛶ <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span></button>
       </div>
       {fullscreenMessage && <p className="fullscreen-message" role="status">{fullscreenMessage}</p>}
-    </header>
+    </header>}
     <main id="main-content" className="deck-stage" ref={stage} tabIndex={-1} aria-label={`Slide ${index + 1} de ${slides.length}`}>
       <div className="slide-viewport" data-direction={direction}>
         {(turn.from === null ? [index] : [turn.from, index]).map(panelIndex => {
@@ -311,28 +404,32 @@ export default function Presentation({ courseId = 'arduino' }) {
             aria-hidden={leaving || undefined}
             onAnimationEnd={leaving ? undefined : finishTurn}
           >
-            {module && panel.kind !== 'module' && <p className="slide-context"><span>{module.title}</span>{panel.topic && <span>{panel.topic}</span>}<span>{kindLabels[panel.kind]}</span></p>}
-            <ActivityGuide slide={panel} />
+            {!study && module && panel.kind !== 'module' && <p className="slide-context"><span>{module.title}</span>{panel.topic && <span>{panel.topic}</span>}<span>{kindLabels[panel.kind]}</span></p>}
+            {study && <StudyGuide slide={panel} module={module} completed={completed.has(panel.id)} feedback={panelIndex === index ? feedback : null} onComplete={() => complete(panel.id)} />}
+            <div className={study ? 'study-practical-panel' : 'legacy-practical-panel'}>
+            {!study && <ActivityGuide slide={panel} />}
+            {study && panel.kind !== 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={progress.drafts?.[courseId]?.[panel.id] ?? activities[panel.id].starter} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} course={course} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} course={course} />}
             {panel.kind === 'module' && <ModuleIntro module={module} modules={modules} onStart={() => goTo(panelIndex + 1)} />}
             {panel.kind === 'logic' && <LogicLab />}
             {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
+            {study && panel.kind === 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={progress.drafts?.[courseId]?.[panel.id] ?? activities[panel.id].starter} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
             {panel.kind === 'avr-theory' && <AvrTheory slide={panel} />}
-            {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
+            {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{activities[panel.id] ? 'Explore também a bancada completa' : panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} />}
-            {panel.kind === 'practice' && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
+            {panel.kind === 'practice' && (!study || !activities[panel.id]) && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
             {panel.kind === 'breadboard' && <BreadboardBench />}
             {panel.kind === 'timing' && <TimingBench active={!leaving} />}
             {panel.kind === 'electronics' && <ElectronicsBasics />}
             {panel.kind === 'components' && <ElectronicsComponents />}
             {panel.kind === 'multimeter' && <MultimeterBench />}
-            {panel.kind === 'resistor' && <ResistorBench />}
+            {panel.kind === 'resistor' && (!study || !activities[panel.id]) && <ResistorBench />}
             {panel.kind === 'capacitor' && <CapacitorBench />}
             {panel.kind === 'calibration' && <CalibrationBench active={!leaving} />}
-            {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => setAnswers(current => ({ ...current, [panel.questionId]: value }))} />}
+            {panel.kind === 'question' && <Question slide={panel} selected={selected} onAnswer={value => { setAnswers(current => ({ ...current, [panel.questionId]: value })); updateCourseField('answers', panel.questionId, value); setFeedback(null); }} />}
             {panel.kind === 'answer' && <Answer slide={panel} selected={selected} />}
             {panel.kind === 'challenge' && <Challenge active={!leaving} />}
             {panel.kind === 'challenge-solution' && <ChallengeSolution />}
@@ -340,11 +437,13 @@ export default function Presentation({ courseId = 'arduino' }) {
             {panel.kind === 'electronics-project' && <ElectronicsProject />}
             {panel.kind === 'electronics-arduino' && <ElectronicsArduinoBench example={panel.example} />}
             {panel.kind === 'closing' && <Closing course={course} />}
+            {study && !activities[panel.id] && feedback && panelIndex === index && <div className={`guided-feedback ${feedback.success ? 'is-success' : 'is-error'}`} role="status"><strong>{feedback.success ? 'Etapa verificada' : 'Confira sua resposta'}</strong><p>{feedback.message}</p></div>}
+            </div>
           </div>;
         })}
       </div>
     </main>
-    <footer className="deck-footer">
+    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}<button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : slide.kind === 'question' ? 'Verificar resposta' : 'Marcar etapa concluída'}</button>{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
       <div className="deck-position">
         <output aria-live="polite" aria-label="Posição na apresentação">{slideNumber(index)} <span>/ {slides.length}</span></output>
         <progress max={slides.length} value={index + 1} aria-label="Progresso da apresentação" />
@@ -356,6 +455,6 @@ export default function Presentation({ courseId = 'arduino' }) {
           ? <button className="primary" onClick={() => goTo(index + 1)}>{(['challenge', 'avr-project'].includes(slide.kind)) ? 'Ver solução' : slide.kind === 'question' ? 'Ver resposta' : 'Próximo slide'}</button>
           : <button className="primary" onClick={() => { setAnswers({}); goTo(0); }}>Voltar ao início</button>}
       </nav>
-    </footer>
+    </footer>}
   </div>;
 }

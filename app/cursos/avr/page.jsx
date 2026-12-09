@@ -1,7 +1,7 @@
-import Presentation from '../../presentation';
+import CourseMap from '../../learning/course-map';
 
 export const metadata = { title: 'Arduino por dentro: C e registradores | Lab de minicursos' };
 
 export default function AvrCourse() {
-  return <Presentation courseId="avr" />;
+  return <CourseMap courseId="avr" />;
 }
