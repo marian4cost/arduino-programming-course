@@ -28,7 +28,7 @@ export default function CourseHome() {
   function courseButton(courseId) {
     const course = courseCatalog[courseId];
     const stats = progressFor(course, progress);
-    return <><div className="catalog-course-progress"><span>{stats.percent}% concluído</span><progress max={stats.total} value={stats.count} aria-label={`Progresso de ${course.title}`} /></div><a className="catalog-start" href={studyHref(courseId, progress.last?.[courseId] ?? firstStudySlide(course))}>{stats.count ? 'Continuar de onde parei' : 'Começar trilha'} →</a></>;
+    return <><div className="catalog-course-progress"><span>{stats.percent}% concluído</span><progress max={stats.total} value={stats.count} aria-label={`Progresso de ${course.title}`} /></div><a className="catalog-start" href={studyHref(courseId, progress.last?.[courseId] ?? firstStudySlide(course))}>{progress.last?.[courseId] ? 'Continuar de onde parei' : 'Começar trilha'} →</a></>;
   }
   function exportProgress() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(sanitizeProgress(progress, courseCatalog), null, 2)], { type: 'application/json' }));
