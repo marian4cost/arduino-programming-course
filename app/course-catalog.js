@@ -1,7 +1,6 @@
 import { guidedVectors, legacyChapters } from './slides';
 import { electronicsCourseContent } from './electronics-course-content';
 import { avrCourseContent, avrEnding } from './avr-course-content';
-import { uartCourseContent, uartEnding } from './uart-course-content';
 import { stageMinutes } from './challenge/stages';
 
 const chapter = Object.fromEntries(legacyChapters.map(item => [item.id, item]));
@@ -107,10 +106,6 @@ function electronicsQuestionList() {
 }
 
 export const courseCatalog = {
-  uart: createCourse({
-    id: 'uart', title: 'Construindo bibliotecas: UART', subtitle: 'Do Serial aos registradores e à sua biblioteca em C',
-    projectMinutes: 60, challengeLabel: 'Use uma biblioteca própria para receber comandos e controlar um LED externo.',
-  }, uartCourseContent.map(module => ({ ...module, chapters: [{ title: module.title, slides: module.slides }] })), uartEnding),
   avr: createCourse({
     id: 'avr', title: 'Arduino por dentro: C e registradores', subtitle: 'Do sketch ao controle de cada bit no ATmega328P',
     projectMinutes: 30, challengeLabel: 'Configure três pinos, justifique as máscaras e preserve os demais bits.',
