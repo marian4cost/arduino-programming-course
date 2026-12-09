@@ -4,7 +4,7 @@ Plataforma de minicursos com explicações, exercícios e bancadas interativas. 
 
 ## Percursos
 
-A página inicial é um catálogo. Cada escolha abre uma apresentação independente com sumário, módulos, práticas, questões e encerramento.
+A página inicial apresenta três trilhas. Cada card abre o mapa de módulos e lições; o botão **Começar trilha** leva à primeira etapa da bancada. O aluno pode navegar livremente e retomar a última etapa visitada.
 
 | Minicurso | Caminho | Módulos | Roteiro previsto |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ A página inicial é um catálogo. Cada escolha abre uma apresentação independ
 
 O curso de Arduino preserva os sketches, os LEDs externos, o Monitor Serial, o PWM e o desafio guiado de montagem e código. O curso de eletrônica aprofunda tensão, corrente, resistência, potência, medições, componentes e diagnóstico. Para acompanhar seus exemplos com código, recomenda-se fazer primeiro o curso de Arduino. As práticas de circuitos podem ser exploradas separadamente.
 
-O catálogo e os roteiros ficam em `app/course-catalog.js`; o conteúdo teórico de eletrônica fica em `app/electronics-course-content.js`. As páginas dos cursos reutilizam `app/presentation.jsx`. Links antigos com os principais assuntos continuam redirecionando ao respectivo percurso.
+O catálogo e os roteiros ficam em `app/course-catalog.js`; o conteúdo teórico de eletrônica fica em `app/electronics-course-content.js`. O mapa usa `app/learning/course-map.jsx` e a bancada reutiliza o renderizador em `app/presentation.jsx`. Links antigos com os principais assuntos continuam redirecionando ao respectivo percurso e à etapa com o mesmo ID.
 
 ## Desenvolvimento
 
@@ -27,11 +27,13 @@ npm run dev
 
 A prévia abre em http://localhost:3000. Para gerar os arquivos estáticos de produção, execute `npm run build`. O resultado fica em `out/`.
 
-## Apresentação em aula
+## Estudo autoguiado
 
-Escolha um minicurso para abrir sua capa. Use os botões do rodapé ou as setas esquerda e direita para avançar e voltar. O menu **Roteiro** leva diretamente ao módulo, assunto ou atividade. **Minicursos** retorna ao catálogo.
+Abra uma trilha, escolha uma lição no mapa e avance pela bancada dividida. O painel esquerdo explica o objetivo, acompanha a missão e oferece dicas em camadas. À direita ficam a explicação original, os códigos completos e as bancadas. A barra inferior permite verificar uma atividade guiada ou registrar a conclusão de uma etapa de exploração. O seletor superior permite ir a qualquer etapa.
 
-O sumário abre os módulos, sem listar o tempo de cada item. Nas atividades dos três cursos, abra **Como usar esta atividade** para ver o objetivo, três passos e o que observar. As instruções se referem aos controles da página; nas questões, explicam também como abrir a correção. Os temas alternam explicações, exemplos do dia a dia, códigos comentados, bancadas e questões. O botão **Ver resposta** abre a justificativa no slide seguinte. Quando a escolha está errada, a correção compara a opção marcada com a correta. As setas continuam disponíveis para mover os seletores e navegar entre opções quando esses controles estão em foco.
+As atividades guiadas de LED, botão, PWM e registradores começam com código-base e lacunas. O avaliador reconhece apenas os padrões previstos nesses exercícios; **não compila nem executa C/C++ arbitrário**. As bancadas anteriores continuam disponíveis, inclusive as que têm validação própria. Em outras etapas, a conclusão é registrada pelo aluno após explorar o conteúdo. Questões guardam a escolha e mantêm a correção comentada na etapa seguinte. O progresso, respostas e rascunhos são salvos em `localStorage`; a home oferece exportação/importação JSON e reset.
+
+A implementação e as limitações estão em [Arquitetura da plataforma autoguiada](docs/arquitetura-plataforma-autoguiada.md).
 
 ## Experimentos
 
@@ -41,7 +43,7 @@ O sumário abre os módulos, sem listar o tempo de cada item. Nas atividades dos
 - Monitor Serial simulado com amostras e comparação de for e while, inclusive com limite zero.
 - Sequência de três LEDs com vetor editável por inversão, índice visível e dois ritmos controlados pelo botão.
 
-As bancadas de programação mostram o sketch Arduino comentado e permitem baixar o código como .ino. Crie uma pasta com o mesmo nome do arquivo antes de abri-lo na Arduino IDE. Os circuitos são representações didáticas das conexões e dos estados do programa. As respostas dos questionários permanecem durante a navegação no mesmo curso; o slide seguinte mostra a correção comentada. Ao sair de uma bancada, seus controles podem voltar aos valores iniciais.
+As bancadas de programação mostram o sketch Arduino comentado e permitem baixar o código como .ino. Crie uma pasta com o mesmo nome do arquivo antes de abri-lo na Arduino IDE. Os circuitos são representações didáticas das conexões e dos estados do programa. As respostas dos questionários permanecem entre visitas neste navegador.
 
 Em eletrônica, os cálculos de lei de Ohm, potência, resistor de LED, divisor e RC aparecem antes das respectivas práticas. As explicações foram divididas em páginas menores, com exemplos resolvidos.
 
