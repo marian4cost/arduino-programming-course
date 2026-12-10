@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import SketchCode from './sketch-code';
 import { repetitionSketch, serialBaud, serialInterval, serialSketch, variablesSketch } from './teaching-sketches';
 
-export default function SerialBench({ mode = 'repetition', active = true }) {
+export default function SerialBench({ mode = 'repetition', active = true, onComplete }) {
   const panelId = useId();
   const [structure, setStructure] = useState('for');
   const [limit, setLimit] = useState(3);
@@ -14,11 +14,14 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
   const [increment, setIncrement] = useState(1);
   const [prediction, setPrediction] = useState('');
   const [tested, setTested] = useState(false);
+  const [withoutIncrement, setWithoutIncrement] = useState(false);
+  const [solved, setSolved] = useState([]);
   const isSerial = mode === 'serial';
   const isVariables = mode === 'variables';
   const isRepetition = mode === 'repetition';
   const baudMatches = monitorBaud === serialBaud;
-  const finished = isRepetition && tested && step >= limit;
+  const stalled = isRepetition && structure === 'while' && withoutIncrement && limit > 0;
+  const finished = isRepetition && tested && step >= limit && !stalled;
   const options = isVariables ? [0, 1, 2, 3] : ['none', ...Array.from({ length: 9 }, (_, value) => value)];
   const actual = isVariables ? increment : limit === 0 ? 'none' : limit - 1;
   const result = isVariables
@@ -38,7 +41,7 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
   const source = isSerial ? serialSketch : isVariables
     ? variablesSketch.replace('contagem + 1;  // Soma 1', `contagem + ${increment};  // Soma ${increment}`)
       .replace('Mostra o valor atualizado, 1.', `Mostra o valor atualizado, ${increment}.`)
-    : repetitionSketch(structure, limit);
+    : repetitionSketch(structure, limit).replace('    i++;  // Avança para que o contador possa atingir o limite.', withoutIncrement ? '    // i++;  // Sem avanço, o while não chega ao limite.' : '    i++;  // Avança para que o contador possa atingir o limite.');
   const title = isSerial ? 'Leituras no Monitor Serial' : isVariables ? 'Exemplo de variáveis no Monitor Serial' : 'Passo a passo com for e while';
   const description = isSerial
     ? 'Emita uma linha por vez ou reproduza o sketch no intervalo de 500 ms. Experimente mudar a velocidade do monitor.'
@@ -61,7 +64,16 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
 
   function run(nextStep) {
     setTested(true);
+    if (stalled) { setStep(0); return; }
     setStep(nextStep);
+    if (isRepetition && nextStep >= limit && prediction === String(actual)) {
+      const key = `${structure}-${limit}`;
+      if (['for-3', 'while-3', 'while-0'].includes(key) && !solved.includes(key)) {
+        const next = [...solved, key];
+        setSolved(next);
+        if (next.length === 3) onComplete?.();
+      }
+    }
   }
 
   function togglePlayback() {
@@ -76,7 +88,7 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
     else status = step === 0 ? 'Nenhuma linha recebida.' : `Última leitura: ${step - 1}.`;
   }
   else if (isVariables) status = tested ? 'setup() terminou. Reinicie para rodar novamente.' : 'Registre sua previsão para executar setup().';
-  else status = tested ? `Teste: ${step} < ${limit} é ${finished ? 'falso. A contagem terminou.' : 'verdadeiro. O corpo pode executar.'}` : 'Registre sua previsão para testar a contagem.';
+  else status = stalled && tested ? `Sem i++, i permanece 0: 0 < ${limit} continua verdadeiro. A simulação interrompe esse laço para evitar repetição sem fim.` : tested ? `Teste: ${step} < ${limit} é ${finished ? 'falso. A contagem terminou.' : 'verdadeiro. O corpo pode executar.'}` : 'Registre sua previsão para testar a contagem.';
 
   return <article>
     <div className="page-title"><h1>{title}</h1><p>{description}</p></div>
@@ -100,6 +112,7 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
           {isRepetition && <div className="loop-settings">
             <label>Estrutura<select value={structure} onChange={event => { setStructure(event.target.value); reset(); }}><option value="for">for</option><option value="while">while</option></select></label>
             <label>Limite<select value={limit} onChange={event => { setLimit(Number(event.target.value)); reset(); }}>{Array.from({ length: 9 }, (_, value) => <option key={value}>{value}</option>)}</select></label>
+            {structure === 'while' && <label><input type="checkbox" checked={withoutIncrement} onChange={event => { setWithoutIncrement(event.target.checked); reset(); }} /> Simular while sem i++</label>}
           </div>}
           {!isSerial && <div className="loop-settings">
             <label>{isVariables ? 'Qual valor sai na linha Contagem?' : 'Qual será a última linha?'}
@@ -113,10 +126,11 @@ export default function SerialBench({ mode = 'repetition', active = true }) {
             <div>{status}</div>
             {((isVariables && tested) || finished) && <div>{prediction === String(actual) ? 'Previsão correta.' : 'O resultado foi diferente da previsão.'} {result}</div>}
           </div>
+          {isRepetition && <div className="loop-trace" aria-live="polite"><strong>Rastro da execução · {structure}</strong><p>{!tested ? `i começa em 0. O primeiro teste será 0 < ${limit}.` : stalled ? 'O corpo repetiria a impressão de 0 sem alcançar a condição de parada.' : limit === 0 ? '0 < 0 é falso antes da primeira volta: nenhuma linha é impressa.' : `Na última volta, ${step - 1} < ${limit} foi verdadeiro: imprimiu ${step - 1} e i avançou para ${step}. Agora ${step} < ${limit} é ${step < limit ? 'verdadeiro' : 'falso'}.`}</p><p>{structure === 'for' ? 'No for, i++ faz parte do cabeçalho.' : 'No while, i++ fica dentro do corpo e precisa ser executado para avançar.'}</p><small>Para concluir: acerte a última linha com for e while no limite 3 e teste while com limite 0. {solved.length} de 3 situações acertadas.</small></div>}
           <div className="actions">
             {isSerial && <button className="primary" onClick={togglePlayback}>{running ? 'Pausar' : 'Executar'}</button>}
             <button className={isSerial ? 'secondary' : 'primary'} disabled={finished || running || (isVariables && tested) || (!isSerial && !prediction)} onClick={() => run(isRepetition ? Math.min(step + 1, limit) : step + 1)}>
-              {isSerial ? 'Emitir próxima linha' : isVariables ? 'Executar setup()' : limit === 0 ? 'Testar condição' : 'Executar uma volta'}
+              {isSerial ? 'Emitir próxima linha' : isVariables ? 'Executar setup()' : stalled ? 'Diagnosticar laço' : limit === 0 ? 'Testar condição' : 'Executar uma volta'}
             </button>
             {isRepetition && limit > 0 && <button className="secondary" disabled={finished || !prediction} onClick={() => run(limit)}>Executar até o fim</button>}
             <button className="text-button" disabled={!step && !tested} onClick={reset}>Reiniciar</button>
