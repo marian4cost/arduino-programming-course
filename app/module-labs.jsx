@@ -2,14 +2,22 @@ import { useId, useState } from 'react';
 import { SketchPreview } from './sketch-code';
 import { CircuitSchematic, RCGraph } from './electronics-visuals';
 
-export function LogicLab() {
+export function LogicLab({ onComplete }) {
   const [value, setValue] = useState(3);
   const [prediction, setPrediction] = useState('');
   const [checked, setChecked] = useState(false);
+  const [solved, setSolved] = useState([]);
   const first = value < 4;
   const second = value < 8;
   const selected = first ? 'Pequena' : second ? 'Média' : 'Grande';
   const branch = first ? 'if' : second ? 'else if' : 'else';
+  function verify() {
+    setChecked(true);
+    if (prediction !== branch || solved.includes(value)) return;
+    const next = [...solved, value];
+    setSolved(next);
+    if (next.length === 4) onComplete?.();
+  }
   return <article>
     <div className="page-title"><h1>Decisões com if, else if e else</h1><p>O programa avalia condições de cima para baixo. Quando encontra a primeira verdadeira, executa só aquele bloco; o else fica para quando todas falham.</p></div>
     <div className="workbench">
@@ -18,17 +26,17 @@ export function LogicLab() {
         <div className="controls">
           <p>Regras: <code>largura &lt; 4</code> → pequena; senão, <code>largura &lt; 8</code> → média; senão → grande. O símbolo <code>&lt;</code> exclui o limite exato.</p>
           <div className="actions" role="group" aria-label="Tamanho da caixa">
-            {[3, 4, 7, 8].map(size => <button key={size} className={size === value ? 'primary' : 'secondary'} aria-pressed={size === value} onClick={() => { setValue(size); setChecked(false); setPrediction(''); }}>{size} cm</button>)}
+            {[3, 4, 7, 8].map(size => <button key={size} className={size === value ? 'primary' : 'secondary'} aria-pressed={size === value} onClick={() => { setValue(size); setChecked(false); setPrediction(''); }}>{solved.includes(size) ? '✓ ' : ''}{size} cm</button>)}
           </div>
           <label>Qual ramo executa? <select value={prediction} onChange={event => { setPrediction(event.target.value); setChecked(false); }}><option value="">Escolha antes de testar</option><option value="if">if · pequena</option><option value="else if">else if · média</option><option value="else">else · grande</option></select></label>
-          <button className="primary" disabled={!prediction} onClick={() => setChecked(true)}>Conferir previsão</button>
+          <button className="primary" disabled={!prediction} onClick={verify}>Conferir previsão</button>
           {checked && <p className={`guided-feedback ${prediction === branch ? 'is-success' : 'is-error'}`} role="status">{prediction === branch ? 'Você acertou.' : `Sua previsão foi ${prediction}; o ramo correto é ${branch}.`} {first ? `${value} < 4 é verdadeiro, então os outros ramos nem são testados.` : second ? `${value} < 4 é falso e ${value} < 8 é verdadeiro; o else é ignorado.` : `${value} < 4 e ${value} < 8 são falsos; o else executa.`}</p>}
           {checked && <dl className="measurements">
             <div><dt>if · menor que 4?</dt><dd>{first ? 'Sim' : 'Não'}</dd></div>
             <div><dt>else if · menor que 8?</dt><dd>{first ? 'Ignorado' : second ? 'Sim' : 'Não'}</dd></div>
             <div><dt>Caixa</dt><dd>{selected}</dd></div>
           </dl>}
-          <p>Teste os quatro valores. Em 4 e 8, a comparação com <code>&lt;</code> é falsa exatamente na fronteira. Depois use a bancada de A0 para criar seus próprios limites.</p>
+          <p>Acerte os quatro valores, incluindo 4 e 8. Nesses limites, a comparação com <code>&lt;</code> é falsa. {solved.length} de 4 situações acertadas. Depois use a bancada de A0 para criar seus próprios limites.</p>
         </div>
       </section>
       <SketchPreview file="condicao.ino" source={`const int largura = ${value};  // Largura da caixa em centímetros.

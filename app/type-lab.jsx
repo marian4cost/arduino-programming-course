@@ -21,15 +21,15 @@ export default function TypeLab({ onComplete }) {
   function verify() {
     if (!prediction) return;
     setChecked(true);
-    if (!visited.includes(item.id)) {
+    if (prediction === item.answer && !visited.includes(item.id)) {
       const next = [...visited, item.id];
       setVisited(next);
       if (next.length === cases.length) onComplete?.();
     }
   }
   return <article className="concept-lab">
-    <div className="page-title"><h1>Laboratório de tipos de dados</h1><p>Escolha um tipo, leia a atribuição, preveja a linha do Monitor Serial e confira. Faça os cinco casos para comparar valor mutável e constante.</p></div>
+    <div className="page-title"><h1>Laboratório de tipos de dados</h1><p>Escolha um tipo, leia a atribuição, preveja a linha do Monitor Serial e confira. Se errar, use a explicação para tentar novamente. Acerte os cinco casos para concluir.</p></div>
     <div className="actions concept-tabs" role="group" aria-label="Tipos de dados">{cases.map((entry, position) => <button key={entry.id} className={index === position ? 'primary' : 'secondary'} aria-pressed={index === position} onClick={() => { setIndex(position); setPrediction(''); setChecked(false); }}>{visited.includes(entry.id) ? '✓ ' : ''}{entry.title}</button>)}</div>
-    <div className="workbench"><section className="card controls"><h2>Preveja antes de executar</h2><p>O que aparece após <code>setup()</code>? <strong>{visited.length} de {cases.length} tipos explorados.</strong></p><label>Saída prevista <select value={prediction} onChange={event => { setPrediction(event.target.value); setChecked(false); }}><option value="">Escolha uma resposta</option>{item.options.map(option => <option key={option}>{option}</option>)}</select></label><button className="primary" disabled={!prediction} onClick={verify}>Executar e conferir</button>{checked && <div className={`guided-feedback ${prediction === item.answer ? 'is-success' : 'is-error'}`} role="status"><strong>{prediction === item.answer ? 'Você acertou.' : `Você previu ${prediction}; a saída é ${item.answer}.`}</strong><p>{item.reason}</p><div className="guided-console"><strong>Monitor Serial · 9600 baud</strong><code>{item.answer}</code></div></div>}</section><SketchPreview file={`tipo_${item.id}.ino`} source={source} caption="Sketch completo deste caso. A linha de atribuição muda o valor antes da chamada a Serial.println()." /></div>
+    <div className="workbench"><section className="card controls"><h2>Preveja antes de executar</h2><p>O que aparece após <code>setup()</code>? <strong>{visited.length} de {cases.length} tipos acertados.</strong></p><label>Saída prevista <select value={prediction} onChange={event => { setPrediction(event.target.value); setChecked(false); }}><option value="">Escolha uma resposta</option>{item.options.map(option => <option key={option}>{option}</option>)}</select></label><button className="primary" disabled={!prediction} onClick={verify}>Executar e conferir</button>{checked && <div className={`guided-feedback ${prediction === item.answer ? 'is-success' : 'is-error'}`} role="status"><strong>{prediction === item.answer ? 'Você acertou.' : `Você previu ${prediction}; a saída é ${item.answer}.`}</strong><p>{item.reason}</p>{prediction !== item.answer && <p>Volte ao código, acompanhe a atribuição antes de <code>Serial.println()</code> e faça outra previsão.</p>}<div className="guided-console"><strong>Monitor Serial · 9600 baud</strong><code>{item.answer}</code></div></div>}</section><SketchPreview file={`tipo_${item.id}.ino`} source={source} caption="Sketch completo deste caso. A linha de atribuição muda o valor antes da chamada a Serial.println()." /></div>
   </article>;
 }
