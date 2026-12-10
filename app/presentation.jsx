@@ -441,7 +441,7 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
             {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{activities[panel.id] ? 'Explore também a bancada completa' : panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} onComplete={panel.kind === 'repetition' ? () => complete(panel.id) : undefined} />}
-            {panel.kind === 'practice' && (!study || !activities[panel.id]) && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} />}
+            {panel.kind === 'practice' && (!study || !activities[panel.id]) && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} onComplete={study ? () => complete(panel.id) : undefined} />}
             {panel.kind === 'breadboard' && <BreadboardBench />}
             {panel.kind === 'timing' && <TimingBench active={!leaving} />}
             {panel.kind === 'electronics' && <ElectronicsBasics />}
@@ -463,7 +463,7 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
         })}
       </div>
     </main>
-    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{!['question', 'type-lab', 'vector-lab', 'logic', 'repetition', 'pwm-study'].includes(slide.kind) && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : slide.kind === 'theory' ? 'Concluí a leitura' : 'Registrar exploração da etapa'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
+    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{!['question', 'type-lab', 'vector-lab', 'logic', 'repetition', 'pwm-study'].includes(slide.kind) && !['leitura-analogica-pratica', 'condicoes-pratica'].includes(slide.id) && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : slide.kind === 'theory' ? 'Concluí a leitura' : 'Registrar exploração da etapa'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
       <div className="deck-position">
         <output aria-live="polite" aria-label="Posição na apresentação">{slideNumber(index)} <span>/ {slides.length}</span></output>
         <progress max={slides.length} value={index + 1} aria-label="Progresso da apresentação" />

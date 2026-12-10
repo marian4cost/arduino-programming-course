@@ -5,6 +5,8 @@ import Diagram from './diagram';
 import ConditionControls from './condition-controls';
 import PwmWave from './pwm-wave';
 import SketchCode from './sketch-code';
+import SensorLearning from './sensor-learning';
+import CircuitChecklist from './circuit-checklist';
 import { defaultPins, pwmFromAdc, sketch } from './lessons';
 import { defaultConditionLimits } from './teaching-sketches';
 
@@ -16,7 +18,7 @@ function Icon({ type }) {
   return <span className={`symbol symbol-${type}`} aria-hidden="true">{symbols[type]}</span>;
 }
 
-export default function Experiment({ lesson, editOrder = false }) {
+export default function Experiment({ lesson, editOrder = false, onComplete }) {
   const panelId = useId();
   const [adc, setAdc] = useState(640);
   const [conditionLimits, setConditionLimits] = useState(defaultConditionLimits);
@@ -29,6 +31,7 @@ export default function Experiment({ lesson, editOrder = false }) {
   const [pressed, setPressed] = useState(false);
   const [inverted, setInverted] = useState(false);
   const [period, setPeriod] = useState(400);
+  const [focusLine, setFocusLine] = useState('');
   const { id } = lesson;
   const isBlink = id === 'blink';
   const isButton = id === 'button';
@@ -119,6 +122,7 @@ export default function Experiment({ lesson, editOrder = false }) {
         <div className="card-head"><h2 id={`${panelId}-circuit-heading`}><Icon type="circuit" /> Circuito interativo</h2><span className="board-name">Arduino Uno</span></div>
         <Diagram lesson={id} adc={adc} pwm={pwm} ledOn={ledOn} pressed={pressed} activePin={activePin} running={running}
           onAdcChange={hasPotentiometer ? setAdc : undefined} />
+        {(isAnalog || isCondition) && <SensorLearning key={isCondition ? conditionLimits.join('-') : 'analog'} mode={id} limits={conditionLimits} onRead={setAdc} onFocus={setFocusLine} onComplete={onComplete} />}
         <div className="controls">
           {hasPotentiometer && <>
             <div className="control-label"><label htmlFor={`${panelId}-pot`}>Potenciômetro</label><output htmlFor={`${panelId}-pot`}>{(adc / 1023 * 5).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} V</output></div>
@@ -167,8 +171,9 @@ export default function Experiment({ lesson, editOrder = false }) {
           </div>}
         </div>
       </section>
-      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed, pinOrder, conditionLimits })} activeLine={activeLine} liveLabel={liveLabel} />
+      <SketchCode file={lesson.file} source={sketch(id, { milliseconds, inverted, reversed, pinOrder, conditionLimits })} activeLine={focusLine || activeLine} liveLabel={focusLine ? `Linha em foco: ${focusLine}` : liveLabel} />
     </div>
+    <CircuitChecklist lesson={id} />
     <section className="card practice" aria-labelledby={`${panelId}-practice-title`}>
       <div><h2 id={`${panelId}-practice-title`}>Teste em aula</h2><p>{lesson.challenge}</p></div>
       <details><summary>Montagem na bancada</summary><p>{lesson.wiring}</p></details>
