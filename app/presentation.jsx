@@ -23,6 +23,7 @@ import SerialBench from './serial-bench';
 import PwmStudy from './pwm-study';
 import TypeLab from './type-lab';
 import VectorLab from './vector-lab';
+import { BridgeCode, BridgeLab } from './avr-bridge';
 import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
 import activities from './learning/activities.json';
@@ -33,7 +34,7 @@ import { studySlides } from './learning/syllabus';
 import { evaluateCode, ledEstimate, rcEstimate } from './learning/guided-model';
 
 const slideNumber = (index) => String(index + 1).padStart(2, '0');
-const kindLabels = { 'avr-theory': 'Conceito e código', 'avr-practice': 'Laboratório AVR', 'avr-project': 'Desafio de registradores', 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão' };
+const kindLabels = { 'bridge-code': 'Comparação de código', 'bridge-lab': 'Prática guiada', 'avr-theory': 'Conceito e código', 'avr-practice': 'Laboratório AVR', 'avr-project': 'Desafio de registradores', 'electronics-arduino': 'Projeto com Arduino', multimeter: 'Bancada interativa', resistor: 'Bancada interativa', capacitor: 'Bancada interativa', theory: 'Conceito', 'board-comparison': 'Conceito', components: 'Conceito', practice: 'Bancada interativa', breadboard: 'Bancada interativa', timing: 'Bancada interativa', electronics: 'Bancada interativa', calibration: 'Bancada interativa', serial: 'Bancada interativa', variables: 'Bancada interativa', repetition: 'Bancada interativa', logic: 'Prática', 'electronics-depth': 'Aprofundamento', question: 'Questão' };
 
 function subscribeToHash(update) {
   window.addEventListener('hashchange', update);
@@ -434,6 +435,8 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
             {panel.kind === 'pwm-study' && <PwmStudy onComplete={() => complete(panel.id)} />}
             {panel.kind === 'type-lab' && <TypeLab onComplete={() => complete(panel.id)} />}
             {panel.kind === 'vector-lab' && <VectorLab onComplete={() => complete(panel.id)} />}
+            {panel.kind === 'bridge-code' && <BridgeCode />}
+            {panel.kind === 'bridge-lab' && <BridgeLab onComplete={() => complete(panel.id)} />}
             {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
             {study && panel.kind === 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
@@ -463,7 +466,7 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
         })}
       </div>
     </main>
-    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{!['question', 'type-lab', 'vector-lab', 'logic', 'repetition', 'pwm-study'].includes(slide.kind) && !['leitura-analogica-pratica', 'condicoes-pratica'].includes(slide.id) && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : slide.kind === 'theory' ? 'Concluí a leitura' : 'Registrar exploração da etapa'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
+    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{!['question', 'type-lab', 'vector-lab', 'bridge-lab', 'logic', 'repetition', 'pwm-study'].includes(slide.kind) && !['leitura-analogica-pratica', 'condicoes-pratica'].includes(slide.id) && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : slide.kind === 'theory' ? 'Concluí a leitura' : 'Registrar exploração da etapa'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
       <div className="deck-position">
         <output aria-live="polite" aria-label="Posição na apresentação">{slideNumber(index)} <span>/ {slides.length}</span></output>
         <progress max={slides.length} value={index + 1} aria-label="Progresso da apresentação" />

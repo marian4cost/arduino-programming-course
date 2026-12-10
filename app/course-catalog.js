@@ -71,10 +71,24 @@ const arduinoModules = [
   {
     id: 'a-vetores', title: 'Vetores e integração', minutes: 50,
     lead: 'Use índices para escolher os LEDs e prepare a integração do projeto final.',
-    topics: ['Índices e valores', 'for e sizeof', 'Sequência de LEDs', 'Inverter e testar a ordem'],
+    topics: ['Índices e valores', 'for e sizeof', 'Sequência de LEDs', 'Ponte para C e registradores'],
     chapters: [
       { ...chapter.arrays, slides: chapter.arrays.slides.filter(slide => slide.id !== 'calibracao-media-movel') },
       { title: 'Escolha a ordem', slides: [guidedVectors] },
+      { title: 'Do Arduino aos registradores', slides: [
+        { id: 'ponte-avr-mapa', kind: 'theory', title: 'O número do pino não é o número do bit',
+          lead: 'No Uno R3, D8 é o conector da placa; PB0 é o bit 0 da porta B do ATmega328P. São dois nomes para níveis diferentes do mesmo caminho elétrico.',
+          details: [
+            ['Pinos do projeto', 'Os LEDs D8, D9 e D10 do vetor correspondem a PB0, PB1 e PB2. O botão D2 corresponde a PD2. O potenciômetro A0 chega ao canal ADC0, associado a PC0.'],
+            ['Uma porta agrupa pinos', 'DDRB escolhe se cada bit da porta B é entrada (0) ou saída (1). PORTB define o nível de uma saída; em uma entrada, pode habilitar o pull-up. PINB permite ler o nível presente.'],
+            ['Máscara não é número do conector', 'Para selecionar D10, o bit é PB2: 1 << PB2 produz 0b00000100. Usar 1 << 10 não seleciona esse pino. Operações com |= ou &= ~ preservam os outros bits da porta.'],
+          ],
+          table: { caption: 'Mapa usado neste minicurso · Arduino Uno R3 / ATmega328P', headers: ['Conector', 'Porta e bit', 'Uso aqui'], rows: [['D8', 'PB0', 'LED vermelho'], ['D9', 'PB1 · OC1A', 'LED amarelo e PWM'], ['D10', 'PB2', 'LED verde'], ['D2', 'PD2', 'Botão'], ['A0', 'PC0 · ADC0', 'Potenciômetro']] },
+          everyday: 'O número do apartamento e o número do interruptor no quadro elétrico identificam a mesma instalação em mapas diferentes.',
+          sources: [{ title: 'Pinout oficial do Uno R3', url: 'https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf' }] },
+        { id: 'ponte-avr-codigo', kind: 'bridge-code', title: 'O que o sketch esconde?' },
+        { id: 'ponte-avr-pratica', kind: 'bridge-lab', title: 'Pratique pinos, bits e pull-up' },
+      ] },
     ],
   },
 ];

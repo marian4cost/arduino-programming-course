@@ -63,6 +63,22 @@
 .concept-lab .controls select { max-width: 280px; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: white; }
 .concept-lab .controls > button { justify-self: start; }
 .concept-lab .vector-step { display: block; padding: 12px; border-radius: 8px; background: var(--accent-light); color: var(--ink); font-weight: 700; }
+.bridge-code-grid, .bridge-lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.bridge-code-grid .code-card { min-width: 0; }
+.bridge-code-grid pre { max-height: 440px; overflow: auto; }
+.bridge-facts { display: grid; gap: 10px; margin-top: 18px; padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.bridge-facts p { margin: 0; line-height: 1.5; }
+.bridge-action { display: block; padding: 12px; white-space: normal; border-radius: 8px; background: var(--accent-light); }
+.bridge-lab-grid fieldset { display: grid; gap: 9px; margin: 0; padding: 0; border: 0; }
+.bridge-lab-grid legend { margin-bottom: 10px; font-weight: 700; }
+.concept-lab .controls label.bridge-choice { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.bridge-choice input { margin-top: 3px; accent-color: var(--accent); }
+.bridge-map { padding: 20px; }
+.bridge-map dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.bridge-map dl div { padding: 12px; border-radius: 8px; background: var(--accent-light); }
+.bridge-map dt { font-weight: 800; color: var(--accent); }
+.bridge-map dd { margin: 4px 0 0; }
+.bridge-map p { line-height: 1.5; }
 .pwm-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pwm-path span { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--accent-light); font-size: .85rem; }
 .pwm-path strong { font-size: 1rem; overflow-wrap: anywhere; }
@@ -82,6 +98,7 @@
 .circuit-checklist p { margin: 0 0 10px; color: var(--muted); }
 .circuit-checklist a { color: var(--accent); font-weight: 700; }
 @media (max-width: 650px) { .pwm-path { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 850px) { .bridge-code-grid, .bridge-lab-grid { grid-template-columns: minmax(0, 1fr); } }
 .study-footer { z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; padding: 10px clamp(15px, 3vw, 44px); background: white; border-top: 1px solid var(--line); }
 .study-footer > div { display: grid; min-width: 120px; gap: 5px; color: var(--muted); font-size: .83rem; }
 .study-footer progress { width: 100%; height: 6px; accent-color: var(--accent); }
