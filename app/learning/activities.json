@@ -1,17 +1,17 @@
 {
   "blink-pratica": {
-    "type": "arduino-led",
-    "concept": "Um pino configurado como saída fornece HIGH ou LOW. O resistor em série limita a corrente do LED externo.",
-    "mission": ["Defina D9 como saída", "Escreva HIGH no pino do LED"],
-    "hints": ["pinMode define a direção do pino; digitalWrite escolhe o nível.", "Substitua ___ por pinoLed e pelo estado HIGH.", "pinMode(pinoLed, OUTPUT); digitalWrite(pinoLed, HIGH);"],
-    "starter": "const int pinoLed = 9; // LED externo: D9 → 330 Ω → ânodo; cátodo → GND\nvoid setup() {\n  pinMode(___, OUTPUT); // Configure D9 como saída.\n}\nvoid loop() {\n  digitalWrite(pinoLed, ___); // Acenda o LED.\n}"
+    "type": "arduino-blink",
+    "concept": "O resistor em série limita a corrente do LED externo. Em cada volta de loop(), o pino alterna entre HIGH e LOW com uma espera em cada estado.",
+    "mission": ["Configure D8 como saída", "Use HIGH e aguarde intervaloMs", "Use LOW e aguarde intervaloMs"],
+    "hints": ["Configure pinoLed em setup(). Em loop(), digitalWrite muda o estado e delay mantém esse estado pelo tempo indicado.", "Use HIGH para acender, LOW para apagar e intervaloMs nas duas chamadas a delay.", "A sequência em loop() é digitalWrite(pinoLed, HIGH); delay(intervaloMs); digitalWrite(pinoLed, LOW); delay(intervaloMs);"],
+    "starter": "const int pinoLed = 8; // D8 → 330 Ω → ânodo do LED; cátodo → GND\nconst int intervaloMs = 500;\n\nvoid setup() {\n  pinMode(___, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(pinoLed, ___); // Acenda o LED.\n  delay(___);\n  digitalWrite(pinoLed, ___); // Apague o LED.\n  delay(___);\n}"
   },
   "button-pratica": {
     "type": "arduino-button",
     "concept": "INPUT_PULLUP mantém a entrada em HIGH quando o botão está solto. Ao apertar, o botão conecta o pino ao GND e a leitura vira LOW.",
-    "mission": ["Configure o botão D2 com pull-up", "Faça o LED D9 seguir o botão pressionado"],
+    "mission": ["Configure o botão D2 com pull-up", "Faça o LED D8 seguir o botão pressionado"],
     "hints": ["O botão liga D2 ao GND quando pressionado.", "Use INPUT_PULLUP e compare digitalRead(pinoBotao) com LOW.", "pinMode(pinoBotao, INPUT_PULLUP); if (digitalRead(pinoBotao) == LOW) digitalWrite(pinoLed, HIGH);"],
-    "starter": "const int pinoLed = 9; // LED externo com resistor de 330 Ω para GND.\nconst int pinoBotao = 2; // Botão entre D2 e GND.\nvoid setup() {\n  pinMode(pinoLed, OUTPUT);\n  pinMode(pinoBotao, ___);\n}\nvoid loop() {\n  if (digitalRead(pinoBotao) == ___) {\n    digitalWrite(pinoLed, HIGH);\n  } else {\n    digitalWrite(pinoLed, LOW);\n  }\n}"
+    "starter": "const int pinoLed = 8; // LED externo com resistor de 330 Ω para GND.\nconst int pinoBotao = 2; // Botão entre D2 e GND.\nvoid setup() {\n  pinMode(pinoLed, OUTPUT);\n  pinMode(pinoBotao, ___);\n}\nvoid loop() {\n  if (digitalRead(pinoBotao) == ___) {\n    digitalWrite(pinoLed, HIGH);\n  } else {\n    digitalWrite(pinoLed, LOW);\n  }\n}"
   },
   "pwm-pratica": {
     "type": "arduino-pwm",

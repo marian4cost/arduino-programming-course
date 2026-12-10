@@ -14,6 +14,23 @@ test('o editor guiado distingue erro de direção, nível e entrada pull-up', ()
   assert.deepEqual(evaluateCode('avr-registers', '// DDRB |= (1 << PB5);\nPORTB |= (1 << PB5);').checks, [false, true]);
 });
 
+test('o Blink exige alternar D8 entre HIGH e LOW com pausas nos dois estados', () => {
+  const valid = `const int pinoLed = 8;
+const int intervaloMs = 500;
+void setup() { pinMode(pinoLed, OUTPUT); }
+void loop() {
+  digitalWrite(pinoLed, HIGH);
+  delay(intervaloMs);
+  digitalWrite(pinoLed, LOW);
+  delay(intervaloMs);
+}`;
+  assert.deepEqual(evaluateCode('arduino-blink', valid).checks, [true, true, true]);
+  const stuckOn = valid.replace('digitalWrite(pinoLed, LOW);', 'digitalWrite(pinoLed, HIGH);');
+  const feedback = evaluateCode('arduino-blink', stuckOn);
+  assert.deepEqual(feedback.checks, [true, true, false]);
+  assert.match(feedback.diagnosis, /LOW/);
+});
+
 test('a corrente e a dissipação usam a queda sobre o resistor', () => {
   const safe = ledEstimate(5, 2, 330);
   assert.ok(Math.abs(safe.milliamps - 9.0909) < .001);
