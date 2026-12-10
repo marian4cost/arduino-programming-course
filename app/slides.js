@@ -219,8 +219,9 @@ void loop() {  // A placa chama esta função em sequência.
       {
         id: 'condicoes',
         title: 'Decisões com if, else if e else',
-        lead: 'O if executa um bloco quando a condição é verdadeira. Cada else if testa outra condição se a anterior falhar. O else cobre o caso restante.',
+        lead: 'A regra da caixa agora recebe a leitura de A0: if testa a primeira faixa, else if só testa se ela falhar e else cobre o restante.',
         details: [
+          ['Da simulação à placa', 'Na caixa, largura era um número fixo. Aqui, analogRead(A0) entrega uma nova leitura entre 0 e 1023 a cada volta de loop(). A estrutura de decisão é a mesma; muda a origem do valor.'],
           ['Botão com dois estados', 'Na primeira bancada, o if testa se a leitura de D2 é LOW. A condição verdadeira acende o LED externo em D8. O else apaga o LED quando o botão está solto.'],
           ['Potenciômetro com três faixas', 'Com os limites padrão, de 0 a 299 é Escuro, de 300 a 699 é Meia-luz e de 700 a 1023 é Claro. Ao atingir um limite, a comparação com < fica falsa. Na bancada, mude os limites e veja qual ramo passa a executar.'],
           ['Operadores', 'Use < para comparar limites, == para testar igualdade e = para guardar um valor. No botão da bancada, digitalRead(botao) == LOW é o teste de pressionado.'],
