@@ -82,12 +82,31 @@ export function circuitProblem(placed, wires, stage = 'integration') {
 
 export const starter = `const int botao = 2;  // D2 recebe o botão ligado ao GND.
 const int potenciometro = A0;  // A0 lê a tensão do terminal central.
-// Declare os pinos D9 e D10 em um vetor.
+const int leds[] = {9, 10};  // Os dois LEDs externos ficam em D9 e D10.
+const int quantidade = 2;  // O vetor tem índices 0 e 1.
 
-void setup() {  // Execute aqui as configurações iniciais, uma vez por reinício.
-  // Configure os pinos e inicie a comunicação serial.
+void setup() {  // Prepara o circuito uma vez por reinício.
+  pinMode(botao, INPUT_PULLUP);  // Solto = HIGH; pressionado = LOW.
+  for (int i = 0; i < quantidade; i++) {  // Percorre os dois pinos do vetor.
+    pinMode(leds[i], OUTPUT);  // Prepara cada LED como saída.
+  }  // Todos os LEDs estão configurados.
+  Serial.begin(9600);  // Abra o Monitor Serial em 9600 baud.
 }  // A configuração inicial termina aqui.
 
-void loop() {  // Execute aqui as ações que precisam se repetir.
-  // Leia as entradas, percorra o vetor e atualize os LEDs.
+void loop() {  // Lê as entradas e atualiza as saídas continuamente.
+  int leitura = analogRead(potenciometro);  // Valor de A0: 0 a 1023.
+  int brilho = map(leitura, 0, 1023, 0, 255);  // Valor PWM: 0 a 255.
+  if (digitalRead(botao) == HIGH) {  // O botão está solto.
+    for (int i = 0; i < quantidade; i++) {  // Apaga os dois LEDs.
+      analogWrite(leds[i], 0);  // PWM zero deixa o LED apagado.
+    }  // Nenhum LED deve permanecer aceso.
+    delay(20);  // Mantém a bancada responsiva entre leituras.
+    return;  // A próxima volta lerá o botão novamente.
+  }  // Ao pressionar, continue a partir daqui.
+  for (int i = 0; i < quantidade; i++) {  // Visite D9 e depois D10.
+    // TODO 1: use analogWrite(leds[i], brilho) para acender um LED.
+    // TODO 2: envie leitura e leds[i] ao Monitor Serial.
+    // TODO 3: espere e apague esse LED antes da próxima posição.
+  }  // A sequência volta ao primeiro LED.
+  delay(20);  // Evita um loop vazio enquanto você completa os TODOs.
 }  // O Arduino volta ao início de loop().`;

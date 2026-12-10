@@ -58,8 +58,9 @@ void loop() {  // Faz uma amostra de cada entrada a cada volta.
     minutes: 25,
     instructions: [
       'Acrescente o LED verde em D10, com outro resistor em série e cátodo no GND.',
-      'Complete o sketch. Com o botão solto, deixe ambos os LEDs apagados. Com o botão pressionado, percorra um vetor com D9 e D10. Acenda um por vez e converta A0 em PWM de 0 a 255.',
-      'Mostre A0 e o pino ativo no Monitor Serial a 9600 baud. Teste o potenciômetro nos extremos, confirme a alternância e solte o botão.',
+      'O sketch já configura D2, D9, D10 e o Monitor Serial. Primeiro complete TODO 1: acenda o LED indicado por leds[i] com o brilho calculado a partir de A0.',
+      'Depois complete TODO 2 e TODO 3: escreva A0 e o pino ativo no Monitor Serial, aguarde e apague o LED antes da próxima posição.',
+      'Teste A0 em 0, cerca de 512 e 1023: o PWM esperado é 0, 127 e 255. Confirme a alternância entre D9 e D10; ao soltar o botão, os dois LEDs devem apagar.',
     ],
     file: 'desafio_arduino.ino',
     source: starter,
