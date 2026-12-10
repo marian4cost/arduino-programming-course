@@ -182,6 +182,7 @@ void loop() {  // A placa chama esta função em sequência.
         lead: 'O potenciômetro varia a tensão em A0. O conversor analógico-digital (ADC) do Uno R3 representa essa tensão com um número inteiro.',
         details: [
           ['As três ligações', 'Os extremos vão a 5 V e GND. O terminal central, chamado cursor, vai a A0 e varia a tensão conforme a posição.'],
+          ['Do circuito ao número', 'O potenciômetro se comporta como duas resistências que dividem os 5 V. Com o cursor perto do meio, A0 recebe cerca de 2,5 V; analogRead(potenciometro) devolve aproximadamente 512. O Monitor Serial mostra esse número, não a tensão em volts.'],
           ['O que chega no Monitor Serial', 'Com a referência padrão do Uno R3, analogRead usa 10 bits. São 1.024 códigos, de 0 a 1023. A tensão mostrada na bancada é estimada com uma referência de 5 V.'],
         ],
         visual: { lesson: 'analog', adc: 512, title: 'Potenciômetro ligado a A0', caption: 'O terminal central vai a A0. A alimentação e o GND vão às extremidades.' },
@@ -222,6 +223,7 @@ void loop() {  // A placa chama esta função em sequência.
         lead: 'A regra da caixa agora recebe a leitura de A0: if testa a primeira faixa, else if só testa se ela falhar e else cobre o restante.',
         details: [
           ['Da simulação à placa', 'Na caixa, largura era um número fixo. Aqui, analogRead(A0) entrega uma nova leitura entre 0 e 1023 a cada volta de loop(). A estrutura de decisão é a mesma; muda a origem do valor.'],
+          ['E se trocar por um LDR?', 'Um LDR precisa de um divisor para transformar sua resistência variável em tensão para A0. Depois de medir A0 no claro e no escuro, o mesmo if pode comparar a leitura com um limiar. A montagem e o cálculo ficam no minicurso de Eletrônica.'],
           ['Botão com dois estados', 'Na primeira bancada, o if testa se a leitura de D2 é LOW. A condição verdadeira acende o LED externo em D8. O else apaga o LED quando o botão está solto.'],
           ['Potenciômetro com três faixas', 'Com os limites padrão, de 0 a 299 é Escuro, de 300 a 699 é Meia-luz e de 700 a 1023 é Claro. Ao atingir um limite, a comparação com < fica falsa. Na bancada, mude os limites e veja qual ramo passa a executar.'],
           ['Operadores', 'Use < para comparar limites, == para testar igualdade e = para guardar um valor. No botão da bancada, digitalRead(botao) == LOW é o teste de pressionado.'],
