@@ -63,6 +63,12 @@
 .concept-lab .controls select { max-width: 280px; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: white; }
 .concept-lab .controls > button { justify-self: start; }
 .concept-lab .vector-step { display: block; padding: 12px; border-radius: 8px; background: var(--accent-light); color: var(--ink); font-weight: 700; }
+.pwm-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pwm-path span { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--accent-light); font-size: .85rem; }
+.pwm-path strong { font-size: 1rem; overflow-wrap: anywhere; }
+.loop-trace { display: grid; gap: 4px; padding: 12px; border-radius: 8px; background: var(--accent-light); color: var(--ink); }
+.loop-trace p { margin: 0; }
+@media (max-width: 650px) { .pwm-path { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .study-footer { z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; padding: 10px clamp(15px, 3vw, 44px); background: white; border-top: 1px solid var(--line); }
 .study-footer > div { display: grid; min-width: 120px; gap: 5px; color: var(--muted); font-size: .83rem; }
 .study-footer progress { width: 100%; height: 6px; accent-color: var(--accent); }

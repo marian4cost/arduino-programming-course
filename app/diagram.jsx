@@ -135,13 +135,13 @@ function Potentiometer({ adc, onAdcChange }) {
   </>;
 }
 
-export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running, onAdcChange }) {
+export default function Diagram({ lesson, adc, pwm, ledOn, pressed, activePin, running, onAdcChange, hidePwmLabel = false }) {
   const hasPotentiometer = lesson === 'pwm' || lesson === 'condition' || lesson === 'analog';
   const pins = lesson === 'condition'
     ? [[109, 'D8'], ...pinPositions.pwm.slice(1)]
     : pinPositions[lesson];
   const state = lesson === 'analog' ? `Potenciômetro conectado a A0, leitura ${adc} de 1023`
-    : lesson === 'pwm' ? `LED amarelo em D9 com PWM ${pwm} de 255`
+    : lesson === 'pwm' ? hidePwmLabel ? 'LED amarelo em D9 controlado pelo potenciômetro em A0' : `LED amarelo em D9 com PWM ${pwm} de 255`
     : lesson === 'arrays' ? (running ? `LED ativo no pino D${activePin}` : `LED do passo no pino D${activePin}`)
     : `LED externo em D8 ${ledOn ? 'aceso' : 'apagado'}`;
   return <figure className="diagram" aria-label={state}>
