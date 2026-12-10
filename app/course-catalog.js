@@ -26,10 +26,15 @@ function createCourse(config, content, ending) {
 
 const arduinoModules = [
   {
-    id: 'a-primeiros-passos', title: 'Primeiros passos com Arduino', minutes: 45,
-    lead: 'Conheça a placa e acompanhe as primeiras mensagens do seu sketch.',
-    topics: ['Uno e comparação entre placas', 'setup(), loop() e pinos digitais', 'Monitor Serial'],
-    chapters: [chapter.basics, chapter.serial],
+    id: 'a-primeiros-passos', title: 'Primeiros passos com Arduino', minutes: 65,
+    lead: 'Entenda o sketch, acenda e pisque um LED externo; depois observe mensagens e compare placas.',
+    topics: ['setup() e loop()', 'HIGH, LOW e primeiro LED', 'Monitor Serial', 'Comparação entre placas'],
+    chapters: [
+      { ...chapter.basics, slides: chapter.basics.slides.filter(slide => slide.id !== 'comparacao-de-placas') },
+      chapter.blink,
+      { title: 'Outras placas para conhecer', slides: chapter.basics.slides.filter(slide => slide.id === 'comparacao-de-placas') },
+      chapter.serial,
+    ],
   },
   {
     id: 'a-programacao', title: 'Valores, leitura e lógica', minutes: 75,
@@ -50,11 +55,10 @@ const arduinoModules = [
     ],
   },
   {
-    id: 'a-entradas-saidas', title: 'Entradas e saídas na placa', minutes: 65,
+    id: 'a-entradas-saidas', title: 'Entradas e saídas na placa', minutes: 45,
     lead: 'Aplique a lógica já estudada ao LED, ao botão e ao controle de brilho.',
-    topics: ['LED externo', 'Leitura analógica', 'Botão e INPUT_PULLUP', 'PWM'],
+    topics: ['Botão e INPUT_PULLUP', 'Condições com A0', 'PWM'],
     chapters: [
-      chapter.blink,
       { title: 'Entrada digital e pull-up', slides: chapter.button.slides.filter(slide => ['button', 'button-pratica'].includes(slide.id)) },
       { title: 'Condição aplicada à leitura de A0', slides: chapter.button.slides.filter(slide => ['condicoes', 'condicoes-pratica'].includes(slide.id) || slide.kind === 'question') },
       { ...chapter.pwm, slides: [
