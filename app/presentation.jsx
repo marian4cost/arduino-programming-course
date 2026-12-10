@@ -21,6 +21,8 @@ import MultimeterBench from './multimeter-bench';
 import { ResistorBench, CapacitorBench } from './passive-components-bench';
 import SerialBench from './serial-bench';
 import PwmStudy from './pwm-study';
+import TypeLab from './type-lab';
+import VectorLab from './vector-lab';
 import { SketchPreview } from './sketch-code';
 import { courseCatalog } from './course-catalog';
 import activities from './learning/activities.json';
@@ -237,9 +239,22 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
     setProgress(current => current.last?.[courseId] === slide.id ? current : { ...current, last: { ...current.last, [courseId]: slide.id } });
   }, [study, loadedProgress, courseId, slide.id]);
 
+  useEffect(() => {
+    if (!study) return;
+    const frame = requestAnimationFrame(() => {
+      stage.current?.querySelectorAll('.study-practical-panel').forEach(panel => { panel.scrollTop = 0; });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [index, study]);
+
   const activity = activities[slide.id];
   const labState = { ...initialLabState(slide.id), ...progress.labState?.[courseId]?.[slide.id] };
-  const draft = progress.drafts?.[courseId]?.[slide.id] ?? activity?.starter;
+  function draftFor(id) {
+    const saved = progress.drafts?.[courseId]?.[id];
+    if (id === 'blink-pratica' && saved?.includes('const int pinoLed = 9;') && !saved.includes('intervaloMs')) return activities[id].starter;
+    return saved ?? activities[id]?.starter;
+  }
+  const draft = draftFor(slide.id);
   const completed = new Set(progress.completed?.[courseId] ?? []);
   const courseProgress = progressFor(course, progress);
 
@@ -411,15 +426,17 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
             <div className={study ? 'study-practical-panel' : 'legacy-practical-panel'}>
             {study && <ContextHelp title={panel.title} hints={activities[panel.id]?.hints} />}
             {!study && <ActivityGuide slide={panel} />}
-            {study && panel.kind !== 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={progress.drafts?.[courseId]?.[panel.id] ?? activities[panel.id].starter} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
+            {study && panel.kind !== 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} course={course} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} course={course} />}
             {panel.kind === 'module' && <ModuleIntro module={module} modules={modules} onStart={() => goTo(panelIndex + 1)} />}
             {panel.kind === 'logic' && <LogicLab />}
             {panel.kind === 'pwm-study' && <PwmStudy />}
+            {panel.kind === 'type-lab' && <TypeLab onComplete={() => complete(panel.id)} />}
+            {panel.kind === 'vector-lab' && <VectorLab onComplete={() => complete(panel.id)} />}
             {panel.kind === 'electronics-depth' && <ElectronicsDepth key={panel.id} title={panel.title} example={panel.example} />}
             {panel.kind === 'theory' && <Theory slide={panel} />}
-            {study && panel.kind === 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={progress.drafts?.[courseId]?.[panel.id] ?? activities[panel.id].starter} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
+            {study && panel.kind === 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
             {panel.kind === 'avr-theory' && <AvrTheory slide={panel} />}
             {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{activities[panel.id] ? 'Explore também a bancada completa' : panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
@@ -446,7 +463,7 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
         })}
       </div>
     </main>
-    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{slide.kind !== 'question' && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : 'Marcar etapa concluída'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
+    {study ? <footer className="study-footer"><div><span>Etapa {index + 1} de {slides.length}</span><progress max={slides.length} value={index + 1} aria-label="Posição na lição" /></div><nav aria-label="Ações de estudo"><button className="secondary" disabled={index === 0} onClick={() => goTo(index - 1)}>← Anterior</button>{activity && <button className="secondary" onClick={resetStep}>Resetar bancada</button>}{!['question', 'type-lab', 'vector-lab'].includes(slide.kind) && <button className="primary" onClick={runStep}>{activity ? 'Executar e verificar' : 'Marcar etapa concluída'}</button>}{index < lastIndex && <button className="secondary" onClick={() => goTo(index + 1)}>Próxima etapa →</button>}</nav></footer> : <footer className="deck-footer">
       <div className="deck-position">
         <output aria-live="polite" aria-label="Posição na apresentação">{slideNumber(index)} <span>/ {slides.length}</span></output>
         <progress max={slides.length} value={index + 1} aria-label="Progresso da apresentação" />

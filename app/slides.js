@@ -137,6 +137,7 @@ void loop() {  // A placa chama esta função em sequência.
         visual: codeExcerpt('variaveis.ino', variablesSketch, 'const int limite', 'char modo', 'Cada declaração informa o tipo, o nome e o valor inicial. Somente limite foi declarado como const.'),
         everyday: 'Num painel de elevador, o andar pode ser um int, o tempo de espera um float, a porta aberta um bool e o bloco do prédio um char.',
       },
+      { id: 'tipos-pratica', kind: 'type-lab', title: 'Teste int, float, bool, char e const' },
       { id: 'variaveis-pratica', kind: 'variables', title: 'Exemplo de variáveis no Monitor Serial' },
     ],
   },
@@ -330,6 +331,7 @@ void loop() {  // A placa chama esta função em sequência.
         visual: codeExcerpt(experiments.arrays.file, arraySketch, 'const int ledVermelho', 'int leds[]', 'Os números definidos nas constantes entram no vetor pela ordem vermelho, amarelo e verde.'),
         everyday: 'Numa fila de atendimento, a posição na fila e o número da senha são coisas diferentes. A posição zero guarda o primeiro número.',
       },
+      { id: 'vetor-indices-pratica', kind: 'vector-lab', title: 'Escolha índices e percorra LEDs' },
       {
         id: 'sizeof',
         title: 'O que sizeof mede?',

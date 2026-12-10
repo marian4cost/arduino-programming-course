@@ -56,6 +56,13 @@
 .study-help-dialog details { padding: 12px 0; border-top: 1px solid var(--line); }
 .study-help-dialog summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 .study-help-dialog p { line-height: 1.5; }
+.concept-lab .concept-tabs { margin: 0 0 18px; flex-wrap: wrap; }
+.concept-lab .controls { display: grid; align-content: start; gap: 14px; }
+.concept-lab .controls h2, .concept-lab .controls p { margin: 0; }
+.concept-lab .controls label { display: grid; gap: 7px; }
+.concept-lab .controls select { max-width: 280px; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: white; }
+.concept-lab .controls > button { justify-self: start; }
+.concept-lab .vector-step { display: block; padding: 12px; border-radius: 8px; background: var(--accent-light); color: var(--ink); font-weight: 700; }
 .study-footer { z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 70px; padding: 10px clamp(15px, 3vw, 44px); background: white; border-top: 1px solid var(--line); }
 .study-footer > div { display: grid; min-width: 120px; gap: 5px; color: var(--muted); font-size: .83rem; }
 .study-footer progress { width: 100%; height: 6px; accent-color: var(--accent); }
