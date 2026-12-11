@@ -18,7 +18,7 @@ export function LogicLab({ onComplete }) {
     setSolved(next);
     if (next.length === 4) onComplete?.();
   }
-  return <article>
+  return <article className="logic-lab">
     <div className="page-title"><h1>Decisões com if, else if e else</h1><p>O programa avalia condições de cima para baixo. Quando encontra a primeira verdadeira, executa só aquele bloco; o else fica para quando todas falham.</p></div>
     <div className="workbench">
       <section className="card">

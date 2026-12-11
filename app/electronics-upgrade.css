@@ -72,9 +72,9 @@
 .component-focus-card p { margin: 0; color: var(--muted); line-height: 1.65; font-size: 1.05rem; }
 .component-symbol { display: inline-flex; gap: 8px; align-items: center; justify-content: center; width: 65px; height: 65px; border-radius: 15px; color: #4e46ba; background: #efedfb; font-size: 2rem; }
 .component-symbol small { font-size: .85rem; }
-.electronics-series-page .electronics-layout { display: block; max-width: 960px; margin: auto; }
+.electronics-series-page .electronics-layout { display: block; max-width: 1120px; margin: auto; }
 .electronics-series-page .electronics-practice { padding-bottom: 18px; }
-.electronics-series-page .everyday { max-width: 960px; margin-inline: auto; }
+.electronics-series-page .everyday { max-width: 1120px; margin-inline: auto; }
 @media (max-width: 900px) { .electronics-workspace { grid-template-columns: 1fr; } .component-focus-grid { grid-template-columns: 1fr; } .component-focus-card { display: grid; grid-template-columns: 65px 1fr; column-gap: 18px; } .component-focus-card h3 { margin: 0 0 8px; } .component-focus-card p { grid-column: 2; } .component-symbol { grid-row: span 2; } }
 @media (max-width: 610px) { .electronics-schematic { min-width: 0; } .component-focus-card { display: block; } .component-focus-card h3 { margin-top: 16px; } }
 @media (prefers-reduced-motion: reduce) { .motor-rotor.is-spinning, .flyback-flow { animation: none; } .circuit-led { transition: none; } }

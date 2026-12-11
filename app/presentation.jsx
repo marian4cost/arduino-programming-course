@@ -48,7 +48,7 @@ function getSlideIndex(slides) {
 
 function Theory({ slide }) {
   const { title, lead, details, table, everyday, visual, calculation, sources } = slide;
-  return <article className={`theory-slide ${slide.id.startsWith('e-') ? 'electronics-theory' : ''}`}>
+  return <article className={`theory-slide ${slide.id.startsWith('e-') ? 'electronics-theory' : ''} ${calculation || visual || table ? 'has-visual' : 'is-reading-only'}`}>
     <h1>{title}</h1>
     <p className="slide-lead">{lead}</p>
     <div className="theory-columns">
@@ -56,7 +56,7 @@ function Theory({ slide }) {
         <dl>{details.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
         <aside className="everyday"><strong>No dia a dia</strong><p>{everyday}</p></aside>
       </div>
-      <div className="theory-visuals">
+      {(calculation || visual || table) && <div className="theory-visuals">
         {calculation && <section className="calculation-board" aria-label="Cálculo passo a passo">
           <p className="module-label">Da fórmula ao resultado</p>
           <h2>{calculation.equation}</h2>
@@ -75,7 +75,7 @@ function Theory({ slide }) {
             <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}><th scope="row">{label}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}</tbody>
           </table>
         </div>}
-      </div>
+      </div>}
     </div>
     {sources && <p className="electronics-sources">Referência: {sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title}</a>)}</p>}
   </article>;
@@ -427,7 +427,7 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
             <div className={study ? 'study-practical-panel' : 'legacy-practical-panel'}>
             {study && <ContextHelp title={panel.title} hints={activities[panel.id]?.hints} />}
             {!study && <ActivityGuide slide={panel} />}
-            {study && panel.kind !== 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
+            {study && panel.kind !== 'theory' && activities[panel.id] && <><header className="guided-lesson-heading"><h1>{panel.title}</h1>{panel.lead && <p>{panel.lead}</p>}</header><GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} /></>}
             {panel.kind === 'cover' && <Cover onStart={() => goTo(1)} course={course} />}
             {panel.kind === 'summary' && <Summary onSelect={goTo} course={course} />}
             {panel.kind === 'module' && <ModuleIntro module={module} modules={modules} onStart={() => goTo(panelIndex + 1)} />}
@@ -441,7 +441,8 @@ export default function Presentation({ courseId = 'arduino', study = false }) {
             {panel.kind === 'theory' && <Theory slide={panel} />}
             {study && panel.kind === 'theory' && activities[panel.id] && <GuidedWorkbench slideId={panel.id} draft={draftFor(panel.id)} onDraft={value => updateCourseField('drafts', panel.id, value)} state={{ ...initialLabState(panel.id), ...progress.labState?.[courseId]?.[panel.id] }} onState={value => updateCourseField('labState', panel.id, value)} feedback={panelIndex === index ? feedback : null} />}
             {panel.kind === 'avr-theory' && <AvrTheory slide={panel} />}
-            {['avr-practice', 'avr-project'].includes(panel.kind) && <><header className="avr-practice-heading"><h1>{activities[panel.id] ? 'Explore também a bancada completa' : panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
+            {['avr-practice', 'avr-project'].includes(panel.kind) && (!study || !activities[panel.id]) && <><header className="avr-practice-heading"><h1>{panel.title}</h1><p>{panel.lead ?? 'Modelo didático de registradores: altere os controles e acompanhe o código. O painel não executa C nem emula a CPU.'}</p></header><AvrBench mode={panel.mode} /></>}
+            {study && ['avr-practice', 'avr-project'].includes(panel.kind) && activities[panel.id] && <details className="extended-bench"><summary>Explorar também a bancada completa de registradores</summary><AvrBench mode={panel.mode} /></details>}
             {panel.kind === 'board-comparison' && <BoardComparison title={panel.title} />}
             {['serial', 'variables', 'repetition'].includes(panel.kind) && <SerialBench mode={panel.kind} active={!leaving} onComplete={panel.kind === 'repetition' ? () => complete(panel.id) : undefined} />}
             {panel.kind === 'practice' && (!study || !activities[panel.id]) && <Experiment lesson={panel.lesson} editOrder={panel.editOrder} onComplete={study ? () => complete(panel.id) : undefined} />}
