@@ -53,6 +53,16 @@ export const electronicsCourseContent = [
       ], 'Medir a corrente de uma carga é como contar o fluxo num ponto do caminho: ele precisa atravessar o instrumento.', {
         table: table('Duas montagens diferentes', ['Medição', 'Posição do instrumento'], [['Tensão', 'Em paralelo com a carga'], ['Corrente', 'Em série, no caminho da carga']]),
       }),
+      { id: 'e-corrente-decisao', kind: 'question', title: 'Decida onde medir a corrente', questionId: 'e-corrente-decisao', question: {
+        prompt: 'Um LED está aceso em série com seu resistor. Você quer medir a corrente desse ramo. Qual é o próximo procedimento?',
+        correct: 1,
+        options: [
+          ['Encostar as pontas entre 5 V e GND com a fonte ligada', 'Isso põe o multímetro em modo de corrente diretamente sobre a fonte e pode causar curto.'],
+          ['Desligar a fonte, abrir o ramo, mudar a ponta vermelha para o borne de corrente e inserir o aparelho em série', 'A corrente do LED precisa atravessar o instrumento. Escolha função e faixa adequadas antes de religar.'],
+          ['Manter o circuito fechado e medir em paralelo com o LED', 'A ligação em paralelo serve para medir tensão, com a ponta no borne V/Ω.'],
+        ],
+        walkthrough: { title: 'Faça o caminho passar pelo instrumento', steps: ['Desligue a alimentação e escolha um ponto do ramo LED–resistor para abrir.', 'Confirme no manual do aparelho o borne de corrente, a função e uma faixa inicial apropriada. Insira o medidor no corte e só então religue.', 'Terminada a medição, desligue a fonte e devolva a ponta vermelha ao borne V/Ω. A bancada virtual atual ensina tensão, resistência e continuidade; não simula amperímetro.'] },
+      } },
       lab('multimetro-pratica', 'multimeter', 'Laboratório do multímetro'),
     ],
   },
@@ -170,6 +180,16 @@ export const electronicsCourseContent = [
       ], 'Pilhas fracas podem indicar tensão normal em repouso e cair quando um brinquedo tenta ligar o motor.', {
         table: table('Motor parado com comando ligado', ['Observação', 'Investigue'], [['Fonte cai sob carga', 'Fonte, contatos ou motor travado'], ['Gate sem comando', 'Programa, fio ou referência de GND'], ['Tensão nominal no motor', 'Travamento ou falha do motor']]),
       }),
+      { id: 'e-diagnostico-decisao', kind: 'question', title: 'Escolha a próxima medição', questionId: 'e-diagnostico-decisao', question: {
+        prompt: 'O motor não gira. A fonte mantém a tensão nominal sob carga, mas o gate do MOSFET permanece em 0 V quando o programa manda ligar. O que investigar primeiro?',
+        correct: 2,
+        options: [
+          ['Trocar o motor imediatamente', 'Ainda não há evidência de falha do motor: o transistor sequer recebeu o comando esperado.'],
+          ['Aumentar a tensão da fonte', 'A fonte já mantém a tensão nominal sob carga; aumentar a tensão não corrige o comando ausente no gate.'],
+          ['Medir a saída de controle e conferir o fio e o GND comum até o gate', 'Siga o sinal desde o pino do microcontrolador até o gate para localizar o primeiro ponto diferente do esperado.'],
+        ],
+        walkthrough: { title: 'Isole a etapa que falhou', steps: ['A fonte está adequada nesta observação; o gate em 0 V é a primeira divergência encontrada.', 'Com as referências de GND corretas, confira se o pino de controle muda de nível e se o sinal chega pelo fio ao gate.', 'Só depois de confirmar comando e tensão na carga passe ao motor. O exemplo é diagnóstico orientado; a corrente de partida e o circuito real exigem medição própria.'] },
+      } },
       theory('e-instrumentacao', 'Do contato real ao sinal estável', 'Observe a diferença entre o que o componente entrega e o que o programa interpreta.', [
         ['millis() e debounce', 'Compare tempos sem pausar todo o programa. Para o botão, confirme o estado somente após um intervalo de estabilidade.'],
         ['Calibração e média móvel', 'Calibre pelos extremos reais do sensor. A média das últimas amostras reduz oscilações e torna a resposta mais lenta.'],
