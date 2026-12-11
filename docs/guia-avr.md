@@ -19,11 +19,15 @@ Baixe o arquivo pelo botão **Baixar .c**. Estes exemplos possuem `main(void)`, 
 
 Com `avr-gcc`, `avr-libc` e `avr-objcopy` disponíveis, compile um exemplo salvo como `main.c`:
 
+Antes, execute `avr-gcc --version` e `avr-objcopy --version`. Se um comando não existir, instale a toolchain AVR da sua distribuição. Se a compilação reclamar que `avr/io.h` não foi encontrado, confira os cabeçalhos `avr-libc`; um erro que aponta uma linha do seu `.c` pede corrigir o código. Não use o compilador C do computador para este alvo.
+
 ```sh
 avr-gcc -mmcu=atmega328p -std=gnu11 -Os -Wall -Wextra main.c -o main.elf
 avr-objcopy -O ihex -R .eeprom main.elf main.hex
 avr-size main.elf
 ```
+
+O resultado esperado é `main.elf` após a compilação e `main.hex` após o `avr-objcopy`. `avr-size` mostra o uso de memória do ELF; isso ainda não grava nada na placa.
 
 Os arquivos que usam atrasos declaram `F_CPU` antes de incluir `util/delay.h`. O valor informa a frequência às rotinas; não muda o oscilador nem os fusíveis. `-Os` habilita a otimização necessária às rotinas de atraso. Os cabeçalhos fornecem os nomes dos registradores e o startup prepara o ambiente C antes de chamar `main`.
 

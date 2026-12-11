@@ -31,9 +31,16 @@ export const avrCourseContent = [
         ['No Arduino', 'O core fornece main, faz sua inicialização, chama setup uma vez e chama loop repetidamente. O compilador não executa funções pelo nome espontaneamente.'],
       ], 'Antes de abrir uma loja, alguém prepara as ferramentas. Depois vem a rotina de atendimento.'),
       theory('compilar', 'Um arquivo .c, uma aplicação independente', 'Salve apenas um exemplo completo por arquivo. Não cole main num sketch .ino: o core já fornece seu próprio main.', [
+        ['Antes de compilar', 'No terminal, confira avr-gcc --version e avr-objcopy --version. Se algum comando não for encontrado, instale a toolchain AVR da sua distribuição e tente novamente. Não use o compilador C do computador para estes registradores.'],
         ['Compilar', 'Com a toolchain AVR instalada: avr-gcc -mmcu=atmega328p -Os -std=c11 exemplo.c -o exemplo.elf. Cada exemplo é compilado separadamente; não reúna vários main no mesmo executável.'],
+        ['Confira o resultado', 'Se o comando termina sem erros, exemplo.elf foi gerado. Se aparecer avr/io.h: No such file or directory, faltam os cabeçalhos AVR ou a instalação da toolchain está incompleta. Um erro de código com linha indicada pede corrigir o fonte, não trocar a placa.'],
         ['Gerar e gravar', 'avr-objcopy -O ihex -R .eeprom exemplo.elf exemplo.hex gera o arquivo para gravação. Use o gravador ou bootloader compatível com sua placa, porta e configuração; os exemplos não contêm setup, loop ou Serial.'],
       ], 'O fonte é a receita; a compilação produz o firmware que o microcontrolador consegue executar.'),
+      ...exercise('q-compilar', 'Ao compilar exemplo.c aparece “avr/io.h: No such file or directory”. Qual é a próxima ação mais útil?', 1, [
+        ['Renomear exemplo.c para exemplo.ino e manter main()', 'O core Arduino já define main; trocar a extensão não fornece os cabeçalhos ausentes ao fluxo C independente.'],
+        ['Conferir a instalação da toolchain AVR e dos cabeçalhos avr-libc', 'avr/io.h fornece os nomes de registradores do alvo. Verifique avr-gcc --version e a instalação dos headers antes de repetir a compilação.'],
+        ['Retirar #include <avr/io.h> e declarar DDRB por conta própria', 'Isso mascara a causa e perde as definições oficiais do dispositivo selecionado.'],
+      ], 'Diagnostique a etapa que falhou', ['O pré-processador não encontrou um arquivo de cabeçalho; ainda não é um problema de fiação ou upload.', 'Confirme o compilador AVR e os headers avr-libc. Em seguida compile com -mmcu=atmega328p e confira se exemplo.elf foi gerado.', 'Gerar exemplo.hex e gravar a placa são passos posteriores; nenhum deles corrige um header ausente.']),
       theory('bits-pesos', 'Oito posições, oito pesos', 'Da direita para a esquerda: 1, 2, 4, 8, 16, 32, 64 e 128. O bit menos significativo é o bit 0.', [
         ['Monte o valor', '0b00101100 tem bits 5, 3 e 2 em 1: 32 + 8 + 4 = 44. Os zeros não contribuem para a soma.'],
         ['Deslocamento', '1 << 3 desloca o único 1 três posições: 0b00001000, decimal 8. O número 3 é o índice; 8 é a máscara.'],
