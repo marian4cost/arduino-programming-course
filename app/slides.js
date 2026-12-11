@@ -164,6 +164,7 @@ void loop() {  // A placa chama esta função em sequência.
           ['Configuração', 'pinMode prepara o pino indicado pela constante led como saída. A constante led identifica D8, ligado ao LED externo por um resistor em série.'],
           ['Estado e tempo', 'digitalWrite altera o nível da saída. delay mantém o estado pelo número de milissegundos informado antes de ir à próxima instrução.'],
           ['Um ciclo completo', 'O exemplo começa com 500 ms aceso e 500 ms apagado. O padrão recomeça após 1000 ms, ou 1 segundo.'],
+          ['Teste no Uno físico', 'Com a placa desconectada, monte D8 → resistor de 330 Ω → ânodo do LED; cátodo → GND. Use um cabo USB de dados, selecione Arduino Uno e a porta correta na IDE, clique Verificar e depois Carregar. O LED externo deve ficar 500 ms aceso e 500 ms apagado. Se não piscar, confira porta, GND, resistor e polaridade antes de alterar o código.'],
         ],
         visual: codeExcerpt(experiments.blink.file, blinkSketch, 'void loop()', '}', 'A rodada de loop() tem duas esperas iguais. A primeira mantém o LED aceso e a segunda o mantém apagado.'),
         everyday: 'Um sinalizador piscante na estrada alterna luz e pausa para chamar atenção com um ritmo constante.',

@@ -65,11 +65,13 @@ export const activityGuides = {
   'blink-pratica': {
     goal: 'Relacionar o intervalo do sketch ao ritmo do LED.',
     steps: [
+      'Antes de executar, preveja: com delay(500) em HIGH e LOW, quanto dura um ciclo completo?',
       'Use «Próximo passo» para alternar a Saída D8.',
       'Mude o Intervalo do Blink e clique em «Executar».',
       'Compare o Ciclo completo com o valor de delay() no sketch.',
+      'No Uno físico, monte o LED com resistor, selecione placa e porta, use Verificar e Carregar; compare o ritmo com a bancada.',
     ],
-    observe: 'Um ciclo inclui o tempo em HIGH e o tempo em LOW.',
+    observe: 'Um ciclo inclui HIGH e LOW: com 500 ms em cada estado, são 1000 ms. Se a placa não corresponder ao modelo, revise a montagem antes de mudar o sketch.',
   },
   'button-pratica': {
     goal: 'Entender a leitura de um botão com INPUT_PULLUP.',
